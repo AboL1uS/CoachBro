@@ -1,0 +1,1201 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoachBro — AI-тренер</title>
+<meta name="description" content="CoachBro: загрузи реплей Deadlock и получи три главные ошибки с таймкодами и план на следующие матчи. Прототип интерфейса.">
+<meta name="theme-color" content="#141414">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Jost:wght@400;500;600&family=Unbounded:wght@500;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<style>
+:root{
+  --ink:#141414; --ink-2:#1b1a18; --ink-3:#24221f; --ink-4:#302d29;
+  --cream:#EAE0CC; --cream-2:#d9cfbb; --flame:#E1502B; --amber:#F2A516;
+  --grey:#A39C8E; --grey-2:#8A857B; --grey-3:#5A5650;
+  --rule:rgba(242,165,22,.38); --rule-soft:rgba(234,224,204,.12);
+  --f-display:"Unbounded","Arial Black",system-ui,sans-serif;
+  --f-text:"Jost",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --ease-out:cubic-bezier(0.23,1,0.32,1);
+  --ease-in-out:cubic-bezier(0.77,0,0.175,1);
+  --gut:4rem; --wrap:112rem; --top:5.5rem;
+}
+*{box-sizing:border-box}
+html{font-size:clamp(12px,.8333vw,16px);background:var(--ink);color:var(--cream);-webkit-text-size-adjust:100%;scrollbar-color:var(--grey-3) var(--ink)}
+body{margin:0;font-family:var(--f-text);font-size:1.125rem;line-height:1.5;background:var(--ink);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:var(--amber);color:var(--ink)}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-track{background:var(--ink)}::-webkit-scrollbar-thumb{background:var(--ink-4);border:2px solid var(--ink);border-radius:6px}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:4px}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+h1,h2,h3,p{margin:0}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.wrap{width:min(100% - 2*var(--gut),var(--wrap));margin-inline:auto}
+.gi{width:1em;height:1em;display:block}
+.gi path{fill:currentColor}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* grain + halftone ground */
+body::before{content:"";position:fixed;inset:-50%;z-index:100;pointer-events:none;opacity:.07;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .92 0 0 0 0 .88 0 0 0 0 .8 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 1.2s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
+.dots-ground{position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(circle,rgba(234,224,204,.11) 1.1px,transparent 1.6px);background-size:14px 14px;
+  -webkit-mask-image:radial-gradient(ellipse 60% 70% at 85% 10%,#000 10%,transparent 70%);mask-image:radial-gradient(ellipse 60% 70% at 85% 10%,#000 10%,transparent 70%)}
+
+/* top bar */
+.top{position:relative;z-index:5;height:var(--top);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--rule-soft)}
+.logo{display:flex;align-items:center;gap:.75rem;font-family:var(--f-display);font-weight:800;font-size:1.5rem;letter-spacing:-.02em}
+.logo .mark{width:2.4rem;height:2.4rem;border-radius:50%;background:var(--flame);color:var(--ink);display:grid;place-items:center;font-size:1.45rem}
+.logo b{color:var(--amber);font-weight:800}
+.top nav{display:flex;align-items:center;gap:2.25rem;font-size:1rem}
+.link{position:relative;color:var(--cream);text-decoration:none;padding:.4rem 0}
+.link::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--amber);transform:scaleX(0);transform-origin:left;transition:transform .25s var(--ease-out)}
+@media (hover:hover) and (pointer:fine){.link:hover::after{transform:scaleX(1)}}
+.pill-pro{font-family:var(--f-mono);font-size:.85rem;border:1px solid var(--rule);color:var(--amber);padding:.45rem .85rem;border-radius:999px;transition:background-color .2s ease,color .2s ease}
+@media (hover:hover) and (pointer:fine){.pill-pro:hover{background:var(--amber);color:var(--ink)}}
+
+/* badge */
+.proto{position:fixed;right:1.5rem;bottom:1.25rem;z-index:90;font-family:var(--f-mono);font-size:.8rem;color:var(--amber);background:rgba(20,20,20,.86);border:1px solid var(--rule);padding:.5rem .8rem;border-radius:4px;display:flex;align-items:center;gap:.55rem;backdrop-filter:blur(6px)}
+.proto i{width:.5rem;height:.5rem;border-radius:50%;background:var(--flame);display:block;animation:blink 2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:.75rem;font-weight:500;font-size:1.05rem;padding:1rem 1.5rem;border-radius:6px;transition:transform .16s var(--ease-out),background-color .2s ease,border-color .2s ease,color .2s ease}
+.btn:active{transform:scale(.97)}
+.btn .gi{font-size:1.3rem}
+.btn-ghost{border:1px solid rgba(234,224,204,.28)}
+.btn-solid{background:var(--flame);color:var(--ink);font-weight:600}
+.btn-cream{background:var(--cream);color:var(--ink);font-weight:600}
+@media (hover:hover) and (pointer:fine){
+  .btn-ghost:hover{border-color:var(--amber);color:var(--amber)}
+  .btn-solid:hover{background:#ec6238}
+  .btn-cream:hover{background:#fff6e4}
+}
+
+/* screens */
+.screen{display:none;position:relative;min-height:100vh}
+.screen.is-active{display:block}
+
+/* ---------- 1. UPLOAD ---------- */
+#upload{height:100vh;min-height:640px;overflow:hidden}
+#upload>.wrap,#analysis>.wrap{height:100%}
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:3rem;height:calc(100% - var(--top))}
+.hero-copy{display:flex;flex-direction:column;justify-content:center;padding-block:2.5vh 4vh;position:relative;z-index:2}
+.h1{font-family:var(--f-display);font-weight:800;font-size:min(6.6rem,10.4vh);line-height:.98;letter-spacing:-.035em;text-wrap:balance}
+.h1 .ln{display:block;overflow:hidden;padding-bottom:.06em}
+.h1 .ln>span{display:inline-block}
+.h1 em{font-style:normal;color:var(--flame)}
+.lede{margin-top:min(1.75rem,2.6vh);max-width:40rem;font-size:1.3rem;line-height:1.45;color:var(--cream-2)}
+.lede strong{color:var(--cream);font-weight:500}
+.drop{position:relative;margin-top:min(2.5rem,3.6vh);height:clamp(9.5rem,22vh,15rem);border-radius:10px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2rem;padding:0 2.5rem;cursor:pointer;
+  background:linear-gradient(var(--ink-2),var(--ink-2)) padding-box;transition:background-color .25s ease,transform .25s var(--ease-out)}
+.drop svg.frame{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.drop svg.frame rect{fill:none;stroke:var(--amber);stroke-width:1.5;stroke-dasharray:10 8;opacity:.75;transition:stroke .2s ease,opacity .2s ease}
+.drop .ico{width:5rem;height:5rem;border-radius:50%;border:1px solid var(--rule);display:grid;place-items:center;color:var(--amber);transition:transform .35s var(--ease-out),background-color .25s ease,color .25s ease}
+.drop .ico svg{width:2rem;height:2rem}
+.drop .t1{font-family:var(--f-display);font-weight:500;font-size:1.65rem;letter-spacing:-.02em}
+.drop .t2{color:var(--grey);margin-top:.25rem}
+.drop .t2 u{text-decoration-color:var(--amber);text-underline-offset:4px}
+.drop .meta{text-align:right;font-family:var(--f-mono);font-size:.85rem;color:var(--grey);line-height:1.8}
+.drop .meta b{color:var(--amber);font-weight:500}
+@media (hover:hover) and (pointer:fine){.drop:hover .ico{transform:translateY(-3px)}}
+.drop.is-over{background-color:rgba(225,80,43,.08)}
+.drop.is-over svg.frame rect{stroke:var(--flame);opacity:1;stroke-dasharray:14 6;animation:march .6s linear infinite}
+.drop.is-over .ico{background:var(--flame);color:var(--ink);border-color:var(--flame);transform:scale(1.08)}
+@keyframes march{to{stroke-dashoffset:-20}}
+.hero-actions{display:flex;align-items:center;gap:2rem;margin-top:min(1.5rem,2.4vh)}
+.facts{display:flex;gap:1.75rem;font-family:var(--f-mono);font-size:.85rem;color:var(--grey)}
+.facts span{display:flex;align-items:center;gap:.5rem}
+.facts span::before{content:"";width:.4rem;height:.4rem;background:var(--amber);border-radius:50%}
+
+.hero-art{position:relative;min-width:0}
+.hero-art canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.frag{position:absolute;left:-2rem;bottom:13%;width:24rem;background:rgba(27,26,24,.92);border:1px solid var(--rule-soft);border-radius:8px;padding:1.25rem 1.35rem;backdrop-filter:blur(8px);box-shadow:0 24px 60px -20px rgba(0,0,0,.7)}
+.frag .row1{display:flex;align-items:center;gap:.7rem;font-family:var(--f-mono);font-size:.78rem;color:var(--amber)}
+.frag .row1 .gi{font-size:1.1rem}
+.frag .num{font-family:var(--f-display);font-weight:800;color:var(--flame);font-size:1rem}
+.frag h4{margin:.6rem 0 .8rem;font-family:var(--f-display);font-weight:500;font-size:1.05rem;line-height:1.3;letter-spacing:-.01em}
+.frag .chips{display:flex;gap:.4rem}
+.frag2{left:auto;right:4%;bottom:auto;top:12%;width:auto;padding:.85rem 1.1rem;display:flex;gap:1.25rem;align-items:baseline}
+.frag2 .big{font-family:var(--f-display);font-weight:800;font-size:2.6rem;line-height:1;letter-spacing:-.03em}
+.frag2 .small{font-family:var(--f-mono);font-size:.78rem;color:var(--grey);line-height:1.5}
+.hero-legend{position:absolute;right:0;bottom:5.5rem;font-family:var(--f-mono);font-size:.75rem;color:var(--grey-2);text-align:right;line-height:1.6}
+
+/* chips */
+.chip{display:inline-flex;align-items:center;gap:.4rem;font-family:var(--f-mono);font-size:.85rem;font-weight:500;padding:.3rem .6rem .3rem .5rem;border-radius:4px;background:rgba(225,80,43,.14);color:#ff8a66;border:1px solid rgba(225,80,43,.35);transition:background-color .18s ease,color .18s ease,transform .16s var(--ease-out)}
+.chip::before{content:"";width:0;height:0;border-left:.42rem solid currentColor;border-top:.27rem solid transparent;border-bottom:.27rem solid transparent}
+button.chip:active{transform:scale(.96)}
+@media (hover:hover) and (pointer:fine){button.chip:hover{background:var(--flame);color:var(--ink)}}
+.chip.is-on{background:var(--flame);color:var(--ink)}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;visibility:hidden}
+.modal.is-open{visibility:visible}
+.modal .scrim{position:absolute;inset:0;background:rgba(10,10,10,.72);opacity:0;transition:opacity .25s ease}
+.modal.is-open .scrim{opacity:1}
+.sheet{position:relative;width:min(56rem,92vw);background:var(--ink-2);border:1px solid var(--rule-soft);border-radius:12px;padding:2rem 2rem 1.25rem;opacity:0;transform:translateY(12px) scale(.97);transition:opacity .28s var(--ease-out),transform .28s var(--ease-out);box-shadow:0 40px 90px -30px rgba(0,0,0,.8)}
+.modal.is-open .sheet{opacity:1;transform:none}
+.sheet header{display:flex;align-items:flex-start;justify-content:space-between;gap:2rem;padding-bottom:1.25rem;border-bottom:1px solid var(--rule)}
+.sheet h3{font-family:var(--f-display);font-weight:800;font-size:1.7rem;letter-spacing:-.02em}
+.sheet header p{color:var(--grey);margin-top:.3rem}
+.x{width:2.5rem;height:2.5rem;border-radius:50%;border:1px solid var(--rule-soft);display:grid;place-items:center;flex:none;transition:border-color .2s ease}
+.x svg{width:1rem;height:1rem;stroke:var(--cream);stroke-width:2}
+@media (hover:hover) and (pointer:fine){.x:hover{border-color:var(--amber)}}
+.mlist{list-style:none;margin:0;padding:0}
+.mrow{width:100%;display:grid;grid-template-columns:3.2rem 1.25fr .85fr .6fr 1fr 1.15fr 1.5rem;white-space:nowrap;align-items:center;gap:1rem;padding:1rem .75rem;border-bottom:1px solid var(--rule-soft);text-align:left;border-radius:6px;transition:background-color .18s ease}
+.mrow .av{width:3.2rem;height:3.2rem;border-radius:50%;background:var(--ink-3);display:grid;place-items:center;font-size:2rem;color:var(--cream)}
+.mrow .hn{font-family:var(--f-display);font-weight:500;font-size:1.1rem}
+.mrow .sub{font-size:.85rem;color:var(--grey);font-family:var(--f-mono)}
+.mrow .res{font-family:var(--f-mono);font-size:.85rem}
+.res.loss{color:#ff7a55}.res.win{color:var(--amber)}
+.mrow .arr{opacity:.3;transition:transform .2s var(--ease-out),opacity .2s ease}
+@media (hover:hover) and (pointer:fine){.mrow:hover{background:var(--ink-3)}.mrow:hover .arr{opacity:1;transform:translateX(4px)}}
+.sheet footer{padding-top:1rem;font-family:var(--f-mono);font-size:.8rem;color:var(--grey-2);display:flex;justify-content:space-between}
+
+/* ---------- 2. ANALYSIS ---------- */
+#analysis{height:100vh;min-height:640px;overflow:hidden}
+.an{display:grid;grid-template-rows:auto 1fr auto;height:calc(100% - var(--top));padding-block:2.5vh 4.2rem;gap:2.2vh}
+.an-head{display:flex;align-items:flex-end;justify-content:space-between;gap:2rem;border-bottom:1px solid var(--rule);padding-bottom:1.6vh}
+.an-head h2{font-family:var(--f-display);font-weight:800;font-size:min(3.4rem,6vh);letter-spacing:-.03em;line-height:1}
+.an-file{font-family:var(--f-mono);font-size:.95rem;color:var(--grey);margin-top:.8rem;display:flex;gap:1.25rem;align-items:center}
+.an-file b{color:var(--cream);font-weight:500}
+.pct{font-family:var(--f-display);font-weight:800;font-size:min(7.5rem,13vh);line-height:.85;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.pct small{font-size:.4em;color:var(--amber);margin-left:.1em}
+.an-body{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5.2fr) minmax(0,3.3fr);gap:2.5rem;min-height:0}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;justify-content:space-between}
+.step{display:grid;grid-template-columns:2.4rem 1fr;gap:1rem;align-items:start;padding:1.1vh 0;color:var(--grey-3);transition:color .3s ease}
+.step .st{width:2.4rem;height:2.4rem;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;position:relative}
+.step .st svg{width:1.2rem;height:1.2rem;stroke:var(--ink);stroke-width:3;fill:none;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .4s var(--ease-out) .1s}
+.step .nm{font-family:var(--f-display);font-weight:500;font-size:1.25rem;letter-spacing:-.015em;line-height:1.25}
+.step .sb{font-family:var(--f-mono);font-size:.88rem;margin-top:.3rem;min-height:1.4em}
+.step .bar{height:2px;background:var(--ink-4);margin-top:.6rem;overflow:hidden}
+.step .bar i{display:block;height:100%;background:var(--amber);transform-origin:left;transform:scaleX(0)}
+.step.is-active{color:var(--cream)}
+.step.is-active .st{border-color:var(--amber);border-top-color:transparent;animation:spin .9s linear infinite}
+.step.is-active .sb{color:var(--amber)}
+.step.is-done{color:var(--cream-2)}
+.step.is-done .st{background:var(--amber);border-color:var(--amber)}
+.step.is-done .st svg{stroke-dashoffset:0}
+.step.is-done .sb{color:var(--grey)}
+.step.is-done .bar{opacity:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.viz{display:grid;grid-template-rows:minmax(0,1.25fr) minmax(0,1fr);gap:1.6vh;min-height:0}
+.panel{position:relative;border:1px solid var(--rule-soft);border-radius:8px;background:var(--ink-2);min-height:0;overflow:hidden}
+.panel .lbl{position:absolute;left:1rem;top:.8rem;font-family:var(--f-mono);font-size:.78rem;color:var(--grey);z-index:2;display:flex;gap:1rem}
+.panel .lbl b{color:var(--cream);font-weight:500}
+.panel .lbl .k{display:flex;align-items:center;gap:.4rem}
+.panel .lbl .k i{width:.9rem;height:2px;display:block}
+.panel canvas{position:absolute;inset:0;width:100%;height:100%}
+.panel .mapwrap{position:absolute;inset:2.4rem .8rem .6rem}
+.panel .mapwrap svg{width:100%;height:100%}
+.log{border-left:1px solid var(--rule);padding-left:1.5rem;display:flex;flex-direction:column;min-height:0}
+.log h3{font-family:var(--f-mono);font-size:.8rem;font-weight:500;color:var(--amber);display:flex;justify-content:space-between}
+.log ol{list-style:none;margin:1rem 0 0;padding:0;flex:1;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:.55rem;
+  -webkit-mask-image:linear-gradient(transparent,#000 30%);mask-image:linear-gradient(transparent,#000 30%)}
+.log li{font-family:var(--f-mono);font-size:.85rem;line-height:1.45;color:var(--cream-2);display:grid;grid-template-columns:3.4rem 1fr;gap:.6rem;animation:logIn .45s var(--ease-out) both}
+.log li time{color:var(--grey-2)}
+.log li.hit{color:var(--cream)}
+.log li.hit time{color:#ff7a55}
+.log li.key{color:var(--amber)}
+@keyframes logIn{from{opacity:0;transform:translateY(8px)}}
+.an-foot{display:grid;grid-template-columns:1fr auto;gap:.8rem 3rem;align-items:center}
+.pbar{grid-column:1/-1;height:6px;background:var(--ink-3);border-radius:3px;overflow:hidden;position:relative}
+.pbar i{position:absolute;inset:0;background:linear-gradient(90deg,var(--amber),var(--flame));transform-origin:left;transform:scaleX(0)}
+.tip{font-size:1.05rem;color:var(--cream-2);display:flex;gap:.8rem;align-items:center;min-height:1.6em}
+.tip b{font-family:var(--f-mono);font-size:.8rem;color:var(--amber);font-weight:500;white-space:nowrap}
+.tip span{transition:opacity .35s ease}
+.eta{font-family:var(--f-mono);font-size:.95rem;color:var(--grey)}
+.eta b{color:var(--cream);font-weight:500}
+
+/* ---------- 3. REPORT ---------- */
+#report{padding-bottom:6rem}
+.rh{position:relative;display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr) auto;gap:3rem;align-items:end;padding-top:3.5rem;padding-bottom:2.5rem;border-bottom:1px solid var(--rule)}
+.rh-art{position:relative;height:17rem}
+.rh-art canvas{position:absolute;inset:0;width:100%;height:100%}
+.rh-k{font-family:var(--f-mono);font-size:.85rem;color:var(--grey);display:flex;gap:1.5rem;flex-wrap:wrap}
+.rh-k .res{color:#ff7a55}
+.rh h1{font-family:var(--f-display);font-weight:800;font-size:5.6rem;letter-spacing:-.04em;line-height:.95;margin:.6rem 0 1.2rem}
+.stats{display:flex;gap:0;border-top:1px solid var(--rule-soft)}
+.stat{padding:1rem 2.25rem 0 0;margin-right:2.25rem;border-right:1px solid var(--rule-soft)}
+.stat:last-child{border-right:0}
+.stat dt{font-size:.85rem;color:var(--grey)}
+.stat dd{margin:.25rem 0 0;font-family:var(--f-mono);font-size:1.6rem;font-weight:500;letter-spacing:-.02em}
+.score{position:relative;width:15rem;height:15rem;display:grid;place-items:center}
+.score svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.score circle{fill:none;stroke-width:3}
+.score .bg{stroke:var(--ink-4)}
+.score .fg{stroke:var(--amber);stroke-linecap:round}
+.score .v{font-family:var(--f-display);font-weight:800;font-size:5.6rem;letter-spacing:-.05em;line-height:1;text-align:center;font-variant-numeric:tabular-nums}
+.score .v small{display:block;font-family:var(--f-mono);font-weight:400;font-size:.95rem;letter-spacing:0;color:var(--grey);margin-top:.4rem}
+.thesis{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr);gap:3rem;padding:3rem 0 3.5rem}
+.thesis .tag{font-family:var(--f-mono);font-size:.85rem;color:var(--amber);padding-top:.7rem}
+.thesis p{font-family:var(--f-display);font-weight:500;font-size:2.4rem;line-height:1.22;letter-spacing:-.025em;max-width:62rem;text-wrap:balance}
+.thesis p em{font-style:normal;color:var(--flame)}
+
+.sec-h{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr) auto;gap:3rem;align-items:end;padding:3.5rem 0 1.5rem;border-bottom:1px solid var(--rule)}
+.sec-h .n{font-family:var(--f-mono);font-size:.85rem;color:var(--amber)}
+.sec-h h2{font-family:var(--f-display);font-weight:800;font-size:3.2rem;letter-spacing:-.035em;line-height:1}
+.sec-h .aside{font-size:1rem;color:var(--grey);max-width:26rem;text-align:right}
+
+.mist{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr) minmax(0,22rem);gap:3rem;padding:2.75rem 0;border-bottom:1px solid var(--rule-soft);position:relative}
+.mist .idx{font-family:var(--f-display);font-weight:800;font-size:8.5rem;line-height:.8;letter-spacing:-.06em;color:var(--cream)}
+.mist:nth-child(1) .idx{color:var(--flame)}
+.mist .cat{display:flex;align-items:center;gap:.6rem;margin-top:1.5rem;font-family:var(--f-mono);font-size:.9rem;color:var(--amber)}
+.mist .cat .gi{font-size:1.6rem}
+.mist h3{font-family:var(--f-display);font-weight:500;font-size:2.05rem;line-height:1.15;letter-spacing:-.025em;max-width:46rem;text-wrap:balance}
+.mist .chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.1rem}
+.mist .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem;margin-top:1.8rem}
+.mist .cols h4{font-family:var(--f-mono);font-size:.8rem;font-weight:500;color:var(--grey);margin:0 0 .6rem;padding-bottom:.5rem;border-bottom:1px solid var(--rule-soft)}
+.mist .cols p{font-size:1.05rem;line-height:1.55;color:var(--cream-2)}
+.mist .cols .do h4{color:var(--amber);border-color:var(--rule)}
+.mist .cols .do p{color:var(--cream)}
+.metric{align-self:start;border:1px solid var(--rule-soft);border-radius:8px;padding:1.5rem;background:var(--ink-2)}
+.metric .ml{font-size:.95rem;color:var(--grey);line-height:1.35}
+.metric .mv{display:grid;grid-template-columns:auto auto;justify-content:space-between;align-items:end;gap:1rem;margin-top:1rem}
+.metric .mv>div{display:flex;flex-direction:column;gap:.35rem}
+.metric .mv>div:last-child{text-align:right}
+.metric .mv span{white-space:nowrap}
+.metric .mv .you{font-family:var(--f-display);font-weight:800;font-size:3.2rem;letter-spacing:-.04em;line-height:1;color:var(--flame);font-variant-numeric:tabular-nums}
+.metric .mv .vs{font-family:var(--f-mono);font-size:.85rem;color:var(--grey)}
+.metric .mv .them{font-family:var(--f-display);font-weight:500;font-size:2rem;line-height:1;letter-spacing:-.03em;color:var(--cream);font-variant-numeric:tabular-nums}
+.metric .bars{margin-top:1.2rem;display:grid;gap:.55rem}
+.metric .br{display:grid;grid-template-columns:6.5rem 1fr;align-items:center;gap:.6rem;font-family:var(--f-mono);font-size:.75rem;color:var(--grey)}
+.metric .br .t{height:.55rem;background:var(--ink-4);border-radius:2px;overflow:hidden}
+.metric .br .t i{display:block;height:100%;transform-origin:left;transform:scaleX(0);transition:transform 1.1s var(--ease-out) .2s}
+.metric .br.you .t i{background:var(--flame)}
+.metric .br.them .t i{background:var(--cream-2)}
+.metric .delta{margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--rule-soft);font-family:var(--f-mono);font-size:.85rem;color:#ff8a66}
+.mist.in .metric .br .t i{transform:scaleX(var(--w))}
+.extra{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr);gap:3rem;padding:1.6rem 0;color:var(--grey);font-size:1rem;border-bottom:1px solid var(--rule-soft)}
+.extra .k{font-family:var(--f-mono);font-size:.8rem}
+.extra div{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.extra strong{color:var(--cream);font-weight:500}
+
+.evidence{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:2rem;padding-top:2rem}
+.card{border:1px solid var(--rule-soft);border-radius:10px;background:var(--ink-2);padding:1.5rem 1.5rem 1.25rem;position:relative}
+.card-h{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-bottom:1rem}
+.card-h h3{font-family:var(--f-display);font-weight:500;font-size:1.35rem;letter-spacing:-.02em}
+.legend{display:flex;gap:1.25rem;font-family:var(--f-mono);font-size:.78rem;color:var(--grey);flex-wrap:wrap}
+.legend span{display:flex;align-items:center;gap:.45rem}
+.legend i{display:block;width:1.2rem;height:3px;border-radius:2px}
+.legend i.dash{background:repeating-linear-gradient(90deg,var(--grey) 0 5px,transparent 5px 9px);height:2px}
+.legend i.gap{height:.7rem;width:.9rem;background:repeating-linear-gradient(-45deg,rgba(225,80,43,.75) 0 2px,rgba(225,80,43,.18) 2px 5px)}
+.legend i.dd{width:.7rem;height:.7rem;border-radius:50%;background:var(--flame);border:2px solid var(--ink)}
+svg.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart text,.map text{font-family:var(--f-mono)}
+.chart .grid line{stroke:rgba(234,224,204,.08)}
+.chart .ax text{fill:var(--grey-2);font-size:13px}
+.chart .med{fill:none;stroke:var(--grey);stroke-width:2;stroke-dasharray:6 6}
+.chart .ply{fill:none;stroke:var(--cream);stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round}
+.chart .gap{opacity:0;transition:opacity 1s ease .9s}
+.chart.drawn .gap{opacity:1}
+.chart .ann line{stroke:var(--amber);stroke-dasharray:3 4}
+.chart .ann text{fill:var(--amber);font-size:13px}
+.chart .ann{opacity:0;transition:opacity .6s ease 1.4s}
+.chart.drawn .ann{opacity:1}
+.dm{cursor:pointer}
+.dm .ring{fill:none;stroke:var(--flame);stroke-width:2;opacity:0}
+.dm .dot{fill:var(--flame);stroke:var(--ink);stroke-width:3;transition:r .2s var(--ease-out)}
+.dm .tag{opacity:0;transition:opacity .2s ease;pointer-events:none}
+.dm .tag rect{fill:var(--cream)}
+.dm .tag text{fill:var(--ink);font-size:13px;font-weight:500}
+.dm.is-focus .tag,.dm:hover .tag,.dm:focus-visible .tag{opacity:1}
+.dm.is-focus .ring{animation:pulse 1.4s var(--ease-out) infinite}
+@keyframes pulse{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(2.2)}}
+.dm .ring{transform-box:fill-box;transform-origin:center}
+.chart .dm{opacity:0;transition:opacity .4s ease 1.3s}
+.chart.drawn .dm{opacity:1}
+.chart .hover line{stroke:rgba(234,224,204,.35)}
+.chart .hover rect.tt{fill:var(--ink);stroke:var(--rule)}
+.chart .hover text{fill:var(--cream);font-size:13px}
+.chart .hover text.mut{fill:var(--grey)}
+.chart .hover .bad{fill:#ff8a66}
+
+.map .lane{fill:none;stroke:rgba(234,224,204,.22);stroke-width:14;stroke-linecap:round}
+.map .lane-c{fill:none;stroke:rgba(234,224,204,.5);stroke-width:1.5;stroke-dasharray:2 7;stroke-linecap:round}
+.map .river{fill:url(#ht)}
+.map .tw{fill:var(--ink);stroke:var(--cream-2);stroke-width:2}
+.map .tw.en{stroke:var(--grey-2)}
+.map .base{fill:var(--ink-3);stroke:var(--cream);stroke-width:2}
+.map .base.en{stroke:var(--grey-2)}
+.map .blabel{fill:var(--grey);font-size:18px}
+.map .llabel{fill:var(--grey);font-size:16px;letter-spacing:.1em}
+.map .half{fill:url(#ht2)}
+.map .dm .x{stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+.map .dm .n{fill:var(--ink);font-size:13px;font-weight:700}
+.map .dm{opacity:0;transform-box:fill-box;transform-origin:center}
+.map.show .dm{animation:pop .5s var(--ease-out) forwards;animation-delay:calc(var(--i) * 90ms + .3s)}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.map-note{margin-top:.6rem;font-family:var(--f-mono);font-size:.78rem;color:var(--grey-2);display:flex;justify-content:space-between}
+
+.lower{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:2rem;margin-top:4.5rem}
+.plan{background:var(--cream);color:var(--ink);border-radius:12px;padding:2.5rem 2.5rem 2rem;position:relative;overflow:hidden}
+.plan .ph{display:flex;justify-content:space-between;align-items:flex-end;gap:2rem;border-bottom:2px solid var(--ink);padding-bottom:1.25rem}
+.plan h2{font-family:var(--f-display);font-weight:800;font-size:2.3rem;letter-spacing:-.035em;line-height:1}
+.plan .cnt{font-family:var(--f-mono);font-size:.95rem;color:#5c564c;white-space:nowrap}
+.plan .cnt b{color:var(--ink);font-weight:700}
+.task{width:100%;text-align:left;display:grid;grid-template-columns:2.6rem minmax(0,1fr) auto;gap:1.5rem;align-items:start;padding:1.5rem 0;border-bottom:1px solid rgba(20,20,20,.16);color:var(--ink)}
+.task:last-of-type{border-bottom:0}
+.task .bx{width:2.6rem;height:2.6rem;border:2px solid var(--ink);border-radius:6px;display:grid;place-items:center;transition:background-color .2s ease}
+.task .bx svg{width:1.3rem;height:1.3rem;fill:none;stroke:var(--cream);stroke-width:3;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .3s var(--ease-out)}
+.task.done .bx{background:var(--ink)}
+.task.done .bx svg{stroke-dashoffset:0}
+.task h4{font-family:var(--f-display);font-weight:500;font-size:1.35rem;letter-spacing:-.02em;margin:0;transition:opacity .2s ease}
+.task p{margin-top:.35rem;font-size:1.02rem;color:#4a453d;line-height:1.5}
+.task .tg{font-family:var(--f-mono);font-weight:700;font-size:1.05rem;background:var(--ink);color:var(--amber);padding:.55rem .8rem;border-radius:5px;white-space:nowrap;text-align:right}
+.task .tg small{display:block;font-weight:400;font-size:.72rem;color:var(--grey);margin-bottom:.15rem}
+.task.done h4{opacity:.5;text-decoration:line-through;text-decoration-thickness:2px}
+@media (hover:hover) and (pointer:fine){.task:hover .bx{background:rgba(20,20,20,.08)}.task.done:hover .bx{background:var(--ink)}}
+.plan .foot{margin-top:1rem;font-family:var(--f-mono);font-size:.82rem;color:#5c564c;display:flex;align-items:center;gap:.6rem}
+.plan .foot .gi{font-size:1.3rem;color:var(--flame)}
+.prog h3{font-family:var(--f-display);font-weight:500;font-size:1.35rem;letter-spacing:-.02em}
+.prog .sub{color:var(--grey);font-size:.98rem;margin-top:.35rem}
+.prog svg{width:100%;height:auto;display:block;margin-top:1.4rem;overflow:visible}
+.prog .b{fill:var(--ink-4);transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);transition:transform .8s var(--ease-out)}
+.prog .b.cur{fill:var(--flame)}
+.prog.in .b{transform:scaleY(1)}
+.prog text{font-family:var(--f-mono);font-size:13px;fill:var(--grey-2)}
+.prog text.v{fill:var(--cream-2);font-size:14px}
+.prog .ref line{stroke:var(--amber);stroke-dasharray:4 4}
+.prog .ref text{fill:var(--amber)}
+.prog .verdict{margin-top:1.4rem;padding-top:1.1rem;border-top:1px solid var(--rule-soft);display:grid;grid-template-columns:auto 1fr;gap:1.25rem;align-items:center}
+.prog .verdict .big{font-family:var(--f-display);font-weight:800;font-size:3.4rem;letter-spacing:-.04em;line-height:1;color:var(--flame)}
+.prog .verdict p{font-size:1.02rem;color:var(--cream-2);line-height:1.45}
+.r-end{display:flex;justify-content:space-between;align-items:center;gap:2rem;margin-top:4rem;padding-top:2rem;border-top:1px solid var(--rule)}
+.r-end .gr{display:flex;gap:1rem}
+.credits{margin-top:2.5rem;font-family:var(--f-mono);font-size:.75rem;color:var(--grey-3)}
+.credits a{color:var(--grey-2);text-decoration:underline;text-underline-offset:3px}
+
+/* reveal */
+.js .rv{opacity:0;transform:translateY(18px);transition:opacity .8s var(--ease-out),transform .8s var(--ease-out)}
+.js .rv.in{opacity:1;transform:none}
+.js .mist .idx{clip-path:inset(0 0 100% 0);transition:clip-path .9s var(--ease-out) .1s}
+.js .mist.in .idx{clip-path:inset(0 0 -10% 0)}
+
+/* ---------- 4. CABINET ---------- */
+#cabinet{padding-bottom:6rem}
+.cab-h{display:flex;align-items:flex-end;justify-content:space-between;gap:2rem;padding:3.5rem 0 1.75rem;border-bottom:1px solid var(--rule)}
+.cab-h h1{font-family:var(--f-display);font-weight:800;font-size:4.4rem;letter-spacing:-.04em;line-height:1}
+.cab-h .who{display:flex;align-items:center;gap:1rem;font-family:var(--f-mono);font-size:.9rem;color:var(--grey)}
+.cab-h .who .av{width:3.4rem;height:3.4rem;border-radius:50%;background:var(--ink-3);display:grid;place-items:center;font-size:2.1rem;color:var(--amber)}
+.cab-h .who b{display:block;font-family:var(--f-display);font-weight:500;color:var(--cream);font-size:1.1rem}
+.cab{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:3rem;margin-top:2.5rem}
+.hist h2,.tiers h2{font-family:var(--f-display);font-weight:500;font-size:1.5rem;letter-spacing:-.02em;margin-bottom:1rem}
+.hrow{width:100%;display:grid;grid-template-columns:3rem minmax(0,1.2fr) .7fr .55fr minmax(0,1.6fr) 1.5rem;gap:1.2rem;align-items:center;padding:1.05rem .75rem;border-top:1px solid var(--rule-soft);text-align:left;border-radius:6px;transition:background-color .18s ease}
+.hrow .av{width:3rem;height:3rem;border-radius:50%;background:var(--ink-3);display:grid;place-items:center;font-size:1.9rem}
+.hrow .hn{font-family:var(--f-display);font-weight:500}
+.hrow .sub{font-family:var(--f-mono);font-size:.8rem;color:var(--grey)}
+.hrow .sc{font-family:var(--f-display);font-weight:800;font-size:1.7rem;letter-spacing:-.03em}
+.hrow .tm{font-size:.98rem;color:var(--cream-2)}
+.hrow .arr{opacity:.3;transition:transform .2s var(--ease-out),opacity .2s ease}
+@media (hover:hover) and (pointer:fine){.hrow:hover{background:var(--ink-2)}.hrow:hover .arr{opacity:1;transform:translateX(4px)}}
+.tier{border:1px solid var(--rule-soft);border-radius:12px;padding:2rem;margin-bottom:1.25rem;background:var(--ink-2)}
+.tier.pro{background:var(--flame);color:var(--ink);border-color:var(--flame);position:relative;overflow:hidden}
+.tier .tn{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--f-mono);font-size:.9rem}
+.tier .price{font-family:var(--f-display);font-weight:800;font-size:4rem;letter-spacing:-.045em;line-height:1;margin:.9rem 0 .2rem}
+.tier .price small{font-family:var(--f-mono);font-weight:400;font-size:1rem;letter-spacing:0;margin-left:.4rem}
+.tier ul{list-style:none;margin:1.2rem 0 1.6rem;padding:0;display:grid;gap:.55rem}
+.tier li{display:grid;grid-template-columns:1.2rem 1fr;gap:.7rem;font-size:1.05rem;line-height:1.4}
+.tier li svg{width:1.1rem;height:1.1rem;margin-top:.2rem;fill:none;stroke:currentColor;stroke-width:2.5}
+.tier.pro .btn{background:var(--ink);color:var(--cream)}
+@media (hover:hover) and (pointer:fine){.tier.pro .btn:hover{background:#000}}
+.tier.free{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.tier.free .price{font-size:2rem;margin:.3rem 0 0}
+.tier.free p{color:var(--grey);font-size:.95rem}
+
+.toast{position:fixed;left:50%;bottom:2rem;z-index:95;transform:translate(-50%,20px);opacity:0;background:var(--cream);color:var(--ink);padding:.9rem 1.3rem;border-radius:8px;font-weight:500;display:flex;gap:.7rem;align-items:center;transition:opacity .3s var(--ease-out),transform .3s var(--ease-out);pointer-events:none;box-shadow:0 20px 50px -15px rgba(0,0,0,.6)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast .gi{font-size:1.3rem;color:var(--flame)}
+
+.keys{position:fixed;left:1.5rem;bottom:1.25rem;z-index:90;font-family:var(--f-mono);font-size:.72rem;color:var(--grey-3);display:flex;gap:.9rem;opacity:.0;transition:opacity .3s ease}
+body.show-keys .keys{opacity:.9}
+.keys kbd{font-family:inherit;border:1px solid var(--grey-3);border-radius:3px;padding:0 .3rem;margin-right:.3rem}
+
+@media (max-height:820px){
+  .rh h1{font-size:4.8rem}
+}
+@media (prefers-reduced-motion:reduce){
+  body::before{animation:none}
+  .js .rv{transform:none;transition:opacity .4s ease}
+  .js .mist .idx{clip-path:none}
+  .step.is-active .st{animation:none}
+  .dm.is-focus .ring{animation:none;opacity:.9}
+  .log li{animation:none}
+  .proto i{animation:none}
+}
+</style>
+</head>
+<body>
+<a class="sr" href="#main">К содержимому</a>
+
+<!-- ===================== 1. UPLOAD ===================== -->
+<section class="screen is-active" id="upload" aria-label="Загрузка реплея">
+  <div class="dots-ground"></div>
+  <div class="wrap">
+    <header class="top">
+      <a class="logo" href="#" data-go="upload" aria-label="CoachBro, на главную"><span class="mark" data-icon="whistle"></span>COACH<b>BRO</b></a>
+      <nav>
+        <a class="link" href="#" data-go="cabinet">Кабинет</a>
+        <a class="pill-pro" href="#" data-go="cabinet">Pro · 349 ₽/мес</a>
+      </nav>
+    </header>
+    <div class="hero" id="main">
+      <div class="hero-copy">
+        <h1 class="h1"><span class="ln"><span>Дайте нам</span></span><span class="ln"><span>один <em>реплей</em>.</span></span></h1>
+        <p class="lede hx">Не что случилось, а <strong>почему ты проиграл и что делать</strong>. Через пару минут — три главные ошибки с таймкодами и план на следующие 3–5 матчей.</p>
+        <div class="drop hx" id="drop" role="button" tabindex="0" aria-label="Загрузить файл реплея .dem">
+          <svg class="frame" aria-hidden="true"><rect x="1" y="1" rx="10" ry="10" style="width:calc(100% - 2px);height:calc(100% - 2px)"/></svg>
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 14v3.5A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V14"/></svg></div>
+          <div>
+            <div class="t1" id="dropT1">Перетащи реплей сюда</div>
+            <div class="t2">файл <span class="mono">.dem</span> из папки игры · или <u>нажми, чтобы выбрать</u></div>
+          </div>
+          <div class="meta">анализ <b>≈ 2 мин</b><br>отчёт на русском<br>до 300 МБ</div>
+          <input type="file" id="file" class="sr" tabindex="-1" aria-hidden="true">
+        </div>
+        <div class="hero-actions hx">
+          <button class="btn btn-ghost" id="steamBtn"><span data-icon="radar-sweep"></span>Выбрать матч из истории Steam</button>
+          <div class="facts"><span>3 ошибки по приоритету</span><span>таймкоды на карте</span><span>план на 3 матча</span></div>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <canvas id="heroCanvas"></canvas>
+        <div class="frag frag2 hx2"><div class="big mono" style="font-family:var(--f-display)">−2 650</div><div class="small">душ к 15:00<br>против ранга выше</div></div>
+        <div class="frag hx2">
+          <div class="row1"><span class="num">01</span><span data-icon="compass"></span>Позиционирование</div>
+          <h4>Умираешь за рекой на юге — без обзора и без союзников</h4>
+          <div class="chips"><span class="chip">07:42</span><span class="chip">12:18</span><span class="chip">21:05</span></div>
+        </div>
+        <div class="hero-legend">fig. 01 — Резонатор, 34:12<br>9 смертей · 18 432 события</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Steam modal -->
+<div class="modal" id="steam" role="dialog" aria-modal="true" aria-labelledby="steamTitle">
+  <div class="scrim" data-close></div>
+  <div class="sheet">
+    <header>
+      <div><h3 id="steamTitle">Последние матчи</h3><p>Steam · аккаунт <span class="mono">Kestrel</span> · реплеи доступны 7 дней</p></div>
+      <button class="x" data-close aria-label="Закрыть"><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
+    </header>
+    <ul class="mlist" id="mlist"></ul>
+    <footer><span>Демо: список матчей вымышленный</span><span>Esc — закрыть</span></footer>
+  </div>
+</div>
+
+<!-- ===================== 2. ANALYSIS ===================== -->
+<section class="screen" id="analysis" aria-label="Анализ реплея" aria-live="polite">
+  <div class="wrap">
+    <header class="top">
+      <a class="logo" href="#" data-go="upload"><span class="mark" data-icon="whistle"></span>COACH<b>BRO</b></a>
+      <nav><span class="mono" style="color:var(--grey);font-size:.9rem">Можно закрыть вкладку — пришлём отчёт в Steam-чат</span></nav>
+    </header>
+    <div class="an">
+      <div class="an-head">
+        <div>
+          <h2>Разбираем матч</h2>
+          <div class="an-file"><span data-icon="hourglass" style="font-size:1.1rem;color:var(--amber)"></span><b id="anFile">match_7420193551.dem</b><span>34:12 · 12 игроков · 287 МБ</span></div>
+        </div>
+        <div class="pct" id="anPct">0<small>%</small></div>
+      </div>
+      <div class="an-body">
+        <ol class="steps" id="steps"></ol>
+        <div class="viz">
+          <div class="panel"><div class="lbl"><b>Души по минутам</b><span class="k"><i style="background:var(--cream)"></i>ты</span><span class="k" id="kMed" style="opacity:0"><i style="background:var(--grey)"></i>ранг выше</span></div><canvas id="gather"></canvas></div>
+          <div class="panel"><div class="lbl"><b>Карта смертей</b><span id="anDeaths">0 / 9</span></div><div class="mapwrap" id="anMap"></div></div>
+        </div>
+        <div class="log"><h3><span>Журнал анализа</span><span id="logN">0</span></h3><ol id="log"></ol></div>
+      </div>
+      <div class="an-foot">
+        <div class="pbar"><i id="pbar"></i></div>
+        <div class="tip"><b>Пока ждёшь</b><span id="tip"></span></div>
+        <div class="eta">осталось <b id="eta">≈ 1:40</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 3. REPORT ===================== -->
+<section class="screen" id="report" aria-label="Отчёт по матчу">
+  <div class="wrap">
+    <header class="top">
+      <a class="logo" href="#" data-go="upload"><span class="mark" data-icon="whistle"></span>COACH<b>BRO</b></a>
+      <nav>
+        <a class="link" href="#" data-go="upload">Новый реплей</a>
+        <a class="link" href="#" data-go="cabinet">Кабинет</a>
+        <a class="pill-pro" href="#" data-go="cabinet">Pro · 349 ₽/мес</a>
+      </nav>
+    </header>
+    <div id="reportBody"></div>
+  </div>
+</section>
+
+<!-- ===================== 4. CABINET ===================== -->
+<section class="screen" id="cabinet" aria-label="Личный кабинет">
+  <div class="wrap">
+    <header class="top">
+      <a class="logo" href="#" data-go="upload"><span class="mark" data-icon="whistle"></span>COACH<b>BRO</b></a>
+      <nav>
+        <a class="link" href="#" data-go="upload">Новый реплей</a>
+        <a class="link" href="#" data-go="report">Последний отчёт</a>
+      </nav>
+    </header>
+    <div id="cabBody"></div>
+  </div>
+</section>
+
+<div class="proto" role="note"><i></i>Прототип · демо-данные</div>
+<div class="keys" aria-hidden="true"><span><kbd>R</kbd>сброс</span><span><kbd>S</kbd>отчёт</span><span><kbd>F</kbd>ускорить анализ ×10</span><span><kbd>H</kbd>скрыть</span></div>
+<div class="toast" id="toast" role="status"><span data-icon="whistle"></span><span id="toastT"></span></div>
+
+<script>
+/* =====================================================================
+   ДАННЫЕ ОТЧЁТА — всё демо, согласовано между карточками, графиком и картой
+   ===================================================================== */
+const REPORT = {
+  match: {
+    id: "7420193551", file: "match_7420193551.dem",
+    hero: "Резонатор", heroIcon: "cowled", lane: "юг", laneVs: "Сборщик",
+    result: "Поражение", duration: "34:12", date: "3 декабря, 21:47",
+    rank: "Кобальт II", rankAbove: "Обсидиан", kda: [6, 9, 11],
+    souls: "32 210", score: 54, mode: "Стандарт 6×6"
+  },
+  thesis: "Ты проиграл не в драках, а <em>между ними</em>: четыре смерти за рекой без обзора и −2 650 душ к 15:00 — из-за этого ключевой предмет пришёл на 6:40 позже.",
+  // смерти: lane — линия, pos — доля пути от твоей базы (0) к вражеской (1)
+  deaths: [
+    { t: "07:42", lane: "south",  pos: 0.61, cause: "за рекой, без обзора, 1 против 2" },
+    { t: "10:30", lane: "center", pos: 0.49, cause: "ушёл с юга в проигранную драку" },
+    { t: "12:18", lane: "south",  pos: 0.68, cause: "у вражеской башни, без обзора" },
+    { t: "14:55", lane: "north",  pos: 0.55, cause: "драка 2 на 4, пришёл последним" },
+    { t: "19:40", lane: "south",  pos: 0.545, cause: "дуэль без Контура — не хватило урона" },
+    { t: "21:05", lane: "south",  pos: 0.755, cause: "за рекой, трое врагов не видны" },
+    { t: "24:37", lane: "center", pos: 0.57, cause: "командный бой, вошёл первым" },
+    { t: "29:12", lane: "north",  pos: 0.44, cause: "пойман на отходе с севера" },
+    { t: "33:48", lane: "center", pos: 0.13, cause: "финальный штурм базы" }
+  ],
+  // души по минутам 0…34: ты и медиана ранга выше (Обсидиан) на той же позиции
+  souls: {
+    you:    [0,540,1110,1730,2390,3100,3840,4630,5010,5620,6530,6970,7670,8130,8890,9400,10220,11430,12680,13980,14580,15550,16190,17210,18720,19410,20530,22160,23840,25550,26350,27610,29450,31340,32210],
+    median: [0,518,1076,1675,2315,2996,3717,4480,5283,6127,7012,7938,8904,9912,10960,12050,13179,14349,15561,16813,18106,19440,20815,22230,23687,25184,26722,28301,29920,31581,33282,35024,36807,38631,40495]
+  },
+  mistakes: [
+    {
+      n: "01", cat: "Позиционирование", icon: "compass",
+      title: "Умираешь за рекой на юге — без обзора и без союзников",
+      times: ["07:42", "12:18", "21:05"],
+      what: "В 07:42, 12:18 и 21:05 ты проходишь за реку на южной линии и стоишь у вражеской башни, когда трое врагов не видны на карте. Каждый раз тебя ловят вдвоём за 3–4 секунды.",
+      why: "Каждая такая смерть — это ~40 секунд вне игры, сгоревшая волна и башня под давлением. Только эти три эпизода стоили тебе ≈ 1 900 душ, а Сборщик на юге рос за твой счёт.",
+      fix: "Правило двух: заходишь за реку, только если видишь минимум двоих врагов в другом месте карты. Не видишь — дочищай волну на своей половине и отходи к башне.",
+      metric: { label: "Смертей на чужой половине до 25:00", you: 4, them: 1.2, youTxt: "4", themTxt: "1,2", unit: "", lower: true, delta: "в 3,3 раза чаще, чем у ранга выше" }
+    },
+    {
+      n: "02", cat: "Экономика душ", icon: "coins",
+      title: "Бросаешь линию ради драк, которые уже проиграны",
+      times: ["10:30", "14:55"],
+      what: "В 10:30 ты ушёл с юга в центр, когда там уже шла драка 3 на 2 не в нашу пользу. В 14:55 — то же самое на севере. Пришёл последним, умер, а две волны на юге сгорели под башней.",
+      why: "К 15:00 у тебя 9 400 душ, у игроков ранга выше на этой же позиции — 12 050. Разница 2 650 — это целый ключевой предмет. Отсюда и поздний Контур (ошибка 03).",
+      fix: "Перед тем как уйти с линии, спроси себя: успею к началу драки? Если она уже идёт — забирай волну и лагерь между волнами. Драку, которую ты не начал, ты не спасёшь.",
+      metric: { label: "Души к 15:00", you: 9400, them: 12050, youTxt: "9 400", themTxt: "12 050", unit: "", lower: false, delta: "−2 650 душ · −22%" }
+    },
+    {
+      n: "03", cat: "Тайминг предметов", icon: "stopwatch",
+      title: "«Резонансный контур» — на 6:40 позже, чем у ранга выше",
+      times: ["19:40"],
+      what: "Контур собран только к 21:10. До этого ты трижды купил промежуточные предметы по 1 250 душ, которые к середине игры уже не работают. В 19:40 проиграл дуэль на юге — не хватило ровно урона от Контура.",
+      why: "Резонатор раскрывается с Контуром. Игроки ранга выше берут его в среднем к 14:30 и после этого выигрывают 61% дуэлей на линии. Без него ты весь средний этап дерёшься вполсилы.",
+      fix: "Копи на Контур сразу после первого предмета на выживаемость. Цель — до 16:00. Промежуточные покупки — только если иначе умрёшь в ближайшие 30 секунд.",
+      metric: { label: "Покупка «Резонансного контура»", you: 21.17, them: 14.5, youTxt: "21:10", themTxt: "14:30", unit: "", lower: true, delta: "+6:40 к медиане ранга выше" }
+    }
+  ],
+  extra: { cat: "Командные бои", icon: "crossed-swords", text: "Заходишь в бой первым без готовой способности.", times: ["24:37", "29:12"], note: "Ниже по приоритету — исправится вместе с ошибкой 01." },
+  plan: [
+    { title: "Дочищай волну перед уходом с линии", detail: "Уходишь помогать, только если драка ещё не началась. Между волнами — лагерь у своей башни.", target: "≥ 11 000", targetSub: "душ к 15:00" },
+    { title: "Правило двух на южной линии", detail: "За реку — только когда видишь на карте ≥ 2 врагов в другом месте. Иначе отход к башне.", target: "≤ 1", targetSub: "смерть за рекой до 20:00" },
+    { title: "Контур — первым большим предметом", detail: "После первого предмета на выживаемость копишь только на Контур. Никаких покупок по 1 250 после 8:00.", target: "до 16:00", targetSub: "покупка Контура" }
+  ],
+  progress: { label: "Смерти на чужой половине без обзора", values: [5,4,6,4,5,3,5,4,4,4], rankAbove: 1.2 },
+  steamMatches: [
+    { id: "7420193551", hero: "Резонатор", icon: "cowled",      result: "loss", dur: "34:12", kda: "6 / 9 / 11",  when: "Сегодня, 21:47" },
+    { id: "7420087214", hero: "Резонатор", icon: "cowled",      result: "win",  dur: "28:40", kda: "11 / 4 / 14", when: "Сегодня, 20:58" },
+    { id: "7419611902", hero: "Сборщик",   icon: "mecha-head",  result: "loss", dur: "41:05", kda: "3 / 8 / 19",  when: "Вчера, 23:12" },
+    { id: "7419540038", hero: "Шёпот",     icon: "spectre",     result: "loss", dur: "31:22", kda: "7 / 10 / 6",  when: "Вчера, 22:20" },
+    { id: "7417733465", hero: "Резонатор", icon: "cowled",      result: "win",  dur: "37:51", kda: "9 / 6 / 12",  when: "1 декабря, 19:34" }
+  ],
+  history: [
+    { hero: "Резонатор", icon: "cowled",     result: "loss", date: "3 дек", score: 54, top: "Умираешь за рекой на юге без обзора", current: true },
+    { hero: "Резонатор", icon: "cowled",     result: "win",  date: "1 дек", score: 71, top: "Поздний Контур — 18:20 вместо 14:30" },
+    { hero: "Сборщик",   icon: "mecha-head", result: "loss", date: "29 ноя", score: 48, top: "Бросаешь линию ради проигранных драк" },
+    { hero: "Шёпот",     icon: "spectre",    result: "loss", date: "27 ноя", score: 52, top: "Умираешь за рекой без обзора" },
+    { hero: "Резонатор", icon: "cowled",     result: "win",  date: "24 ноя", score: 63, top: "Вход в командный бой первым" }
+  ]
+};
+</script>
+<script>
+const GI = {"aura":"<path d=\"M320.938 13.28c-16.646 34.584-38.466 60.157-63.094 60.157-24.522 0-47.035-25.275-63.656-59.593.366 39.358-9.71 90.884-30.938 105.125-21.228 14.24-49.64-12.002-78.844-32.126 17.455 34.04 42.095 67.5 29.78 92.28-12.21 24.576-59.172 35.96-92.874 35.626 29.338 19.29 78.842 45.803 78.844 74.188.002 28.384-49.504 53.71-78.844 73 33.702-.333 80.663 11.612 92.876 36.187 12.227 24.61-9.03 56.31-33.75 85.563 44.826-15.413 65.142-5.735 85.374 10.812h31.75c-42.74-35.413-72.062-107.828-72.062-191.563-.002-118.62 58.92-214.906 131.406-214.906 72.488 0 131.406 96.29 131.406 214.907 0 83.74-29.317 156.153-72.062 191.563h27.313c19.847-14.62 39.796-25.65 89.687-9.28-26.233-30.264-42.2-62.484-29.97-87.095 12.257-24.665 56.658-36.612 90.533-36.188-29.4-19.297-75.344-44.584-75.344-73 0-28.415 45.943-54.89 75.342-74.187-33.874.424-78.273-10.962-90.53-35.625-12.315-24.78 9.982-58.24 27.437-92.28-29.202 20.12-57.583 46.385-78.845 32.124-21.262-14.263-31.382-66.13-30.938-105.69zm-68.97 93.75c-19.56 2.543-37.343 25.564-37.343 55.407 0 16.447 5.67 30.986 14 41.032l10.156 12.218-15.593 2.937c-10.815 2.035-18.743 7.737-25.53 17.063-6.79 9.325-11.984 22.344-15.626 37.343-6.585 27.128-8.078 60.24-8.31 89.47h36.093l.656 8.656 9.124 122.563h76.187l8.095-122.5.563-8.72h34.375c-.026-29.592-.44-63.166-6.407-90.5-3.295-15.095-8.287-28.096-15.156-37.313-6.87-9.216-15.133-14.897-27.28-16.78l-15.94-2.47 10.064-12.593c7.97-9.996 13.375-24.36 13.375-40.406-.002-31.817-19.884-55.313-41.44-55.313-2.54 0-3.96-.103-4.03-.094h-.03z\"/>","barbarian":"<path d=\"M197.584 23.28c-18.284.166-34.4 4.378-48.488 12.285C120.92 51.38 102.008 80.7 87.62 117.445c-.637 1.623-1.254 3.282-1.874 4.936a433.13 433.13 0 0 0 16.73 6.654 320.48 320.48 0 0 1 1.905-5.028c13.612-34.757 30.7-59.935 53.524-72.746 11.413-6.405 24.546-10.037 40.137-10.136 15.592-.1 33.64 3.335 54.884 11.06L256 53.3l3.076-1.116c42.486-15.45 72.195-13.735 95.02-.924 22.824 12.81 39.912 37.99 53.523 72.746.645 1.65 1.276 3.338 1.905 5.028a433.14 433.14 0 0 0 16.73-6.653c-.62-1.653-1.238-3.312-1.874-4.936-14.388-36.743-33.3-66.065-61.476-81.88C335.38 20.117 300.046 18.895 256 34.27c-21.502-7.506-40.977-11.15-58.416-10.99zm-16.145 85.35c-4.77 5.446-9.19 11.48-13.268 18.068-3.655 5.905-7 12.262-10.037 19.01l.16.035c.235-.005.47-.018.705-.018a32.61 32.61 0 0 1 13.77 3.05 439.41 439.41 0 0 0 49.494 6.62c-15.17-15.56-29.05-32.14-40.825-46.764zm157.474 10.652c-9.547 9.597-17.313 20.762-23.076 33.34a438.226 438.226 0 0 0 23.387-3.846 32.61 32.61 0 0 1 13.775-3.05c.236 0 .47.012.705.017l.16-.035c-3.036-6.748-6.382-13.105-10.037-19.01a147.53 147.53 0 0 0-4.914-7.416zM37.727 138.725l22.34 22.34 7.445-22.34zm406.76 0 7.447 22.34 22.34-22.34zM85.526 141.61l-10.187 30.564c17.367 6.233 34.72 11.564 52.062 16.002-.906-3-1.4-6.17-1.4-9.45 0-7.88 2.816-15.144 7.486-20.84a453.046 453.046 0 0 1-47.96-16.276zm340.95 0a452.977 452.977 0 0 1-47.967 16.267c4.673 5.7 7.492 12.966 7.492 20.848 0 3.276-.492 6.444-1.396 9.44a579.07 579.07 0 0 0 52.058-15.99zM159 163.725c-8.39 0-15 6.61-15 15s6.61 15 15 15 15-6.61 15-15-6.61-15-15-15zm194 0c-8.39 0-15 6.61-15 15s6.61 15 15 15 15-6.61 15-15-6.61-15-15-15zm-31.78 6.184a454.296 454.296 0 0 1-12.21 1.585c-2.643 9.64-4.27 19.926-4.8 30.808a509.808 509.808 0 0 0 23.265-2.752c-4.663-5.694-7.475-12.953-7.475-20.825 0-3.05.43-6.005 1.22-8.816zm-130.433.014a32.614 32.614 0 0 1 1.213 8.8c0 7.875-2.813 15.136-7.48 20.83a510.61 510.61 0 0 0 34.617 3.73c.32-6.48-3.405-30.475-3.405-30.475a456.76 456.76 0 0 1-24.945-2.886zm51.604 4.64-8.644 6.897 13.88 83.265h16.75L275.4 198.57c-11.192-6.3-22.285-14.618-33.01-24.007zM66.28 188.16c-15.22 63.397-26.077 137.993-43.05 211.542l-1.8 7.804 7.543 2.696a14845.52 14845.52 0 0 0 43.41 15.453 417.662 417.662 0 0 1 12.77-4.47c5.114-1.703 10.176-3.32 15.11-4.903-17.488-6.054-36.565-12.83-57.777-20.403C58.5 324.755 69.37 253.65 83.47 194.134a613.683 613.683 0 0 1-17.19-5.974zm379.44 0a613.688 613.688 0 0 1-17.19 5.975c14.1 59.517 24.97 130.62 40.984 201.744-21.212 7.57-40.29 14.348-57.776 20.402 4.933 1.582 9.995 3.2 15.108 4.904a417.657 417.657 0 0 1 12.77 4.47c13.545-4.79 27.904-9.916 43.41-15.454l7.544-2.696-1.8-7.804c-16.973-73.55-27.83-148.145-43.05-211.54zm-305.408 21.694c-2.188 15.23-3.312 31.277-3.312 47.87 0 48 .646 86.742 14.814 111.536 7.085 12.397 17.22 21.812 33.647 28.657 16.428 6.844 39.29 10.808 70.54 10.808 31.25 0 54.112-3.964 70.54-10.808 16.426-6.845 26.56-16.26 33.646-28.657C374.354 344.466 375 305.725 375 257.725c0-16.594-1.124-32.64-3.313-47.87-27.274 6.046-54.568 9.943-81.87 11.71l-2.413 14.484c21.605 2.345 46.537-6.993 77.395-18.737l6.4 16.824c-7.816 2.975-15.448 5.92-22.948 8.63 4.365 3.607 7.7 8.663 7.7 14.958 0 8.2-5.652 14.307-11.88 17.834-6.228 3.526-13.82 5.31-22.095 5.31-8.275 0-15.868-1.784-22.096-5.31-6.227-3.528-11.88-9.635-11.88-17.835 0-1.182.13-2.316.35-3.41a79.073 79.073 0 0 1-3.92-.416l-4.805 28.825h-47.25L227.57 253.9c-1.305.168-2.612.31-3.92.415.22 1.094.35 2.228.35 3.41 0 8.2-5.653 14.307-11.88 17.834-6.23 3.526-13.822 5.31-22.097 5.31-8.274 0-15.867-1.784-22.095-5.31-6.228-3.528-11.88-9.635-11.88-17.835 0-6.295 3.335-11.35 7.7-14.96-7.5-2.707-15.132-5.653-22.95-8.628l6.403-16.824c30.86 11.744 55.79 21.082 77.396 18.736l-2.414-14.485c-27.3-1.767-54.595-5.664-81.87-11.71zm-36.177 6.512c-.22.01-.53.215-.754.254-9.218 30.762-5.474 47.118.24 66.853l15.38 7.69v-62.618c-4.425-6.463-8.398-9.97-11.084-11.224-1.486-.692-2.616-1.015-3.78-.954zm303.73 0c-1.165-.06-2.295.262-3.78.955-2.687 1.254-6.66 4.762-11.085 11.225v62.618l15.38-7.69c5.715-19.735 9.458-36.09.24-66.853-.226-.04-.535-.243-.755-.254zM190.023 252.58c-5.52 0-10.413 1.38-13.224 2.973-2.023 1.145-2.54 1.945-2.68 2.172.14.227.657 1.027 2.68 2.172 2.81 1.592 7.704 2.973 13.223 2.973 5.52 0 10.415-1.38 13.227-2.973 2.022-1.145 2.538-1.945 2.68-2.172-.142-.227-.658-1.027-2.68-2.172-2.812-1.592-7.707-2.972-13.227-2.972zm15.907 5.145c.055.09.07.11.07 0s-.015-.09-.07 0zm-31.81 0c-.056-.09-.07-.11-.07 0s.014.09.07 0zm147.857-5.144c-5.52 0-10.415 1.38-13.227 2.973-2.022 1.145-2.538 1.945-2.68 2.172.142.227.658 1.027 2.68 2.172 2.812 1.592 7.707 2.973 13.227 2.973 5.52 0 10.413-1.38 13.224-2.973 2.023-1.145 2.54-1.945 2.68-2.172-.14-.227-.657-1.027-2.68-2.172-2.81-1.592-7.704-2.972-13.223-2.972zm15.904 5.145c.056.09.07.11.07 0s-.014-.09-.07 0zm-31.81 0c-.055-.09-.07-.11-.07 0s.015.09.07 0zm-91.07 32h18s.124 6.12 3.05 11.975c2.927 5.853 6.95 11.025 19.95 11.025s17.023-5.172 19.95-11.025c2.926-5.854 3.05-11.975 3.05-11.975h18s.124 9.88-4.95 20.026c-5.073 10.147-17.05 20.975-36.05 20.975-19 0-30.977-10.828-36.05-20.974-5.074-10.146-4.95-20.025-4.95-20.025zm41 53.178c21.138 0 42.276 4.093 66.846 12.283l-5.692 17.078c-46.86-15.62-75.447-15.62-122.308 0l-5.692-17.078c24.57-8.19 45.708-12.283 66.846-12.283zm-94.244 62.674a30.333 30.333 0 0 1-1.297 1.53c-5.123 5.61-11.71 9.69-19.056 13.228-14.692 7.073-32.843 12.024-50.558 17.93-17.716 5.904-34.85 12.754-46.82 22.064-9.73 7.565-16.135 16.173-18.22 28.395H173.81c12.59-6.51 23.538-11.936 30.553-17.66 7.39-6.03 10.754-11.19 10.635-21.232l18-.215c.18 15.237-7.198 27.185-17.256 35.392a81.47 81.47 0 0 1-4.953 3.715h90.42a81.47 81.47 0 0 1-4.954-3.715c-10.058-8.207-17.436-20.155-17.256-35.392l18 .215c-.12 10.042 3.246 15.203 10.635 21.232 7.015 5.724 17.962 11.15 30.553 17.66h148.007c-2.086-12.222-8.492-20.83-18.22-28.396-11.97-9.31-29.105-16.16-46.82-22.066-17.716-5.905-35.867-10.856-50.56-17.93-7.345-3.536-13.932-7.618-19.054-13.228a30.156 30.156 0 0 1-1.296-1.53c-5.047 3.394-10.633 6.395-16.783 8.958-19.572 8.155-44.71 12.19-77.46 12.19-32.75 0-57.888-4.035-77.46-12.19-6.15-2.563-11.737-5.564-16.784-8.957z\"/>","beard":"<path d=\"M319 35.375c-27.305-.247-52.415 19.47-62.063 46.094-9.726-26.856-35.196-46.656-62.78-46.064-15.11.325-30.85 6.764-45 21.532-11.47 11.968-17.863 27.782-24.407 43.75-15 22.49-35.066 39.27-64.156 45.874 7 6.374 14.63 9.69 22.656 11.063-14.192 7.828-33.583 12.154-61.28 10.78 20.528 26.327 52.643 35.282 86.28 34.532 60.716-2.34 91.448-33.326 109.438-64.875l16.218 9.25c-20.387 35.754-59.15 71.513-127.28 74.094-.002.24 0 .48 0 .72 0 6.067 1.32 13.4 3.686 21.686l-.25-.468 29.5 114.875 4.625-38.626c17.095 31.46 37.67 64.792 56.532 93.97l1.624-46.127c5.83 38.514 20.68 73.426 39.062 106.97 9.337 13.507 15.25 21.78 15.25 21.78s6.953-9.693 17.875-25.562c.07-.1.152-.213.22-.313 20.76-32.818 38.056-67.256 46.438-105.906l-1.063 37.438c9.342-14.666 18.923-30.088 28.156-45.656v28.468l40.533-104.125c9.877-21.585 16.512-40.562 17.656-54.342-65.713-7.917-111.206-41.86-132.314-78.875l16.22-9.25c19.702 34.552 66.54 68.93 138.312 71.062 15.085-.3 29.905-3.623 45.593-11.313-14.823.118-27.478-1.08-38.53-3.437 23.34-5.136 43.576-16.795 56.125-37.97-102.54 21.26-90.343-61.02-127.188-99.468-14.37-14.994-30.37-21.424-45.687-21.562z\"/>","bowman":"<path d=\"m281.28 15.28-4.655 7.5-56.28 90.44c-7.312-18.505-21.67-30.9-37.126-30.44-.66.02-1.308.06-1.97.126-21.174 2.14-35.927 27.865-32.938 57.47 1.005 9.948 3.91 19.074 8.094 26.718-44.558 1.188-76.495 11.61-92.812 38.25 20.32 19.086 59.816 22.993 91.844 18.625l4.843 3.124.126.094 18.906 51.375-52.78 212.718h34.156l61.125-168.905L332 491.28h33.563L261.438 292.19l97.156 62.53c-.08.262-.17.52-.25.782.173-.202.328-.422.5-.625l6.937 4.47 9 5.78 4.533-9.656c32.03-68.4 40.24-134.49 25.843-192.064l23.938-4.812 6.187 23.812 55.408-46.656-73.875-24.313 7.562 29.032-24.563 4.968C381.796 93.172 343.996 49.38 289.033 19.5l-7.75-4.22zm3.408 29.907c31.818 30.565 54.66 66.986 69.093 106.094l-136.686 21.25c5.196-8.662 8.24-19.857 8.28-32.06l59.314-95.282zm77.5 132.688c13.773 51.64 13.89 106.532 1.562 157.906l-113.625-73.124-4.125-61.72 116.188-23.06z\"/>","coins":"<path d=\"M136 25.01c-16.5 0-31.3 3.4-41.29 8.4-9.9 5-13.7 10.6-13.7 14.6 0 3.9 3.8 9.61 13.7 14.5 9.99 5 24.79 8.5 41.29 8.5s31.3-3.5 41.2-8.5c10-4.89 13.8-10.6 13.8-14.5 0-4-3.8-9.6-13.8-14.6-9.9-5-24.7-8.4-41.2-8.4zm160 32c-16.5 0-31.3 3.4-41.2 8.4-10 5-13.8 10.6-13.8 14.6 0 3.9 3.8 9.61 13.8 14.5 9.9 5 24.7 8.49 41.2 8.49 4.6 0 9-.3 13.2-.8 4.3-5.49 10.4-10.36 17.5-13.6 8.2-3.7 17.7-6.7 24.3-8.59 0-4-3.8-9.6-13.8-14.6-9.9-5-24.7-8.4-41.2-8.4zM81.01 75.4c-.4 14.66 15.48 20.64 25.49 23.6 17.9 5.2 41.1 5.2 59 0 12.8-3.66 25.4-10.72 25.5-23.6-16.1 10.63-39.6 13.49-55 13.6-19.5-1.63-39.98-3.65-54.99-13.6zM376 96.31c-16.5 0-31.3 3.4-41.2 8.49-10 4.9-13.8 10.6-13.8 14.5 0 4 3.8 9.6 13.8 14.6 9.9 5 24.7 8.4 41.2 8.4 16.5 0 31.3-3.4 41.2-8.4 10-5 13.8-10.6 13.8-14.6 0-3.9-3.8-9.6-13.8-14.5-9.9-5.09-24.7-8.49-41.2-8.49zM241 107.4v2.4c2.9 1 5.7 2.2 8.3 3.5 9 4.5 16.8 10.8 20.8 18.7 10.2 2.5 21.7 3.4 32.9 2.7v-13.9c-2.3.1-4.6.2-7 .2-18.9 0-36.1-3.7-49.3-10.3-2-1-3.9-2.1-5.7-3.3zm-159.99.1c-.34 14.6 15.52 20.6 25.49 23.6 6.8 1.9 14.4 3.2 22.2 3.6 2-5.2 5.6-9.8 10.2-13.7-12.8.3-25.7-1.3-37.4-4.6-7.79-2.3-14.69-5.2-20.49-8.9zM200 121c-16.5 0-31.3 3.5-41.2 8.4-10 5-13.8 10.6-13.8 14.6s3.8 9.6 13.8 14.6c9.9 5 24.7 8.4 41.2 8.4 16.5 0 31.3-3.4 41.2-8.4 10-5 13.8-10.6 13.8-14.6s-3.8-9.6-13.8-14.6c-9.9-4.9-24.7-8.4-41.2-8.4zM81.01 139.5c-.34 14.6 15.52 20.6 25.49 23.6 6.3 1.8 13.3 3 20.5 3.5v-13.8c-8.8-.6-17.4-2.1-25.5-4.4-7.79-2.3-14.69-5.2-20.49-8.9zM321 146.8c-.2 14.7 15.4 20.6 25.5 23.6 17.9 5.2 41.1 5.2 59 0 12.7-3.7 25.4-10.7 25.5-23.6-1.8 1.1-3.7 2.2-5.7 3.2-13.2 6.6-30.4 10.3-49.3 10.3s-36.1-3.7-49.3-10.3c-2-1-3.9-2.1-5.7-3.2zm-48 4.2v13.7c9.4 1.9 19.9 2.6 30 2v-13.8c-10.1.5-20.3-.1-30-1.9zm-128 20.4c-.5 6 2.2 10.9 5.5 13.8 4.2 3.6 11 7.3 20 9.9 17.9 5.1 41.1 5.1 59 0 9-2.6 15.8-6.3 20-9.9 4.9-4.1 5.5-8.1 5.5-13.8-1.8 1.2-3.7 2.3-5.7 3.3-13.2 6.6-30.4 10.3-49.3 10.3s-36.1-3.7-49.3-10.3c-2-1-3.9-2.1-5.7-3.3zm-63.99.1c-.34 14.6 15.52 20.6 25.49 23.6 6.3 1.8 13.3 3 20.5 3.5v-13.8c-8.8-.6-17.4-2.1-25.5-4.4-7.79-2.3-14.69-5.2-20.49-8.9zM321 178.8c-.2 14.7 15.4 20.6 25.5 23.6 17.9 5.2 41.1 5.2 59 0 12.7-3.7 25.4-10.7 25.5-23.6-5.8 3.7-12.7 6.6-20.5 8.9-21.7 6.3-47.3 6.3-69 0-7.8-2.3-14.7-5.2-20.5-8.9zm-48 4.2v13.7c9.4 1.9 19.9 2.6 30 2v-13.8c-10.1.5-20.3-.1-30-1.9zM81.01 203.5c-.34 14.6 15.52 20.6 25.49 23.6 6.3 1.8 13.3 3 20.5 3.5v-13.8c-8.8-.6-17.4-2.1-25.5-4.4-7.79-2.3-14.69-5.2-20.49-8.9zm63.99 0c-.5 6 2.2 10.8 5.5 13.7 4.2 3.6 11 7.3 20 9.9 17.9 5.1 41.1 5.1 59 0 9-2.6 15.8-6.3 20-9.9 4.9-4.1 5.5-8 5.5-13.7-5.8 3.7-12.7 6.6-20.5 8.9-21.7 6.2-47.3 6.2-69 0-7.8-2.3-14.7-5.2-20.5-8.9zm176 7.3c-.2 14.7 15.4 20.6 25.5 23.6 17.9 5.2 41.1 5.2 59 0 12.7-3.7 25.4-10.7 25.5-23.6-5.8 3.7-12.7 6.6-20.5 8.9-21.7 6.3-47.3 6.3-69 0-7.8-2.3-14.7-5.2-20.5-8.9zm-48 4.2v13.7c9.4 1.9 19.9 2.6 30 2v-13.8c-10.1.5-20.3-.1-30-1.9zm-128 20.5v2.3c2.9 1 5.7 2.2 8.3 3.5 9 4.5 16.8 10.8 20.8 18.7 17.3 4.2 38.7 3.9 55.4-.9 9-2.6 15.8-6.3 20-9.9 4.9-4.1 5.5-8 5.5-13.7-5.8 3.7-12.7 6.6-20.5 8.9-21.7 6.2-47.3 6.2-69 0-7.8-2.3-14.7-5.2-20.5-8.9zm176 7.3c-.2 14.7 15.4 20.6 25.5 23.6 17.9 5.2 41.1 5.2 59 0 12.7-3.7 25.4-10.7 25.5-23.6-5.8 3.7-12.7 6.6-20.5 8.9-21.7 6.3-47.3 6.3-69 0-7.8-2.3-14.7-5.2-20.5-8.9zm-48 4.2v13.7c9.4 1.9 19.9 2.6 30 2v-13.8c-10.1.5-20.3-.1-30-1.9zm-169 2c-16.49 0-31.29 3.5-41.29 8.4-9.9 5-13.7 10.6-13.7 14.6s3.8 9.6 13.7 14.6c10 5 24.8 8.4 41.29 8.4 16.5 0 31.3-3.4 41.2-8.4 10-5 13.8-10.6 13.8-14.6s-3.8-9.6-13.8-14.6c-9.9-4.9-24.7-8.4-41.2-8.4zm151 18.5c-5.8 3.7-12.7 6.6-20.5 8.9-18 5.1-38.6 6-57.5 2.6v13.7c16.8 3.5 36.7 2.9 52.5-1.6 12.6-3.7 25.4-10.8 25.5-23.6zm66 7.3c-.3 14.2 14.7 20.3 24.6 23.3 5.6-4.5 10.7-7.9 16.7-10.4-7.2-.8-14.2-2.1-20.8-4-7.8-2.3-14.7-5.2-20.5-8.9zm110 0c-2.8 1.8-5.9 3.4-9.3 4.9 3.1.3 6.2.7 9.1 1.2.4-2 .2-4 .2-6.1zM273 279v13.6c10.9 2.1 20 2.6 30 2.2v-13.9c-10.1.5-20.3-.1-30-1.9zm135 18c-16.5 0-31.3 3.5-41.2 8.4-10 5-13.8 10.6-13.8 14.6s3.8 9.6 13.8 14.6c9.9 5 24.7 8.4 41.2 8.4 16.5 0 31.3-3.4 41.2-8.4 10-5 13.8-10.6 13.8-14.6s-3.8-9.6-13.8-14.6c-9.9-4.9-24.7-8.4-41.2-8.4zm-358.99 2.4c-.29 14.8 15.31 20.7 25.5 23.7 17.9 5.1 41.09 5.1 58.99 0 12.7-3.7 25.4-10.8 25.5-23.7-1.8 1.2-3.7 2.3-5.7 3.3-13.2 6.6-30.4 10.3-49.3 10.3-19.61-1.6-39.88-3.6-54.99-13.6zm205.99.1c-5.8 3.7-12.7 6.6-20.5 8.9-18 5.1-38.6 6-57.5 2.6v13.7c16.8 3.5 36.7 2.9 52.5-1.6 12.6-3.7 25.4-10.8 25.5-23.6zm66 7.3c-.4 10.3 8 16.1 13.8 19.1 0 0 .1.1.2.1v-12.4c-5.2-1.9-9.9-4.2-14-6.8zM49.01 331.5c-.34 14.6 15.52 20.6 25.5 23.6 17.9 5.1 41.09 5.1 58.99 0 12.6-3.7 25.4-10.8 25.5-23.6-5.8 3.7-12.7 6.6-20.5 8.9-21.7 6.2-47.29 6.2-68.99 0-7.8-2.3-14.7-5.2-20.5-8.9zM177 343v13.6c4.9 1.1 10.2 1.8 15.7 2.2 2-5.3 5.6-9.9 10.2-13.8-8.7.2-17.5-.5-25.9-2zm87 2c-16.5 0-31.3 3.5-41.2 8.4-10 5-13.8 10.6-13.8 14.6s3.8 9.6 13.8 14.6c9.9 5 24.7 8.4 41.2 8.4 16.5 0 31.3-3.4 41.2-8.4 10-5 13.8-10.6 13.8-14.6s-3.8-9.6-13.8-14.6c-9.9-4.9-24.7-8.4-41.2-8.4zm89 2.4c-.1 14.8 15.2 20.7 25.5 23.7 17.9 5.1 41.1 5.1 59 0 12.7-3.7 25.4-10.8 25.5-23.7-15.8 9.6-39.7 13.5-55 13.6-19.6-1.6-39.9-3.6-55-13.6zM49.01 363.5c-.34 14.6 15.52 20.6 25.5 23.6 17.9 5.1 41.09 5.1 58.99 0 12.6-3.7 25.4-10.8 25.5-23.6-5.8 3.7-12.7 6.6-20.5 8.9-21.7 6.2-47.29 6.2-68.99 0-7.8-2.3-14.7-5.2-20.5-8.9zm303.99 16c-.2 14.7 15.4 20.6 25.5 23.6 17.9 5.1 41.1 5.1 59 0 12.6-3.7 25.4-10.8 25.5-23.6-5.8 3.7-12.7 6.6-20.5 8.9-21.7 6.2-47.3 6.2-69 0-7.8-2.3-14.7-5.2-20.5-8.9zm-144 15.9c-.5 6 2.2 10.9 5.5 13.8 4.2 3.6 11 7.3 20 9.9 17.9 5.1 41.1 5.1 59 0 9-2.6 15.8-6.3 20-9.9 4.2-3.6 5.5-6.7 5.5-9.2v-4.6c-1.8 1.2-3.7 2.3-5.7 3.3-13.2 6.6-30.4 10.3-49.3 10.3s-36.1-3.7-49.3-10.3c-2-1-3.9-2.1-5.7-3.3zm-159.99.1c-.34 14.6 15.52 20.6 25.5 23.6 17.9 5.1 41.09 5.1 58.99 0 12.6-3.7 25.4-10.8 25.5-23.6-5.8 3.7-12.7 6.6-20.5 8.9-21.7 6.2-47.29 6.2-68.99 0-7.8-2.3-14.7-5.2-20.5-8.9zm303.99 16c-.2 14.7 15.4 20.6 25.5 23.6 17.9 5.1 41.1 5.1 59 0 12.6-3.7 25.4-10.8 25.5-23.6-5.8 3.7-12.7 6.6-20.5 8.9-21.7 6.2-47.3 6.2-69 0-7.8-2.3-14.7-5.2-20.5-8.9zm-303.99 16c-.34 14.6 15.52 20.6 25.5 23.6 17.9 5.1 41.09 5.1 58.99 0 12.6-3.7 25.4-10.8 25.5-23.6-5.8 3.7-12.7 6.6-20.5 8.9-21.7 6.2-47.29 6.2-68.99 0-7.8-2.3-14.7-5.2-20.5-8.9zm159.99 0c-.4 10.3 8 16.1 13.8 19.1 9.9 5 24.7 8.4 41.2 8.4 16.5 0 31.3-3.4 41.2-8.4 9.9-6.2 13.8-8.6 13.8-19.1-5.8 3.7-12.7 6.6-20.5 8.9-21.7 6.2-47.3 6.2-69 0-7.8-2.3-14.7-5.2-20.5-8.9zm144 16c-.4 10.3 8 16.1 13.8 19.1 9.9 5 24.7 8.4 41.2 8.4 16.5 0 31.3-3.4 41.2-8.4 9.9-6.2 13.8-8.6 13.8-19.1-5.8 3.7-12.7 6.6-20.5 8.9-21.7 6.2-47.3 6.2-69 0-7.8-2.3-14.7-5.2-20.5-8.9zm-303.99 16c-.44 10.2 7.88 16.1 13.7 19.1 10 5 24.8 8.4 41.29 8.4 16.5 0 31.3-3.4 41.2-8.4 9.9-6.2 13.8-8.6 13.8-19.1-5.8 3.7-12.7 6.6-20.5 8.9-21.7 6.2-47.29 6.2-68.99 0-7.8-2.3-14.7-5.2-20.5-8.9z\"/>","compass":"<path d=\"m203.97 23-18.032 4.844 11.656 43.468c-25.837 8.076-50.32 21.653-71.594 40.75L94.53 80.594l-13.218 13.22 31.376 31.374c-19.467 21.125-33.414 45.53-41.813 71.343l-42.313-11.343-4.843 18.063 42.25 11.313c-6.057 27.3-6.157 55.656-.345 83L23.72 308.78l4.843 18.064 41.812-11.22a193.261 193.261 0 0 0 31.25 59.876l-29.97 52.688-16.81 29.593 29.56-16.842 52.657-29.97a193.306 193.306 0 0 0 60.094 31.407l-11.22 41.844 18.033 4.81 11.218-41.905a195.701 195.701 0 0 0 83-.375l11.312 42.28 18.063-4.81-11.344-42.376c25.812-8.4 50.217-22.315 71.342-41.78l31.375 31.373 13.22-13.218-31.47-31.47a193.26 193.26 0 0 0 40.72-71.563l43.53 11.657 4.813-18.063-43.625-11.686a195.693 195.693 0 0 0-.344-82.063l43.97-11.78-4.813-18.063L440.908 197c-6.73-20.866-17.08-40.79-31.032-58.844l29.97-52.656 16.842-29.563-29.593 16.844-52.656 29.97c-17.998-13.875-37.874-24.198-58.657-30.906l11.783-44L309.5 23l-11.78 43.97c-27-5.925-55.02-6.05-82.064-.376L203.97 23zm201.56 85L297.25 298.313l-.75.437-40.844-40.875-148.72 148.72-2.186 1.25 109.125-191.75 41.78 41.78L405.532 108zm-149.686 10.594c21.858 0 43.717 5.166 63.594 15.47l-116.625 66.342-2.22 1.28-1.28 2.22-66.25 116.406c-26.942-52.04-18.616-117.603 25.03-161.25 26.99-26.988 62.38-40.468 97.75-40.468zm122.72 74.594c26.994 52.054 18.67 117.672-25.002 161.343-43.66 43.662-109.263 52.005-161.312 25.033l116.438-66.282 2.25-1.25 1.25-2.25 66.375-116.592z\"/>","cowled":"<path d=\"M254.1 18.63c-81.4 0-231.43 155.97-171.63 300.77 8 25.3 27.83 50.4 49.13 77.1 24.4 30.6 51.6 63.2 68.7 96.9h20.5c-18.1-39.8-48.5-75.9-74.6-108.6-27.4-34.3-48.73-65.2-48.73-87.9.1-9.1 2.23-18.1 5.53-26.3 23-61.4 114-119.7 148.5-135l3.6-2 3.9 1.3c60.9 20.9 129.3 66.7 154 135.7 4.1 11.7 5.9 18 5.6 27.3-.5 15.8-24.5 54.7-55 88.7-29.1 32.4-62.4 67.7-80 106.7h20.5c16.8-32.2 46.2-64 73.3-94.2 23.2-25.6 45.3-50 54.9-74.8 52.9-124-99.2-305.67-178.2-305.67zm.8 135.47c-38.7 21.5-85.1 52.2-113.7 88.2 9.7 83 59 146.1 118.3 146.1 59.2 0 108.3-62.7 118.2-145.3-28.9-42.1-78-72.9-122.8-89zm-58.3 83h2.4c13.1.1 26.1 2.7 39.1 7.4-16.8 40.6-59 42-78.1 0 12.2-4.8 24.4-7.2 36.6-7.4zm124.9 0c13-.1 26 2.3 39.1 7.4-19.2 42-61.3 40.6-78.2 0 13.1-4.7 26.1-7.3 39.1-7.4z\"/>","crossed-swords":"<path d=\"M19.75 14.438c59.538 112.29 142.51 202.35 232.28 292.718l3.626 3.75.063-.062c21.827 21.93 44.04 43.923 66.405 66.25-18.856 14.813-38.974 28.2-59.938 40.312l28.532 28.53 68.717-68.717c42.337 27.636 76.286 63.646 104.094 105.81l28.064-28.06c-42.47-27.493-79.74-60.206-106.03-103.876l68.936-68.938-28.53-28.53c-11.115 21.853-24.413 42.015-39.47 60.593-43.852-43.8-86.462-85.842-130.125-125.47-.224-.203-.432-.422-.656-.625C183.624 122.75 108.515 63.91 19.75 14.437zm471.875 0c-83.038 46.28-154.122 100.78-221.97 161.156l22.814 21.562 56.81-56.812 13.22 13.187-56.438 56.44 24.594 23.186c61.802-66.92 117.6-136.92 160.97-218.72zm-329.53 125.906 200.56 200.53a402.965 402.965 0 0 1-13.405 13.032L148.875 153.53l13.22-13.186zm-76.69 113.28-28.5 28.532 68.907 68.906c-26.29 43.673-63.53 76.414-106 103.907l28.063 28.06c27.807-42.164 61.758-78.174 104.094-105.81l68.718 68.717 28.53-28.53c-20.962-12.113-41.08-25.5-59.937-40.313 17.865-17.83 35.61-35.433 53.157-52.97l-24.843-25.655-55.47 55.467c-4.565-4.238-9.014-8.62-13.374-13.062l55.844-55.844-24.53-25.374c-18.28 17.856-36.602 36.06-55.158 54.594-15.068-18.587-28.38-38.758-39.5-60.625z\"/>","crosshair-arrow":"<path d=\"m101.86 17.793-18.532 2.41 9.42 72.475-72.478-9.42-2.41 18.533 96.55 12.55-12.55-96.547zm47.744 47.742-18.532 2.408 9.42 72.48-72.476-9.42-2.41 18.532 96.548 12.55-12.55-96.55zm139.97 44.377v70.28c-19.16 1.463-37.088 7.392-52.756 16.734l13.655 13.654a102.47 102.47 0 0 1 39.1-11.635v37.643a64.71 64.71 0 0 0-10.626 2.467l15.742 15.74a47.824 47.824 0 0 1 4.22-.197 46.454 46.454 0 0 1 46.596 46.595c0 1.424-.074 2.83-.197 4.22l15.74 15.743a64.528 64.528 0 0 0 2.45-10.506h38.006a102.48 102.48 0 0 1-11.652 39.31l13.652 13.65c9.374-15.723 15.31-33.723 16.746-52.96h65.57v-18.687h-65.6c-4.64-59.564-52.367-107.23-111.958-111.772v-70.278h-18.69zm-93.01 2.584-18.53 2.408 9.42 72.48-72.477-9.423-2.41 18.534 81.357 10.576L395.38 408.523l22.472 8.7-8.33-20.987-17.043-17.043c.025-.032.054-.063.08-.095l-13.214-13.217-.08.1-27.12-27.117.077-.103-13.407-13.408c-.022.037-.047.072-.07.11l-64.103-64.103c.037-.023.072-.048.11-.07l-13.407-13.407-.104.076-26.79-26.792c.033-.027.065-.055.1-.082l-13.22-13.217c-.033.026-.063.056-.096.083l-14.095-14.096-10.576-81.36zm111.7 86.447c49.447 4.42 88.692 43.6 93.207 93.02h-37.94c-4.075-28.546-26.737-51.245-55.266-55.373v-37.647zm-111.59 36.705c-10.65 16.48-17.43 35.683-19.037 56.315h-69.535v18.687h69.505c4.463 59.74 52.256 107.6 111.967 112.163v63.812h18.69v-63.813c20.71-1.578 39.985-8.37 56.52-19.054l-13.513-13.512a102.43 102.43 0 0 1-43.006 13.815v-38.263a64.689 64.689 0 0 0 14.636-3.922l-14.96-14.96c-2.92.567-5.937.872-9.03.872a46.453 46.453 0 0 1-46.594-46.594c0-3.092.306-6.11.873-9.03l-14.96-14.958a64.779 64.779 0 0 0-3.94 14.758h-37.9a102.415 102.415 0 0 1 13.794-42.805l-13.51-13.51zm-.32 75.002h37.966c4.163 28.446 26.792 51.04 55.254 55.15v38.26c-49.568-4.44-88.878-43.813-93.22-93.41zm249.55 51.235-21.412 21.412 26.514 66.793-67.272-26.037-21.78 21.78 129.46 45.505-45.51-129.453z\"/>","cyborg-face":"<path d=\"m218.195 28.5 13.75 110h48.11l13.75-110zm93.069 5.459L295.945 156.5h-79.89L200.754 34.08c-17.39 9.193-33.547 22.691-47.754 39.895V220.5H97.623a334.688 334.688 0 0 0-1.623 31c0 128.13 71.634 232 160 232 71.065-.062 133.586-68.083 153.496-167h-7.371l-32 16h-69.691L263 297.3v-62.8h136v16h16.965c-.335-96.78-42.068-183.093-104.701-216.541zM256 42.5c13.7 0 25 11.3 25 25s-11.3 25-25 25-25-11.3-25-25 11.3-25 25-25zm0 18c-3.973 0-7 3.027-7 7s3.027 7 7 7 7-3.027 7-7-3.027-7-7-7zm-121 39.635c-17.438 29.328-29.537 64.52-35.191 102.365H135zm185 149.38-32 48 14.977 9.985 32-48zm48 0-32 48 14.977 9.985 32-48zM144 266.5h80v18h-7.045c-.458 6.484-5.303 10.55-9.617 12.707-4.533 2.267-9.704 3.293-15.338 3.293-5.634 0-10.805-1.026-15.338-3.293-4.314-2.157-9.159-6.223-9.617-12.707H144zm265 2v30h30v-30zm-217 126h128v18H192zm48 32h32v18h-32z\"/>","ghost":"<path d=\"M373.688 22.063c-1.245-.014-2.498 0-3.75.03-31.364.748-65.528 15.414-96.938 47.313-88.264 89.642-154.092 171.18-242.938 174.03 23.65 18.21 54.87 31.21 85.25 36.783-24.375 29.26-50.877 47.65-93.437 64.842 37.915 9.124 74.452 6.5 109.813-2.343-27.29 34.35-62.118 65.85-107.47 95.78 60.376-.392 136.226-12.138 181.626-47.906-4.842 30.69-16.186 65.125-43.22 100.47 70.74-18.73 117.115-42.386 146.595-83.533 2.905 27.513-.94 45.098-11.095 80.595 78.006-66.3 150.857-164.775 182.78-270.97C513.44 108.94 452.066 22.89 373.69 22.063zM371.03 96.47c5.76 0 11.1 1.732 15.564 4.686-7.706.283-13.875 6.6-13.875 14.375 0 7.956 6.45 14.407 14.405 14.407 5.118 0 9.6-2.665 12.156-6.687.028.503.033 1.022.033 1.53 0 15.633-12.648 28.314-28.282 28.314-15.632 0-28.31-12.68-28.31-28.313 0-15.63 12.678-28.31 28.31-28.31zm67.376 34.874a28.19 28.19 0 0 1 12.438 2.875c-5.734 1.9-9.875 7.284-9.875 13.655 0 7.955 6.45 14.406 14.405 14.406 4.54 0 8.547-2.093 11.188-5.374.086.902.156 1.826.156 2.75 0 15.632-12.68 28.313-28.314 28.313-15.633 0-28.312-12.682-28.312-28.314s12.68-28.312 28.312-28.312zm-111.5 32.47 4.906 45.155 29.782-25.032 4.625 42.53 31.31-26.343 4.314 39.75 30.312-25.47 5.97 55.032-43.938 36.938-4.313-39.75-30.313 25.47-4.625-42.533-31.312 26.344-4.906-45.156-29.783 25.03-5.968-55.03 43.936-36.938z\"/>","hood":"<path d=\"M257.375 32.03C139.957 87.197 42.343 247.886 17.5 367.75c71.742 0 124.22 22.845 162.094 63.03l10.47-11.436c-28.06-28.873-64.935-52.446-113.564-75.906 26.142-65.033 66.028-163.458 116.72-169.188 19.835-2.243 41.05 9.735 64.155 43.438 72.33-120.27 141.014 38.54 180.875 125.75-47.687 25.854-84.5 49.463-112.97 78.718l9.25 10.406c37.335-39.758 89.657-64.812 162.72-64.812C467.784 249.384 377.24 90.37 257.375 32.03zm-79.72 243.314c-15.3-.083-26.405 6.436-26.405 16.656 0 12.58 16.834 26.038 37.594 30.063 20.76 4.024 37.594-2.92 37.594-15.5s-16.835-26.038-37.594-30.063c-3.893-.755-7.657-1.137-11.188-1.156zm156.345 0c-3.53.02-7.295.4-11.188 1.156-20.76 4.025-37.593 17.483-37.593 30.063 0 12.58 16.833 19.524 37.592 15.5 20.76-4.025 37.594-17.484 37.594-30.063 0-10.22-11.105-16.74-26.406-16.656z\"/>","hourglass":"<path d=\"M92.656 19.188v41.5h331.72v-41.5H92.655zM119.5 79.374V433.53h22.28V79.376H119.5zm46.594 0c3.212 43.324 13.312 82.022 27.78 110.906 17.685 35.304 40.845 54.75 64.064 54.75 23.218 0 46.346-19.446 64.03-54.75 14.47-28.883 24.57-67.58 27.782-110.905H166.094zm209.156 0V433.53h22.28V79.376h-22.28zm-117.313 185.22c-23.218 0-46.378 19.415-64.062 54.717-14.835 29.614-25.098 69.562-28.03 114.22H350c-2.933-44.658-13.197-84.606-28.03-114.22-17.686-35.302-40.814-54.718-64.033-54.718zM92.657 452.218v41.467h331.718V452.22H92.655z\"/>","mecha-head":"<path d=\"m246.488 29.5-13.244 39.725 14.381 86.275h16.75l14.38-86.275-13.24-39.725h-19.026zM195 61.5l-40 30h63.709l-3.953-23.725 2.092-6.275H195zm100.152 0 2.092 6.275-3.953 23.725H357l-40-30h-21.848zM69.42 90.727 41.639 257.41 71 286.773V162.375l20.863-41.725L69.42 90.727zm373.16 0-22.443 29.923L441 162.375v124.398l29.361-29.363-27.78-166.683zM117.563 109.5 89 166.625V400l110 82.5v-87.906l-80-32V211.576l35.393-72.076h72.316l-5-30H117.562zm172.728 0-5 30h72.272L393 210.375v152.219l-80 32V482.5L423 400V166.625L394.437 109.5H290.291zm-124.684 48L137 215.758v3.742h238v-4.875L346.437 157.5h-64.146l-2.666 16h-47.25l-2.666-16h-64.102zM137 237.5v46h30v-46h-30zm96 0v46h46v-46h-46zm112 0v46h30v-46h-30zm-208 64v48.906l46.678 18.67 27.029-67.576H137zm93.092 0-29.705 74.262L217 382.406v51.067l39 9.75 39-9.75v-51.067l16.613-6.644-29.705-74.262h-51.816zm71.201 0 27.03 67.576L375 350.406V301.5h-73.707z\"/>","radar-sweep":"<path d=\"M252.78 20.875c-1.302.012-2.6.03-3.905.063-37.928.974-76.148 11.153-111.28 31.437C25.164 117.285-13.41 261.322 51.5 373.75s208.946 151.036 321.375 86.125c77.7-44.86 120.1-127.513 117.47-211.406-3.563 65.847-35.898 128.573-91 169.374a217.993 217.993 0 0 1-35.814 25.844c-103.68 59.86-235.983 24.4-295.842-79.282-59.86-103.68-24.43-235.984 79.25-295.844 35.64-20.576 74.67-29.88 112.968-29.03 63.304 1.4 124.623 30.57 165.438 82.53l-32.594 23.032c-33.27-42.835-84.01-66.6-136.063-67-.96-.008-1.91-.012-2.875 0-.964.01-1.943.038-2.906.062-28.006.717-56.222 8.215-82.156 23.188-82.99 47.914-111.508 154.322-63.594 237.312 47.914 82.99 154.32 111.51 237.313 63.594 51.37-29.66 81.862-81.724 86.28-136.78-12.53 45.37-42.32 86.745-85.438 114.186-.02.013-.043.018-.062.03l-.344.22a158.059 158.059 0 0 1-9.78 6.156c-74.245 42.865-168.918 17.494-211.782-56.75-42.864-74.243-17.493-168.917 56.75-211.78 23.2-13.396 48.39-20.122 73.375-20.782 47.953-1.266 95.138 19.858 125.968 59.156l-39.844 28.156c-20.232-24.32-50.055-37.79-80.594-38.03-1.17-.01-2.33 0-3.5.03-17.035.432-34.176 4.995-49.938 14.094-50.435 29.12-67.806 93.877-38.687 144.313 29.12 50.434 93.908 67.806 144.344 38.686 21.245-12.267 36.623-30.85 45.124-52.03-18.815 21.064-44.364 36.888-73.938 44.155-.04.013-.084.02-.125.033-37.507 10.787-78.796-4.816-99.217-40.188-24.07-41.688-9.845-94.712 31.843-118.78 13.028-7.523 27.143-11.314 41.156-11.69 25.66-.685 50.898 10.098 68.188 30.25l-41 28.97c-5.497-4.796-12.664-7.72-20.53-7.72-17.277 0-31.283 14.007-31.283 31.282 0 17.276 14.004 31.282 31.282 31.282 17.277 0 31.28-14.007 31.28-31.283 0-1.187-.06-2.347-.188-3.5l120.094-57.312 4.03-1.75-.06-.156 62.25-29.72 9.25-4.438-5.282-8.812-19.97-33.375-5.155-8.625-8.25 5.813-8.095 5.718c-45.9-58.864-116.14-91.053-187.844-90.405z\"/>","robot-golem":"<path d=\"M256.688 18.406c-29.86 0-54.44 21.716-58.875 50.282H315.53c-4.428-28.566-28.983-50.282-58.842-50.282zm-104.313 9.282L81.75 99.094c26.37 25.22 50.43 39.66 69.438 45.53 20.595 6.364 34.156 3.076 41.53-4.468 2.482-2.538 4.475-5.84 5.813-9.875-12.5-13.88-20.124-32.236-20.124-52.31 0-5.28.527-10.45 1.53-15.44-7.117-10.973-16.213-22.668-27.56-34.843zm208.594 0c-11.35 12.174-20.452 23.87-27.564 34.843a78.268 78.268 0 0 1 1.53 15.44c.002 20.074-7.63 38.43-20.123 52.31 1.334 4.036 3.33 7.338 5.812 9.876 7.374 7.544 20.935 10.832 41.53 4.47 19.01-5.873 43.068-20.313 69.44-45.532l-70.626-71.406zM197.843 87.374c4.008 25.464 24.02 45.487 49.5 49.47v-49.47h-49.5zm68.187 0v49.47c25.476-3.983 45.466-24.006 49.47-49.47h-49.47zm-52.655 55.72c-1.93 3.73-4.352 7.127-7.28 10.124-7.01 7.17-16.34 11.444-27.157 12.843 17.245 30.84 47.478 45.278 77.718 45.187 30.135-.09 60.314-14.62 77.594-45.188-10.75-1.42-20.024-5.706-27-12.843-2.926-2.994-5.323-6.4-7.25-10.126-12.413 8.293-27.313 13.156-43.313 13.156-16 0-30.893-4.863-43.312-13.156zm-105.72.905c-11.884 8.09-22.142 17.595-30.03 28.47 5.18 1.992 10.066 5.204 14.47 9.374.287.273.557.562.843.844 7.992-10.844 19.192-20.188 33-28.188-5.933-2.94-12.04-6.43-18.282-10.5zm297.814.156c-6.274 4.077-12.418 7.563-18.376 10.5 13.946 8.04 25.26 17.42 33.312 28.28.26-.258.518-.527.78-.78 4.39-4.208 9.27-7.476 14.44-9.53-7.928-10.863-18.222-20.373-30.157-28.47zM65.405 188.844c-4.14.03-8.71 1.797-13.937 6.812-5.23 5.016-10.76 13.247-15.595 24.78-9.03 21.54-15.567 54.52-16.406 98.19h91.75c-.836-44.038-7.38-77.138-16.407-98.626-4.833-11.502-10.363-19.67-15.563-24.594-5.2-4.924-9.704-6.592-13.844-6.562zm382.656 0c-4.14.03-8.71 1.797-13.937 6.812-5.228 5.016-10.758 13.247-15.594 24.78-9.03 21.54-15.566 54.52-16.405 98.19h91.75c-.835-44.038-7.38-77.138-16.406-98.626-4.833-11.502-10.364-19.67-15.564-24.594-5.2-4.924-9.703-6.592-13.844-6.562zm-164.5 37.53a106.092 106.092 0 0 1-26.875 3.564c-9.09.027-18.16-1.13-27-3.438-5.288 5.608-8.437 12.862-8.437 20.656 0 17.25 15.35 31.844 35.438 31.844 20.087 0 35.437-14.593 35.437-31.844 0-7.854-3.2-15.155-8.563-20.78zm-76 41.94c-20.808 10.54-39.378 28.066-52.937 52.248 5.276 2.285 10.287 5.71 15 10.188 12.49-23.23 29.974-38.884 49.25-47.5-4.683-4.264-8.518-9.31-11.313-14.938zm98.157.248c-2.83 5.618-6.727 10.63-11.44 14.875 19.213 8.67 36.67 24.287 49.19 47.282.062-.06.123-.13.186-.19 4.588-4.308 9.586-7.692 14.844-9.967-13.558-23.972-32.056-41.42-52.78-52zm-166.595 67.375c-5.454-.038-11.282 2.203-17.688 8.22-6.405 6.016-13.017 15.817-18.812 29.5-7.377 17.416-13.346 41.16-16.72 70.937 8.495-4.2 17.876-6.245 27.19-6.22 14.79.043 29.66 5.315 40.968 16.032 9.487 8.993 16.182 21.848 18.093 37.563h23.25c-.856-52.36-8.71-91.89-19.656-117.783-11.6-27.438-25.718-38.173-36.625-38.25zm234.97 0c-5.455-.038-11.252 2.203-17.658 8.22-6.405 6.016-13.048 15.817-18.843 29.5-10.943 25.835-18.774 65.513-19.625 118.312h23.217c1.898-15.826 8.58-28.72 18.094-37.72 11.325-10.712 26.243-15.917 41.033-15.875 9.298.026 18.658 2.098 27.125 6.313-3.368-29.494-9.328-53.09-16.688-70.5-11.6-27.44-25.75-38.174-36.656-38.25zm-336.126 1.375c-1.03 3.895-1.02 8.08.186 12.22 3.82 13.102 19.167 21.597 34.532 17.812 15.24-3.754 23.346-17.03 19.75-30.03l-54.47-.002zm382.655 0c-1.028 3.895-1.02 8.08.188 12.22 3.818 13.102 19.166 21.597 34.53 17.812 15.24-3.754 23.347-17.03 19.75-30.03l-54.468-.002zM113.03 457.063c-10.365-.03-20.612 3.615-28.155 10.75-5.935 5.615-10.374 13.43-12.03 24.157h80.436c-1.664-10.603-6.128-18.377-12.06-24-7.56-7.167-17.823-10.878-28.19-10.908zm287.22 0c-10.366-.03-20.582 3.615-28.125 10.75-5.935 5.615-10.405 13.43-12.063 24.157H440.5c-1.665-10.603-6.13-18.377-12.063-24-7.56-7.167-17.82-10.878-28.187-10.908z\"/>","shopping-bag":"<path d=\"M256 23c-35 0-62 17.92-79.3 41.71-11.9 16.38-19.6 35.49-23.2 54.29H172c3.4-15.2 9.9-30.77 19.3-43.71C206 55.08 227 41 256 41s50 14.08 64.7 34.29c9.4 12.94 15.9 28.51 19.3 43.71h18.5c-3.6-18.8-11.3-37.91-23.2-54.29C318 40.92 291 23 256 23zM88.25 137 57.81 487H454.2l-30.4-350H88.25zM160 160a16 16 0 0 1 16 16 16 16 0 0 1-16 16 16 16 0 0 1-16-16 16 16 0 0 1 16-16zm192 0a16 16 0 0 1 16 16 16 16 0 0 1-16 16 16 16 0 0 1-16-16 16 16 0 0 1 16-16z\"/>","skull-crossed-bones":"<path d=\"M425.344 22.22c-9.027.085-18.7 5.826-24.344 19.405-11.143 26.803-31.93 59.156-58.563 93.47a141.233 141.233 0 0 1 27.5 30.31c35.1-26.57 68.882-46.81 98.125-56.75 44.6-15.16 12.02-69.72-35.343-35.343 26.91-27.842 11.107-51.27-7.376-51.093zm-341.22.03c-18.5.378-37.604 23.962-16.343 49.875C31.523 38.635-.802 85.48 37.095 102.813c28.085 12.844 62.54 35.66 99.062 64.343 8.125-12.5 18.207-23.61 29.78-32.937-26.782-35.743-48.44-69.835-61.78-98.47-4.515-9.69-12.22-13.66-20.03-13.5zm169.5 99.688c-67.104 0-121.31 54.21-121.31 121.312 0 44.676 24.04 83.613 59.905 104.656v56.406h18.718v-47.468a120.352 120.352 0 0 0 16.093 4.78v42.688h18.69v-40.03a123.913 123.913 0 0 0 15.749 0v40.03h18.686v-42.687a120.573 120.573 0 0 0 16.094-4.78v47.467h18.688V347.97c35.92-21.03 60-60.003 60-104.72 0-67.105-54.208-121.313-121.313-121.313zm-66.874 88.218c19.88 0 36 16.12 36 36s-16.12 36-36 36-36-16.12-36-36 16.12-36 36-36zm133.563 0c19.878 0 36 16.12 36 36s-16.122 36-36 36c-19.88 0-36-16.12-36-36s16.12-36 36-36zm-66.72 52.344 29.938 48.188h-59.874l29.938-48.188zm-107.28 70.563c-40.263 32.472-78.546 58.41-109.22 72.437-37.896 17.334-5.57 64.146 30.688 30.656-30.237 36.854 21.167 69.05 36.376 36.406 15.072-32.352 40.727-71.7 72.438-112.5a140.972 140.972 0 0 1-30.28-27zm213.156 1.718a141.025 141.025 0 0 1-27.908 24.69c31.846 39.39 56.82 76.862 69.438 107.217 17.203 41.383 71.774 9.722 31.72-31.718 47.363 34.376 79.94-20.185 35.342-35.345-32.146-10.926-69.758-34.3-108.593-64.844z\"/>","spectre":"<path d=\"M282.83 18.877c21.567 6.146 36.328 15.205 40.572 28.77a71.007 71.007 0 0 0-4.066 2.363c-25.655 5.807-53.084 18.634-81.047 34.363 20.225-4.69 36.705-4.42 47.544 3.324-5.712 10.3-10.797 22.294-15.123 36.06-21.343 67.922-125.678-80.577-189.065-5.255C41.47 166.24 92.702 212.342 26.5 294.29c35.583-4.14 45.11-9.47 62.416-36.21 10.44-16.13 28.52-22.1 44.668-21.45-12.718 11.206-25.786 30.354-38.21 59.895 19.832-18.528 44.927-38.68 71.603-40.005.912 6.354-2.408 13.74-12.008 21.418C93.21 327.327 15.58 364.185 19.83 476.504c5.558-11.267 11.646-20.31 17.574-28.617 5.98 29.582 28.2 53.8 92.99 40.482-46.928-6.407-76.268-59.586-45.355-82.528 62.716-46.544 128.82 1.436 269.9-75.342a79.832 79.832 0 0 1 7.164-3.46c-2.246 19.6-12.367 39.84-22.362 57.14 14.26-10.38 25.415-20.147 33.928-29.262 2.14 26.14-11.748 54.65-25.393 78.268 43.26-31.49 61.19-57.976 63.207-78.422 9.334 36.678-1.895 95.547-25.03 123.492 77.553-39.433 106.608-77.127 109.76-190.664 1.662-59.824-66.23-60.536-56.435-101.344 11.945-49.756 6.768-84.69-7.565-107.947-19.6-49.73-79.99-59.74-149.385-59.423zM89.8 47.684C54.69 47.534 45.233 83.056 55.724 117c17.146-51.504 70.414-44.24 111.17-34.367-33.282-25.005-58.707-34.87-77.096-34.95zm254.595 30.742c18.643 21.37 29.373 43.02 10.105 65.732-26.562-16.677-26.985-39.252-10.105-65.732zm74.494 48.6c3.655-.013 7.78.35 12.473 1.09-1.706 30.506-14.4 33-46.634 32.154 8.335-22.146 14.416-33.176 34.16-33.245zm-84.677 40.316c9.652.1 20.258 2.84 30.598 8.918 44.65 26.246 21.934 73.314-4.1 74.78-15.174.855 1.443-23.842-16.17-38.476-15.258-12.678-38.596 12.53-45.204-5.78-8.218-22.693 10.21-39.696 34.877-39.442zm60.18 246.168c-24.195 27.825-58.89 60.1-99.444 31.41 16.625 45.643 68.87 70.465 99.443-31.41z\"/>","stopwatch":"<path d=\"M179.594 20.688v41.406h143.25V20.687h-143.25zM256.03 82C143.04 82 51.25 173.727 51.25 286.656c0 112.93 91.788 204.656 204.78 204.656 112.994 0 204.75-91.728 204.75-204.656C460.78 173.73 369.025 82 256.03 82zm0 35.625c93.42 0 169.126 75.665 169.126 169.03 0 93.368-75.706 169.564-169.125 169.564-93.417 0-169.155-76.197-169.155-169.564 0-93.366 75.736-169.03 169.156-169.03zm76.19 20.28-72.47 107.5c10.67 1.036 20.516 6.045 27.625 13.814l44.844-121.314zm-85.533 1.064v45.31c3.077-.275 6.196-.405 9.344-.405 3.155 0 6.263.13 9.345.406v-45.31h-18.688zm-88.53 36.655-13.22 13.22L177 220.874a103.591 103.591 0 0 1 13.22-13.188l-32.064-32.062zm195.75 0-32.063 32.063a103.39 103.39 0 0 1 13.187 13.187l32.064-32.03-13.188-13.22zm-98.344 81.22c-2.08.01-4.195.243-6.313.686a31.117 31.117 0 0 0-24.156 36.94c3.544 16.932 20.02 27.698 36.97 24.155a31.115 31.115 0 0 0 24.155-36.938c-3.102-14.816-16.104-24.925-30.658-24.843zM108.28 277.31V296h45.314c-.278-3.08-.406-6.192-.406-9.344 0-3.146.13-6.27.406-9.344H108.28zm250.157 0c.277 3.075.438 6.197.438 9.344 0 3.153-.16 6.264-.438 9.344h45.344V277.31H358.44zm-60.062 6.72c.993 10.522-1.968 20.742-7.813 28.937l124 19.092-116.187-48.03zM176.97 352.405l-32.032 32.03 13.218 13.22 32.063-32.03c-4.798-4-9.253-8.424-13.25-13.22zm158.093 0c-4 4.796-8.423 9.22-13.22 13.22l32.063 32.03 13.188-13.22-32.03-32.03zM246.688 389v45.313h18.687V389c-3.082.278-6.19.438-9.344.438-3.147 0-6.266-.16-9.342-.438z\"/>","upgrade":"<path d=\"m256 29.816-231 154v106.368l231-154 231 154V183.816zm0 128.043L105 259.783v90.283l151-101.925 151 101.925v-90.283zm0 112-87 58.725v67.6l87-58 87 58v-67.6zm0 89.957-87 58v64.368l87-58 87 58v-64.368z\"/>","whistle":"<path d=\"M93.75 81.443c-5.38 0-12.368 2.49-22.358 8.967 3.966 4.682 8.167 9.687 16.47 19.256 5.782 6.663 11.618 13.29 16.026 18.088.038.042.055.055.092.096l30.894-17.932-14.652-14.148c-11.292-9.404-18.644-13.866-25.418-14.293a16.554 16.554 0 0 0-1.055-.034zm120.08 15.082a89.446 89.446 0 0 0-2.643.01c-10.46.193-20.2 2.23-26.742 5.424l-67.262 39.038c2.45.544 4.885 1.196 7.287 2.02 17.275 5.923 33.093 18.223 49.568 34.7l216.44 213.5 80.978-44.433L258.54 111.38c-8.656-7.84-22.49-12.908-36.693-14.394a86.624 86.624 0 0 0-8.018-.46zM58.192 102.74c-17.543 20.723-20.57 37.186-15.326 57.004.692 2.618 3.057 6.357 6.373 10.47a182.968 182.968 0 0 1 7.086-9.478c3.99-4.995 8.385-9.183 13.085-12.558l-.106-.2 2.768-1.61a56.414 56.414 0 0 1 4.13-2.393l11.868-6.89a1048.196 1048.196 0 0 1-13.803-15.622 2604.997 2604.997 0 0 1-16.074-18.723zm184.093 13.438 58.415 61.67c-46.086-5.037-56.79 13.2-69.027 34.2l-57.334-59.304 67.946-36.566zM103.702 157.23a45.332 45.332 0 0 0-2.15.002c-6.976.18-14.207 2.058-22.252 5.885-3.035 2.29-5.99 5.196-8.91 8.852-25.77 32.264-30.45 59.135-25.484 83.477 4.965 24.343 20.536 46.656 37.916 66.455 13.314 15.168 28.86 23.992 48.472 27.93 19.614 3.94 43.438 2.708 71.98-3.475 33.246-7.2 66.01 8.42 95.81 27.665 26.118 16.868 50.676 37.09 70.98 49.95l8.79-18.935-217.52-214.57-.022-.022c-15.524-15.524-29.565-25.905-42.682-30.402-5.02-1.722-9.925-2.695-14.928-2.813zm367.08 210.456-73.45 40.304-10.48 22.567 70.833-38.41 13.096-24.46z\"/>","wizard-face":"<path d=\"M256.3 19.42C204 57.2 177.2 111 152.5 160.7c43.4-24.6 101.7-32.9 126.9-28.7-63.8 10.6-108 25.8-144.4 64.3-2.2 4.5-4.1 8.3-6.4 13.1 115.4-27.8 134.4-27 250.9-.7C368 158.6 343 126.6 304 65.83 345.9 118.4 428.1 208.1 424.3 190.6 401.4 85.73 324.2 23.49 256.3 19.42zM88 231.3c-31 7.4-53.9 17.5-62.8 26.7.9 11.7 6.7 22.1 17.5 32 11.8 10.8 29.6 20.4 51.3 28.1 2.69.9 5.39 1.8 8.1 2.7-8.4-11-11.2-26.3-13-41.1 0-15.4-3-33.5-1.1-48.4zm336 0c2.2 16.2.6 34.5-1.1 48.4-1.8 14.8-4.6 30.1-13 41.1 20.2-7 44.6-17.6 59.4-30.8 10.8-9.9 16.6-20.3 17.5-32-8.9-9.2-31.7-19.3-62.8-26.7zm-274.4.3-7 14h98.8l-7-14zm128 0-7 14h98.8l-7-14zM119 241c-4.7 1.3-9.4 2.6-14 4.1 1 19.9.6 47.6 11.6 64.5h2.4zm274 0v68.6h2.4c10.5-20.7 11.3-41.8 11.6-64.5-4.6-1.5-9.3-2.8-14-4.1zm-255.9 22.6c-.3 18.8 2 39.5 6.2 55.7 21.1-14.1 41.9-25.7 64.7-25.7 3.2 0 6.4.2 9.4.4l5.2-15.7c-5.6 5.7-12.9 8.9-23.2 8.5-25.2-.8-33.9-11.1-37.5-23.2zm109.4 0-12.4 37.2 21.9 27.4 21.9-27.4-12.4-37.2zm103.6 0c-3.6 12.1-12.3 22.4-37.5 23.2-10.3.4-17.6-2.8-23.2-8.5l5.2 15.7c3.1-.3 6.3-.4 9.4-.4 22.8 0 43.6 11.6 64.7 25.7 4.4-20.1 6.8-37.6 6.2-55.7zm-142.1 48c-20 0-43 14.5-68.9 32.4-19.2 13.3-39.9 28.1-63.3 38.4 28.6 6.1 65.8 4.8 98.2-2.6 21.3-4.8 40.5-12.1 53.7-20.5 8.5-5.5 14.1-11.1 17-16.4l-24.2-30.3c-3.7-.6-7.9-1-12.5-1zm96 0c-4.6 0-8.8.4-12.5 1l-24.2 30.3c2.9 5.3 8.5 10.9 17 16.4 13.2 8.4 32.4 15.7 53.7 20.5 32.4 7.4 69.6 8.7 98.2 2.6-23.4-10.3-44.1-25.1-63.3-38.4-25.9-17.9-48.9-32.4-68.9-32.4zm-48 46.7c-4.6 5.7-10.6 10.8-17.4 15.3h34.8c-6.8-4.5-12.8-9.6-17.4-15.3zm-56.7 33.3c-6.9 2.2-14 4.1-21.3 5.8-9.5 2.2-19.2 3.9-28.9 5.1 6.1 19.6 14.1 39.5 23 58.2l.1.2c4.3-6.7 9.4-13.1 13.5-19.8-2.4 13.9-3.3 27.9-2.3 41.8 1.7 3.3 3.5 6.5 5.3 9.7h134.6c3.6-6.3 7-12.7 10.3-19.2 5.4-21.9 3.9-42.8 5.4-64.2 3.1 11.5 6.1 23 8.5 34.7 5.8-13.6 11.1-27.6 15.4-41.4-9.7-1.2-19.4-2.9-28.9-5.1-7.3-1.7-14.4-3.6-21.3-5.8z\"/>"};
+</script>
+<script>
+(() => {
+"use strict";
+const D = REPORT;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const nf = n => Math.round(n).toLocaleString("ru-RU").replace(/[\s,]/g, "\u00A0");
+const nb = s => s.replace(/(\d) (\d{3})/g, "$1\u00A0$2").replace(/ (—)/g, "\u00A0$1");
+const toMin = t => { const [m, s] = t.split(":").map(Number); return m + s / 60; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeOut = t => 1 - Math.pow(1 - t, 4);
+const icon = (n, cls = "") => `<svg class="gi ${cls}" viewBox="0 0 512 512" aria-hidden="true">${GI[n] || ""}</svg>`;
+const paths = n => [...(GI[n] || "").matchAll(/ d="([^"]+)"/g)].map(m => m[1]);
+document.documentElement.classList.add("js");
+function fillIcons(root = document) { $$("[data-icon]", root).forEach(el => { if (!el.firstChild) el.innerHTML = icon(el.dataset.icon); }); }
+fillIcons();
+
+/* ----------------------------- MAP ----------------------------- */
+const MAP = { w: 1000, h: 560, ours: [80, 280], theirs: [920, 280],
+  lanes: { north: [[80,280],[500,-70],[920,280]], center: [[80,280],[500,280],[920,280]], south: [[80,280],[500,630],[920,280]] } };
+function lanePt(lane, t) {
+  const [a, c, b] = MAP.lanes[lane]; const u = 1 - t;
+  return [u*u*a[0] + 2*u*t*c[0] + t*t*b[0], u*u*a[1] + 2*u*t*c[1] + t*t*b[1]];
+}
+function deathXY(d) { return lanePt(d.lane, d.pos); }
+function mapSVG(id, { labels = true } = {}) {
+  const lane = k => { const [a, c, b] = MAP.lanes[k]; return `M${a} Q${c} ${b}`; };
+  let towers = "";
+  for (const k of ["north", "center", "south"]) for (const t of [0.22, 0.36, 0.64, 0.78]) {
+    const [x, y] = lanePt(k, t); const en = t > .5 ? " en" : "";
+    towers += `<rect class="tw${en}" x="${x-7}" y="${y-7}" width="14" height="14" transform="rotate(45 ${x} ${y})"/>`;
+  }
+  const deaths = D.deaths.map((d, i) => {
+    const [x, y] = deathXY(d); const tw = 300, tx = x > 640 ? -tw - 18 : 18, ty = y > 420 ? -70 : y < 140 ? 14 : -30;
+    return `<g class="dm" data-t="${d.t}" style="--i:${i}" tabindex="0" role="button" aria-label="Смерть ${d.t}: ${d.cause}">
+      <circle class="ring" cx="${x}" cy="${y}" r="16"/><circle class="dot" cx="${x}" cy="${y}" r="13"/>
+      <text class="n" x="${x}" y="${y+4}" text-anchor="middle">${i+1}</text>
+      <g class="tag"><rect x="${x+tx}" y="${y+ty}" width="${tw}" height="58" rx="5"/><text x="${x+tx+14}" y="${y+ty+24}" style="font-weight:700;font-size:18px">${d.t} · ${({north:"Север",center:"Центр",south:"Юг"})[d.lane]}</text><text x="${x+tx+14}" y="${y+ty+45}" style="font-size:14px">${d.cause.length > 31 ? d.cause.slice(0,30) + "…" : d.cause}</text></g></g>`;
+  }).join("");
+  return `<svg class="map" id="${id}" viewBox="0 0 ${MAP.w} ${MAP.h}" role="img" aria-label="Схема карты: три линии, базы слева и справа, отметки смертей">
+    <defs>
+      <pattern id="ht" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="4.5" cy="4.5" r="1.7" fill="rgba(242,165,22,.45)"/></pattern>
+      <pattern id="ht2" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="5.5" cy="5.5" r="1.1" fill="rgba(234,224,204,.12)"/></pattern>
+    </defs>
+    <rect class="half" x="500" y="0" width="500" height="${MAP.h}"/>
+    <path class="river" d="M470 0 C 520 120, 455 220, 505 300 S 470 460, 520 560 L 560 560 C 510 460, 545 380, 535 300 S 560 120, 520 0 Z"/>
+    <path class="lane" d="${lane("north")}"/><path class="lane" d="${lane("center")}"/><path class="lane" d="${lane("south")}"/>
+    <path class="lane-c" d="${lane("north")}"/><path class="lane-c" d="${lane("center")}"/><path class="lane-c" d="${lane("south")}"/>
+    ${towers}
+    <circle class="base" cx="80" cy="280" r="30"/><circle class="base en" cx="920" cy="280" r="30"/>
+    <circle cx="80" cy="280" r="10" fill="var(--cream)"/><circle cx="920" cy="280" r="10" fill="var(--grey-3)"/>
+    ${labels ? `<text class="blabel" x="80" y="344" text-anchor="middle">твоя база</text><text class="blabel" x="920" y="344" text-anchor="middle">база врага</text>
+    <text class="llabel" x="300" y="112" text-anchor="middle">СЕВЕР</text><text class="llabel" x="300" y="258" text-anchor="middle">ЦЕНТР</text><text class="llabel" x="300" y="470" text-anchor="middle">ЮГ</text>
+    <text class="llabel" x="548" y="28" style="fill:var(--amber)">река</text>` : ""}
+    ${deaths}
+  </svg>`;
+}
+
+/* ----------------------------- CHART ----------------------------- */
+const CH = { w: 1000, h: 430, l: 62, r: 20, t: 20, b: 40, max: 42000, mins: 34 };
+const cx = m => CH.l + m / CH.mins * (CH.w - CH.l - CH.r);
+const cy = v => CH.h - CH.b - v / CH.max * (CH.h - CH.t - CH.b);
+const soulsAt = (arr, m) => { const i = Math.floor(m), f = m - i; return arr[i] + ((arr[i+1] ?? arr[i]) - arr[i]) * f; };
+function chartSVG() {
+  const Y = D.souls.you, M = D.souls.median;
+  const line = a => a.map((v, i) => `${i ? "L" : "M"}${cx(i).toFixed(1)} ${cy(v).toFixed(1)}`).join("");
+  const gap = M.map((v, i) => `${i ? "L" : "M"}${cx(i).toFixed(1)} ${cy(v).toFixed(1)}`).join("") +
+    Y.map((v, i) => [i, Math.min(v, M[i])]).reverse().map(([i, v]) => `L${cx(i).toFixed(1)} ${cy(v).toFixed(1)}`).join("") + "Z";
+  let grid = "", ax = "";
+  for (let v = 0; v <= 40000; v += 10000) { grid += `<line x1="${CH.l}" x2="${CH.w-CH.r}" y1="${cy(v)}" y2="${cy(v)}"/>`; ax += `<text x="${CH.l-12}" y="${cy(v)+4}" text-anchor="end">${v ? v/1000 + "k" : "0"}</text>`; }
+  for (let m = 0; m <= 30; m += 5) ax += `<text x="${cx(m)}" y="${CH.h-12}" text-anchor="middle">${m}:00</text>`;
+  ax += `<text x="${cx(34)}" y="${CH.h-12}" text-anchor="middle">34:12</text>`;
+  const dms = D.deaths.map(d => { const m = toMin(d.t), x = cx(m), y = cy(soulsAt(Y, m)); const tx = x > 800 ? -178 : 12;
+    return `<g class="dm" data-t="${d.t}" tabindex="0" role="button" aria-label="Смерть ${d.t}"><circle class="ring" cx="${x}" cy="${y}" r="12"/><circle class="dot" cx="${x}" cy="${y}" r="7"/>
+    <g class="tag"><rect x="${x+tx}" y="${y-44}" width="166" height="28" rx="4"/><text x="${x+tx+10}" y="${y-25}">${d.t} · ${nf(soulsAt(Y, m))} душ</text></g></g>`; }).join("");
+  const x15 = cx(15);
+  return `<svg class="chart" id="chart" viewBox="0 0 ${CH.w} ${CH.h}" role="img" aria-label="График набора душ: ты против медианы ранга выше">
+    <defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="7" height="7" fill="rgba(225,80,43,.14)"/><rect width="2.2" height="7" fill="rgba(225,80,43,.6)"/></pattern>
+    <clipPath id="clipDraw"><rect id="clipRect" x="0" y="0" width="0" height="${CH.h}"/></clipPath></defs>
+    <g class="grid">${grid}</g><g class="ax">${ax}</g>
+    <path class="gap" d="${gap}" fill="url(#hatch)"/>
+    <g clip-path="url(#clipDraw)"><path class="med" d="${line(M)}"/><path class="ply" d="${line(Y)}"/></g>
+    <g class="ann"><line x1="${x15}" x2="${x15}" y1="${CH.t}" y2="${CH.h-CH.b}"/>
+      <text x="${x15+10}" y="${CH.t+14}">15:00 · ты ${nf(Y[15])} · ранг выше ${nf(M[15])} · −${nf(M[15]-Y[15])}</text></g>
+    <g class="hover" id="hov" style="display:none"><line id="hovL" y1="${CH.t}" y2="${CH.h-CH.b}"/>
+      <rect class="tt" id="hovR" width="186" height="78" rx="4"/><text id="hovT1"></text><text id="hovT2" class="mut"></text><text id="hovT3" class="mut"></text><text id="hovT4" class="bad"></text></g>
+    <rect id="hovArea" x="${CH.l}" y="${CH.t}" width="${CH.w-CH.l-CH.r}" height="${CH.h-CH.t-CH.b}" fill="transparent"/>
+    ${dms}
+  </svg>`;
+}
+function bindChartHover(svg) {
+  const area = $("#hovArea", svg), g = $("#hov", svg);
+  const pt = svg.createSVGPoint();
+  area.addEventListener("mousemove", e => {
+    pt.x = e.clientX; pt.y = e.clientY; const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    const m = clamp(Math.round((p.x - CH.l) / (CH.w - CH.l - CH.r) * CH.mins), 0, 34);
+    const x = cx(m), y = D.souls.you[m], md = D.souls.median[m], diff = y - md;
+    g.style.display = ""; $("#hovL", svg).setAttribute("x1", x); $("#hovL", svg).setAttribute("x2", x);
+    const bx = x > 780 ? x - 198 : x + 12, by = CH.t + 6;
+    $("#hovR", svg).setAttribute("x", bx); $("#hovR", svg).setAttribute("y", by);
+    const T = (id, s, dy) => { const t = $(id, svg); t.textContent = s; t.setAttribute("x", bx + 12); t.setAttribute("y", by + dy); };
+    T("#hovT1", `${m}:00`, 20); T("#hovT2", `ты          ${nf(y)}`, 38); T("#hovT3", `ранг выше   ${nf(md)}`, 54);
+    T("#hovT4", `разница     ${diff >= 0 ? "+" : "−"}${nf(Math.abs(diff))}`, 70);
+  });
+  area.addEventListener("mouseleave", () => g.style.display = "none");
+}
+
+/* ----------------------------- HALFTONE FIGURE ----------------------------- */
+class Halftone {
+  constructor(canvas, { iconName, spacing = 9, animate = true, halo = true, scale = .92, anchor = "bottom" }) {
+    Object.assign(this, { canvas, iconName, spacing, animate, halo, scale, anchor });
+    this.ctx = canvas.getContext("2d"); this.mouse = { x: -1e4, y: -1e4 }; this.hot = 0; this.hotT = 0; this.t0 = performance.now();
+    this.running = false;
+    new ResizeObserver(() => this.build()).observe(canvas);
+    if (animate) canvas.parentElement.addEventListener("mousemove", e => { const r = canvas.getBoundingClientRect(); this.mouse.x = e.clientX - r.left; this.mouse.y = e.clientY - r.top; });
+    if (animate) canvas.parentElement.addEventListener("mouseleave", () => { this.mouse.x = this.mouse.y = -1e4; });
+  }
+  build() {
+    const r = this.canvas.getBoundingClientRect(); if (!r.width || !r.height) return;
+    const dpr = Math.min(2, devicePixelRatio || 1); this.w = r.width; this.h = r.height; this.dpr = dpr;
+    this.canvas.width = r.width * dpr; this.canvas.height = r.height * dpr;
+    const off = document.createElement("canvas"); off.width = Math.ceil(this.w); off.height = Math.ceil(this.h);
+    const o = off.getContext("2d", { willReadFrequently: true });
+    const s = Math.min(this.w, this.h) * this.scale / 512, ox = (this.w - 512 * s) / 2, oy = this.anchor === "bottom" ? this.h - 512 * s : (this.h - 512 * s) / 2;
+    o.filter = `blur(${Math.max(1.5, this.spacing * .35)}px)`; o.setTransform(s, 0, 0, s, ox, oy); o.fillStyle = "#000";
+    paths(this.iconName).forEach(d => o.fill(new Path2D(d)));
+    const data = o.getImageData(0, 0, off.width, off.height).data;
+    const sp = this.spacing * clamp(Math.min(this.w, this.h) / 640, .72, 1.15), dots = [], fcx = ox + 256 * s, fcy = oy + 230 * s;
+    for (let y = sp / 2, row = 0; y < this.h; y += sp * .866, row++) {
+      for (let x = (row % 2 ? sp / 2 : 0) + sp / 4; x < this.w; x += sp) {
+        const a = data[(Math.floor(y) * off.width + Math.floor(x)) * 4 + 3] / 255;
+        const light = 1 - .55 * clamp(((x - ox) / (512 * s)) * .5 + ((y - oy) / (512 * s)) * .5, 0, 1);
+        if (a > .04) dots.push({ x, y, r: sp * .52 * Math.pow(a, .8) * (.5 + .5 * light), k: 0, dx: 0, dy: 0 });
+        else if (this.halo) {
+          const dist = Math.hypot(x - fcx, (y - fcy) * 1.1) / (512 * s);
+          const f = clamp(.62 - dist, 0, 1) * .55;
+          if (f > .03) dots.push({ x, y, r: sp * .5 * f, k: 1, dx: 0, dy: 0 });
+        }
+      }
+    }
+    this.dots = dots; this.draw(performance.now());
+    if (this.animate && !reduce && !this.running) { this.running = true; requestAnimationFrame(this.loop); }
+  }
+  loop = (now) => {
+    if (!this.canvas.isConnected || this.canvas.offsetParent === null) { this.running = false; return; }
+    this.draw(now); requestAnimationFrame(this.loop);
+  }
+  wake() { if (this.animate && !reduce && !this.running) { this.running = true; requestAnimationFrame(this.loop); } }
+  draw(now) {
+    if (!this.dots) return;
+    const c = this.ctx, t = (now - this.t0) / 1000; this.hot += (this.hotT - this.hot) * .08;
+    c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); c.clearRect(0, 0, this.w, this.h);
+    const mx = this.mouse.x, my = this.mouse.y, R = 120, hot = this.hot;
+    const fig = new Path2D(), halo = new Path2D();
+    for (const d of this.dots) {
+      let tx = 0, ty = 0;
+      if (this.animate) {
+        const ddx = d.x - mx, ddy = d.y - my, dist = Math.hypot(ddx, ddy);
+        if (dist < R) { const f = (1 - dist / R) ** 2 * 26; tx = ddx / (dist || 1) * f; ty = ddy / (dist || 1) * f; }
+        d.dx += (tx - d.dx) * .14; d.dy += (ty - d.dy) * .14;
+      }
+      const wave = this.animate ? 1 + (.1 + hot * .35) * Math.sin(t * (1.3 + hot * 3) - d.y * .018 + d.x * .006) : 1;
+      const r = d.r * wave; if (r < .35) continue;
+      const p = d.k ? halo : fig;
+      p.moveTo(d.x + d.dx + r, d.y + d.dy); p.arc(d.x + d.dx, d.y + d.dy, r, 0, Math.PI * 2);
+    }
+    const mix = (a, b, k) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(",")})`;
+    c.fillStyle = `rgba(242,165,22,${.55 + hot * .3})`; c.fill(halo);
+    c.fillStyle = mix([234,224,204], [225,80,43], hot); c.fill(fig);
+  }
+}
+
+/* ----------------------------- SCREENS ----------------------------- */
+let current = "upload";
+function show(name, { instant = false } = {}) {
+  const next = $("#" + name), prev = $("#" + current);
+  if (name === "report") buildReport();
+  if (name === "cabinet") buildCabinet();
+  const enter = () => {
+    $$(".screen").forEach(s => s.classList.toggle("is-active", s === next));
+    current = name; window.scrollTo(0, 0);
+    onEnter(name);
+    if (window.gsap && !reduce && !instant) gsap.fromTo(next, { opacity: 0 }, { opacity: 1, duration: .45, ease: "power3.out", clearProps: "opacity" });
+  };
+  if (prev && prev !== next && window.gsap && !reduce && !instant) gsap.to(prev, { opacity: 0, duration: .22, ease: "power2.out", onComplete: () => { prev.style.opacity = ""; enter(); } });
+  else enter();
+}
+function onEnter(name) {
+  if (name === "upload") { heroFig && heroFig.wake(); heroIntro(); }
+  if (name === "report") reportIntro();
+}
+$$("[data-go]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); const g = a.dataset.go; if (g === "upload") resetDemo(); else { stopAnalysis(); show(g); } }));
+
+/* ----------------------------- 1. UPLOAD ----------------------------- */
+let heroFig = null;
+function heroIntro() {
+  if (!window.gsap || reduce) return;
+  gsap.fromTo("#upload .h1 .ln>span", { yPercent: 105 }, { yPercent: 0, duration: 1, ease: "expo.out", stagger: .09, delay: .05 });
+  gsap.fromTo("#upload .hx", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: .9, ease: "expo.out", stagger: .07, delay: .35 });
+  gsap.fromTo("#upload .hx2", { opacity: 0, y: 14, scale: .97 }, { opacity: 1, y: 0, scale: 1, duration: .9, ease: "expo.out", stagger: .12, delay: .8 });
+}
+const drop = $("#drop"), fileIn = $("#file");
+drop.addEventListener("click", () => fileIn.click());
+drop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileIn.click(); } });
+fileIn.addEventListener("change", () => { const f = fileIn.files[0]; if (f) startAnalysis(f.name, f.size); fileIn.value = ""; });
+let dragDepth = 0;
+const setOver = on => { drop.classList.toggle("is-over", on); $("#dropT1").textContent = on ? "Отпускай — разберём" : "Перетащи реплей сюда"; if (heroFig) { heroFig.hotT = on ? 1 : 0; heroFig.wake(); } };
+window.addEventListener("dragenter", e => { e.preventDefault(); if (current !== "upload") return; dragDepth++; setOver(true); });
+window.addEventListener("dragover", e => { e.preventDefault(); });
+window.addEventListener("dragleave", e => { if (current !== "upload") return; dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) setOver(false); });
+window.addEventListener("drop", e => { e.preventDefault(); dragDepth = 0; setOver(false); if (current !== "upload") return;
+  const f = e.dataTransfer && e.dataTransfer.files[0]; startAnalysis(f ? f.name : D.match.file, f ? f.size : 0); });
+
+/* steam modal */
+const modal = $("#steam");
+$("#mlist").innerHTML = D.steamMatches.map((m, i) => `<li><button class="mrow" data-i="${i}">
+  <span class="av">${icon(m.icon)}</span>
+  <span><span class="hn">${m.hero}</span><br><span class="sub">#${m.id}</span></span>
+  <span class="res ${m.result}">${m.result === "win" ? "Победа" : "Поражение"}</span>
+  <span class="mono">${m.dur}</span><span class="mono" style="color:var(--grey)">${m.kda}</span>
+  <span class="sub">${m.when}</span><span class="arr">→</span></button></li>`).join("");
+let lastFocus = null;
+function openModal() { lastFocus = document.activeElement; modal.classList.add("is-open"); setTimeout(() => $(".mrow", modal).focus(), 60); }
+function closeModal() { modal.classList.remove("is-open"); lastFocus && lastFocus.focus && lastFocus.focus(); }
+$("#steamBtn").addEventListener("click", openModal);
+$$("[data-close]", modal).forEach(b => b.addEventListener("click", closeModal));
+$$(".mrow", modal).forEach(b => b.addEventListener("click", () => { const m = D.steamMatches[+b.dataset.i]; modal.classList.remove("is-open"); startAnalysis(`match_${m.id}.dem`, 0, m); }));
+
+/* ----------------------------- 2. ANALYSIS ----------------------------- */
+const STEPS = [
+  { name: "Чтение реплея", w: .15, sub: q => `тик ${nf(q * 123480)} / 123 480`, done: "123 480 тиков · 12 игроков" },
+  { name: "Хронология событий", w: .25, sub: q => `${nf(q * 18432)} событий`, done: "18 432 события" },
+  { name: "Сравнение с игроками ранга выше", w: .24, sub: q => `${nf(q * 2140)} из 2 140 матчей · ${D.match.rankAbove}`, done: `2 140 матчей · ${D.match.rankAbove}` },
+  { name: "Поиск повторяющихся ошибок", w: .24, sub: q => `проверено гипотез: ${Math.floor(q * 46)} / 46`, done: "3 главные + 1 второстепенная" },
+  { name: "Формирование плана", w: .12, sub: q => `заданий: ${Math.min(3, Math.floor(q * 3.6))} / 3`, done: "3 задания с целевыми цифрами" }
+];
+const SB = []; { let a = 0; STEPS.forEach(s => { SB.push([a, a + s.w]); a += s.w; }); }
+const LOG = (() => {
+  const L = [
+    [.01, "00:00", "Реплей открыт · 34:12 · Стандарт 6×6"],
+    [.05, "00:00", "Твой герой: Резонатор · южная линия"],
+    [.09, "00:00", "Соперник по линии: Сборщик"],
+    [.13, "—", "Разметка волн крипов: 412 волн"]
+  ];
+  const st = SB[1];
+  D.deaths.forEach(d => L.push([st[0] + (st[1] - st[0]) * (toMin(d.t) / 34.2), d.t, `смерть · ${d.cause}`, "hit"]));
+  L.push([.33, "—", "Покупки: 14 предметов, 3 промежуточных"]);
+  L.push([SB[2][0] + .03, "—", "Загружены 2 140 матчей Обсидиана на Резонаторе"]);
+  L.push([SB[2][0] + .12, "15:00", `медиана ранга выше: ${nf(D.souls.median[15])} душ`]);
+  L.push([SB[2][0] + .16, "15:00", `у тебя: ${nf(D.souls.you[15])} (−22%)`, "hit"]);
+  L.push([SB[2][0] + .21, "14:30", "медиана покупки Контура · у тебя 21:10", "hit"]);
+  L.push([SB[3][0] + .05, "паттерн", "4 смерти на чужой половине без обзора", "key"]);
+  L.push([SB[3][0] + .11, "паттерн", "уход с линии в проигранную драку ×2", "key"]);
+  L.push([SB[3][0] + .17, "паттерн", "ключевой предмет +6:40 к медиане", "key"]);
+  L.push([SB[3][0] + .21, "история", "ошибка 01 повторялась в 10 из 10 матчей", "key"]);
+  L.push([SB[4][0] + .03, "план", "Задание 1 · ≥ 11 000 душ к 15:00"]);
+  L.push([SB[4][0] + .06, "план", "Задание 2 · ≤ 1 смерть за рекой до 20:00"]);
+  L.push([SB[4][0] + .09, "план", "Задание 3 · Контур до 16:00"]);
+  return L.sort((a, b) => a[0] - b[0]);
+})();
+const TIPS = [
+  "Мы сравниваем тебя не со всеми, а с игроками ранга выше на том же герое и линии.",
+  "Ищем не разовые ошибки, а то, что повторяется из матча в матч.",
+  "Каждый таймкод в отчёте кликабельный — он подсветит момент на карте и графике.",
+  "В отчёте всего три ошибки. Больше за раз всё равно не исправить.",
+  "План — это три конкретных задания с цифрами, которые можно проверить в следующей игре."
+];
+let A = null;
+function buildAnalysisUI(name) {
+  $("#anFile").textContent = name;
+  $("#steps").innerHTML = STEPS.map((s, i) => `<li class="step" data-i="${i}"><span class="st"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+    <div><div class="nm">${s.name}</div><div class="sb mono"></div><div class="bar"><i></i></div></div></li>`).join("");
+  $("#log").innerHTML = ""; $("#logN").textContent = "0";
+  $("#anMap").innerHTML = mapSVG("amap", { labels: true });
+  $$("#amap .dm").forEach(g => { g.style.opacity = "0"; g.style.animation = "none"; });
+  $("#kMed").style.opacity = 0; $("#anDeaths").textContent = "0 / 9";
+  $("#tip").textContent = TIPS[0];
+}
+function startAnalysis(name = D.match.file, size = 0) {
+  stopAnalysis(); closeModal(); modal.classList.remove("is-open");
+  buildAnalysisUI(name);
+  show("analysis");
+  A = { p: 0, dur: 60 + Math.random() * 60, speed: 1, last: performance.now(), logI: 0, deathsShown: 0, tipI: 0, tipAt: 0, done: false };
+  gather.reset();
+  A.raf = requestAnimationFrame(tick);
+}
+function stopAnalysis() { if (A) { cancelAnimationFrame(A.raf); clearTimeout(A.to); A = null; } }
+function tick(now) {
+  if (!A) return;
+  const dt = Math.min(.1, (now - A.last) / 1000); A.last = now;
+  // неровная скорость, как у реального пайплайна
+  const wob = .65 + .7 * (.5 + .5 * Math.sin(now / 900) * Math.sin(now / 2300 + 1));
+  A.p = Math.min(1, A.p + dt / A.dur * A.speed * wob);
+  renderAnalysis(A.p, now);
+  if (A.p >= 1 && !A.done) { A.done = true; A.to = setTimeout(() => { A = null; show("report"); }, 900); return; }
+  A.raf = requestAnimationFrame(tick);
+}
+function renderAnalysis(p, now) {
+  $("#anPct").firstChild.nodeValue = Math.floor(p * 100);
+  $("#pbar").style.transform = `scaleX(${p})`;
+  const left = (1 - p) * A.dur / Math.max(.5, A.speed * .95);
+  $("#eta").textContent = p >= 1 ? "готово" : left < 8 ? "несколько секунд" : `≈ ${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, "0")}`;
+  $$("#steps .step").forEach((el, i) => {
+    const [a, b] = SB[i], q = clamp((p - a) / (b - a), 0, 1);
+    el.classList.toggle("is-done", q >= 1); el.classList.toggle("is-active", q > 0 && q < 1);
+    $(".sb", el).textContent = q >= 1 ? STEPS[i].done : q > 0 ? STEPS[i].sub(q) : "";
+    $(".bar i", el).style.transform = `scaleX(${q})`;
+  });
+  const ol = $("#log");
+  while (A.logI < LOG.length && LOG[A.logI][0] <= p) {
+    const [, t, s, cls] = LOG[A.logI++]; const li = document.createElement("li"); if (cls) li.className = cls;
+    li.innerHTML = `<time>${t}</time><span>${s}</span>`; ol.appendChild(li); while (ol.children.length > 14) ol.firstChild.remove();
+    $("#logN").textContent = A.logI;
+    if (cls === "hit" && /^\d\d:\d\d$/.test(t)) {
+      const g = $(`#amap .dm[data-t="${t}"]`);
+      if (g && g.style.opacity === "0") { g.style.opacity = ""; g.style.animation = `pop .5s var(--ease-out) forwards`; A.deathsShown++; $("#anDeaths").textContent = `${A.deathsShown} / 9`; }
+    }
+  }
+  if (p > SB[2][0] + .02) $("#kMed").style.opacity = 1;
+  if (now - A.tipAt > 9000) { A.tipAt = now; const el = $("#tip"); el.style.opacity = 0; setTimeout(() => { el.textContent = TIPS[A ? (A.tipI = (A.tipI + 1) % TIPS.length) : 0]; el.style.opacity = 1; }, 350); }
+  gather.draw(p, now);
+}
+/* точки, собирающиеся в график */
+const gather = {
+  cv: $("#gather"), dots: [],
+  reset() {
+    this.dots = []; this.w = 0;
+    for (let i = 0; i <= 340; i++) this.dots.push({ m: i / 10, fx: Math.random(), fy: Math.random(), ph: Math.random() * 6.28, j: (Math.random() - .5) * 4, med: false });
+    for (let i = 0; i <= 170; i++) this.dots.push({ m: i / 5, fx: Math.random(), fy: Math.random(), ph: Math.random() * 6.28, j: 0, med: true });
+  },
+  size() {
+    const r = this.cv.getBoundingClientRect(); if (!r.width) return false;
+    if (r.width !== this.w || r.height !== this.h) {
+      const dpr = Math.min(2, devicePixelRatio || 1); this.w = r.width; this.h = r.height; this.dpr = dpr;
+      this.cv.width = this.w * dpr; this.cv.height = this.h * dpr;
+    }
+    return true;
+  },
+  pos(m, v) { const L = 40, R = 16, T = 40, B = 22; return [L + m / 34 * (this.w - L - R), this.h - B - v / 42000 * (this.h - T - B)]; },
+  draw(p, now) {
+    if (!this.size()) return;
+    const c = this.cv.getContext("2d"); c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); c.clearRect(0, 0, this.w, this.h);
+    const t = now / 1000, q1 = clamp((p - SB[1][0]) / (SB[1][1] - SB[1][0]), 0, 1), q2 = clamp((p - SB[2][0]) / (SB[2][1] - SB[2][0]), 0, 1), q3 = clamp((p - SB[3][0]) / (SB[3][1] - SB[3][0]), 0, 1);
+    // оси
+    c.strokeStyle = "rgba(234,224,204,.1)"; c.lineWidth = 1; c.beginPath();
+    for (let v = 10000; v <= 40000; v += 10000) { const [, y] = this.pos(0, v); c.moveTo(40, y); c.lineTo(this.w - 16, y); } c.stroke();
+    c.fillStyle = "rgba(163,156,142,.8)"; c.font = "11px 'JetBrains Mono', monospace";
+    for (let m = 0; m <= 30; m += 10) { const [x] = this.pos(m, 0); c.fillText(m + ":00", x - 12, this.h - 6); }
+    // зона отставания
+    if (q3 > 0) {
+      c.beginPath(); const Y = D.souls.you, M = D.souls.median;
+      M.forEach((v, i) => { const [x, y] = this.pos(i, v); i ? c.lineTo(x, y) : c.moveTo(x, y); });
+      for (let i = 34; i >= 0; i--) { const [x, y] = this.pos(i, Math.min(Y[i], M[i])); c.lineTo(x, y); }
+      c.fillStyle = `rgba(225,80,43,${.28 * easeOut(q3)})`; c.fill();
+    }
+    const fig = new Path2D(), med = new Path2D();
+    for (const d of this.dots) {
+      const src = d.med ? D.souls.median : D.souls.you, [tx, ty] = this.pos(d.m, soulsAt(src, d.m));
+      const q = d.med ? q2 : q1, s = easeOut(clamp((q * 34 - d.m) / 4 + (q >= 1 ? 1 : 0), 0, 1));
+      const fx = 40 + d.fx * (this.w - 56) + Math.sin(t * .8 + d.ph) * 6, fy = 36 + d.fy * (this.h - 60) + Math.cos(t * .7 + d.ph) * 6;
+      const x = lerp(fx, tx, s), y = lerp(fy, ty + d.j, s), r = d.med ? lerp(1, 1.3, s) : lerp(1.3, 2.1, s);
+      const P = d.med ? med : fig; P.moveTo(x + r, y); P.arc(x, y, r, 0, 6.283);
+    }
+    c.fillStyle = "rgba(163,156,142,.75)"; c.fill(med);
+    c.fillStyle = "#EAE0CC"; c.fill(fig);
+    // смерти на графике
+    if (q1 > 0) D.deaths.forEach(d => { const m = toMin(d.t); if (q1 * 34 < m) return; const [x, y] = this.pos(m, soulsAt(D.souls.you, m)); c.beginPath(); c.arc(x, y, 4.5, 0, 6.283); c.fillStyle = "#E1502B"; c.fill(); c.lineWidth = 2; c.strokeStyle = "#1b1a18"; c.stroke(); });
+  }
+};
+
+/* ----------------------------- 3. REPORT ----------------------------- */
+let reportBuilt = false, rhFig = null;
+function buildReport() {
+  if (reportBuilt) return; reportBuilt = true;
+  const m = D.match, k = m.kda;
+  const metric = mt => {
+    const mx = Math.max(mt.you, mt.them);
+    return `<div class="metric"><div class="ml">${mt.label}</div>
+      <div class="mv"><div><span class="vs">ты</span><span class="you">${nb(mt.youTxt)}</span></div><div><span class="vs">${D.match.rankAbove.toLowerCase()}</span><span class="them">${nb(mt.themTxt)}</span></div></div>
+      <div class="bars"><div class="br you"><span>ты</span><span class="t"><i style="--w:${(mt.you / mx).toFixed(3)}"></i></span></div>
+      <div class="br them"><span>${D.match.rankAbove.toLowerCase()}</span><span class="t"><i style="--w:${(mt.them / mx).toFixed(3)}"></i></span></div></div>
+      <div class="delta">${mt.delta}</div></div>`;
+  };
+  const chips = ts => ts.map(t => `<button class="chip" data-t="${t}" aria-label="Показать момент ${t} на графике и карте">${t}</button>`).join("");
+  $("#reportBody").innerHTML = `
+  <section class="rh">
+    <div class="rh-art" aria-hidden="true"><canvas id="rhCanvas"></canvas></div>
+    <div class="rv">
+      <div class="rh-k"><span class="res">● ${m.result}</span><span>${m.date}</span><span>${m.mode}</span><span>матч #${m.id}</span></div>
+      <h1>${m.hero}</h1>
+      <dl class="stats">
+        <div class="stat"><dt>Длительность</dt><dd>${m.duration}</dd></div>
+        <div class="stat"><dt>Ранг</dt><dd>${m.rank}</dd></div>
+        <div class="stat"><dt>K / D / A</dt><dd>${k[0]} / <span style="color:var(--flame)">${k[1]}</span> / ${k[2]}</dd></div>
+        <div class="stat"><dt>Души</dt><dd>${m.souls}</dd></div>
+        <div class="stat"><dt>Линия</dt><dd>${m.lane} · vs ${m.laneVs}</dd></div>
+      </dl>
+    </div>
+    <div class="score rv" aria-label="Оценка матча ${m.score} из 100">
+      <svg viewBox="0 0 200 200"><circle class="bg" cx="100" cy="100" r="94"/><circle class="fg" id="arc" cx="100" cy="100" r="94" stroke-dasharray="590.6" stroke-dashoffset="590.6"/></svg>
+      <div class="v"><span id="scoreV">0</span><small>оценка из 100</small></div>
+    </div>
+  </section>
+  <section class="thesis rv"><div class="tag">Почему проиграл</div><p>${nb(D.thesis)}</p></section>
+
+  <div class="sec-h rv"><span class="n">01 — 03</span><h2>Три главные ошибки</h2><p class="aside">По приоритету: сначала то, что стоило больше всего. Нажми на таймкод — покажем момент на графике и карте.</p></div>
+  <div class="mists">
+  ${D.mistakes.map(mi => `<article class="mist" id="m${mi.n}">
+    <div><div class="idx">${mi.n}</div><div class="cat">${icon(mi.icon)}${mi.cat}</div></div>
+    <div><h3>${mi.title}</h3><div class="chips">${chips(mi.times)}</div>
+      <div class="cols"><div><h4>Что произошло</h4><p>${nb(mi.what)}</p></div><div><h4>Почему это ошибка</h4><p>${nb(mi.why)}</p></div><div class="do"><h4>Что делать в следующий раз</h4><p>${nb(mi.fix)}</p></div></div></div>
+    ${metric(mi.metric)}
+  </article>`).join("")}
+  </div>
+  <div class="extra rv"><span class="k">ещё найдено</span><div><span style="display:flex;gap:.5rem;align-items:center;color:var(--amber)">${icon(D.extra.icon)}<span class="mono" style="font-size:.85rem">${D.extra.cat}</span></span><strong>${D.extra.text}</strong>${chips(D.extra.times)}<span>${D.extra.note}</span></div></div>
+
+  <div class="sec-h rv" id="evidence"><span class="n">доказательства</span><h2>Где именно</h2><p class="aside">Все 9 смертей — на графике душ и на карте. Наведи на точку, чтобы увидеть момент.</p></div>
+  <div class="evidence">
+    <div class="card rv"><div class="card-h"><h3>Души по минутам</h3><div class="legend"><span><i style="background:var(--cream)"></i>ты</span><span><i class="dash"></i>${D.match.rankAbove}, медиана</span><span><i class="gap"></i>отставание</span><span><i class="dd"></i>смерть</span></div></div>${chartSVG()}</div>
+    <div class="card rv"><div class="card-h"><h3>Карта смертей</h3><div class="legend"><span><i class="dd"></i>смерть</span><span><i class="gap" style="background:radial-gradient(circle,rgba(234,224,204,.5) 1px,transparent 1.5px) 0 0/4px 4px"></i>чужая половина</span></div></div>${mapSVG("rmap")}
+      <div class="map-note"><span>6 из 9 смертей — за рекой</span><span>схема условная, не масштаб</span></div></div>
+  </div>
+
+  <div class="lower">
+    <section class="plan rv" aria-labelledby="planH">
+      <div class="ph"><h2 id="planH">План на следующие 3 матча</h2><span class="cnt"><b id="planN">0</b> / 3 выполнено</span></div>
+      ${D.plan.map((t, i) => `<button class="task" aria-pressed="false" data-i="${i}"><span class="bx"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        <span><h4>${t.title}</h4><p>${nb(t.detail)}</p></span><span class="tg"><small>${t.targetSub}</small>${t.target}</span></button>`).join("")}
+      <div class="foot">${icon("whistle")}Следующий отчёт сравнит тебя с этими целями.</div>
+    </section>
+    <section class="card prog rv" id="prog" aria-labelledby="progH">
+      <h3 id="progH">Прогресс: ошибка 01</h3>
+      <p class="sub">${D.progress.label}, последние 10 матчей. <span style="color:var(--amber)">Пунктир — ранг выше (1,2)</span></p>
+      ${progSVG()}
+      <div class="verdict"><span class="big">10/10</span><p>Ошибка 01 была в каждом из последних 10 матчей — в среднем 4,4 раза за игру. У ранга выше — 1,2. Это привычка, а не случайность, поэтому она первая в плане.</p></div>
+    </section>
+  </div>
+  <div class="r-end">
+    <div class="mono" style="color:var(--grey);font-size:.9rem">Отчёт готов за 1:42 · 18 432 события · сравнение с 2 140 матчами</div>
+    <div class="gr"><button class="btn btn-ghost" data-go2="cabinet">${icon("upgrade")}Открыть кабинет</button><button class="btn btn-solid" data-go2="upload">${icon("crosshair-arrow")}Разобрать новый реплей</button></div>
+  </div>
+  <p class="credits">Иконки персонажей и категорий — <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a> (Lorc, Delapouite), CC BY 3.0. Герои, ранги, предметы и цифры вымышлены.</p>`;
+  // интерактив
+  bindChartHover($("#chart"));
+  $$("#reportBody .chip").forEach(b => b.addEventListener("click", () => focusDeath(b.dataset.t)));
+  $$("#reportBody .dm").forEach(g => {
+    g.addEventListener("mouseenter", () => g.parentNode.appendChild(g));
+    g.addEventListener("click", () => focusDeath(g.dataset.t, false));
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); focusDeath(g.dataset.t, false); } });
+  });
+  $$("#reportBody .task").forEach(b => b.addEventListener("click", () => {
+    b.classList.toggle("done"); b.setAttribute("aria-pressed", b.classList.contains("done"));
+    $("#planN").textContent = $$("#reportBody .task.done").length;
+  }));
+  $$("#reportBody [data-go2]").forEach(b => b.addEventListener("click", () => b.dataset.go2 === "upload" ? resetDemo() : show(b.dataset.go2)));
+  rhFig = new Halftone($("#rhCanvas"), { iconName: D.match.heroIcon, spacing: 6, animate: false, halo: true, scale: 1 });
+}
+function progSVG() {
+  const V = D.progress.values, W = 600, H = 250, b = 28, bw = 38, gap = (W - 20 - bw * 10) / 9, mx = 7;
+  const y = v => H - b - v / mx * (H - b - 20);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Столбики по 10 матчам">`;
+  V.forEach((v, i) => { const x = 10 + i * (bw + gap); const cur = i === V.length - 1;
+    s += `<rect class="b${cur ? " cur" : ""}" x="${x}" y="${y(v)}" width="${bw}" height="${H - b - y(v)}" rx="2" style="transition-delay:${i * 60}ms"/>
+      <text class="v" x="${x + bw / 2}" y="${y(v) - 8}" text-anchor="middle">${v}</text>
+      <text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle">${cur ? "этот" : "−" + (V.length - 1 - i)}</text>`; });
+  const ry = y(D.progress.rankAbove);
+  s += `<g class="ref"><line x1="0" x2="${W}" y1="${ry}" y2="${ry}"/></g></svg>`;
+  return s;
+}
+let io = null;
+function reportIntro() {
+  // сброс и повтор анимаций входа
+  const score = $("#scoreV"), arc = $("#arc"), chart = $("#chart"), rmap = $("#rmap");
+  $$("#report .rv, #report .mist, #prog").forEach(el => el.classList.remove("in"));
+  chart.classList.remove("drawn"); rmap.classList.remove("show"); $("#clipRect").setAttribute("width", 0);
+  $$("#report .chip.is-on").forEach(c => c.classList.remove("is-on")); $$("#report .dm.is-focus").forEach(c => c.classList.remove("is-focus"));
+  if (rhFig) rhFig.build();
+  const dur = reduce ? 0 : 1600;
+  countUp(score, D.match.score, dur);
+  animate(dur, k => arc.setAttribute("stroke-dashoffset", 590.6 * (1 - D.match.score / 100 * easeOut(k))));
+  if (window.gsap && !reduce) {
+    gsap.fromTo("#rhCanvas", { opacity: 0, scale: .96 }, { opacity: 1, scale: 1, duration: 1.2, ease: "expo.out" });
+  }
+  if (io) io.disconnect();
+  io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return; const el = e.target; el.classList.add("in"); io.unobserve(el);
+    if (el.contains(chart) && !chart.classList.contains("drawn")) { chart.classList.add("drawn"); animate(reduce ? 0 : 1800, k => $("#clipRect").setAttribute("width", CH.w * easeOut(k))); }
+    if (el.contains(rmap)) rmap.classList.add("show");
+  }), { threshold: .18 });
+  $$("#report .rv, #report .mist, #prog").forEach(el => io.observe(el));
+}
+function animate(dur, fn) { if (!dur) { fn(1); return; } const t0 = performance.now(); const f = now => { const k = clamp((now - t0) / dur, 0, 1); fn(k); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+function countUp(el, to, dur, fmt = v => Math.round(v)) { animate(dur, k => el.textContent = fmt(to * easeOut(k))); }
+function focusDeath(t, scroll = true) {
+  $$("#report .dm").forEach(g => { const on = g.dataset.t === t; g.classList.toggle("is-focus", on); if (on) g.parentNode.appendChild(g); });
+  $$("#report .chip").forEach(c => c.classList.toggle("is-on", c.dataset.t === t));
+  const chart = $("#chart"), rmap = $("#rmap");
+  chart.classList.add("drawn"); $("#clipRect").setAttribute("width", CH.w); rmap.classList.add("show");
+  $$("#evidence ~ .evidence .card").forEach(c => c.classList.add("in"));
+  if (scroll) document.getElementById("evidence").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+}
+
+/* ----------------------------- 4. CABINET ----------------------------- */
+let cabBuilt = false;
+function buildCabinet() {
+  if (cabBuilt) return; cabBuilt = true;
+  const ck = `<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+  $("#cabBody").innerHTML = `
+  <div class="cab-h"><h1>Кабинет</h1><div class="who"><span class="av">${icon("cowled")}</span><span><b>Kestrel</b>Кобальт II · 12 отчётов · бесплатный тариф</span></div></div>
+  <div class="cab">
+    <section class="hist"><h2>История отчётов</h2>
+      ${D.history.map(h => `<button class="hrow" ${h.current ? 'data-open="1"' : 'data-old="1"'}>
+        <span class="av">${icon(h.icon)}</span><span><span class="hn">${h.hero}</span><br><span class="sub">${h.date} · <span class="res ${h.result}">${h.result === "win" ? "победа" : "поражение"}</span></span></span>
+        <span class="sub">оценка</span><span class="sc" style="color:${h.score < 55 ? "var(--flame)" : "var(--cream)"}">${h.score}</span>
+        <span class="tm">${h.top}</span><span class="arr">→</span></button>`).join("")}
+    </section>
+    <section class="tiers"><h2>Тариф</h2>
+      <div class="tier pro">
+        <div class="tn"><span>CoachBro Pro</span><span>для тех, кто правда хочет расти</span></div>
+        <div class="price">349 ₽<small>/ мес</small></div>
+        <ul><li>${ck}<span>Безлимит отчётов — разбирай каждый матч</span></li><li>${ck}<span>Прогресс по каждой ошибке за 30 матчей</span></li><li>${ck}<span>Сравнение с любым рангом, не только следующим</span></li><li>${ck}<span>Приоритетная очередь — отчёт быстрее</span></li></ul>
+        <button class="btn" id="subBtn">${icon("upgrade")}Оформить Pro</button>
+      </div>
+      <div class="tier free"><div><div class="tn"><span>Бесплатно</span></div><div class="price">0 ₽</div><p>2 отчёта в месяц · осталось 1</p></div><span class="mono" style="color:var(--amber);font-size:.85rem">текущий тариф</span></div>
+    </section>
+  </div>`;
+  $("#subBtn").addEventListener("click", () => toast("Прототип: оплата отключена — здесь откроется форма подписки"));
+  $$("#cabBody [data-open]").forEach(b => b.addEventListener("click", () => show("report")));
+  $$("#cabBody [data-old]").forEach(b => b.addEventListener("click", () => toast("В демо открывается только последний отчёт")));
+}
+let toastT = 0;
+function toast(s) { $("#toastT").textContent = s; const t = $("#toast"); t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2800); }
+
+/* ----------------------------- HOTKEYS ----------------------------- */
+function resetDemo() {
+  stopAnalysis(); modal.classList.remove("is-open"); dragDepth = 0; setOver(false);
+  show("upload");
+}
+window.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (k === "escape" && modal.classList.contains("is-open")) { closeModal(); return; }
+  if (e.target.closest && e.target.closest("input,textarea")) return;
+  if (k === "r" || k === "к") { e.preventDefault(); resetDemo(); }
+  else if (k === "s" || k === "ы") { e.preventDefault(); stopAnalysis(); modal.classList.remove("is-open"); show("report"); }
+  else if (k === "h" || k === "р") { document.body.classList.toggle("show-keys"); }
+  else if ((k === "f" || k === "а") && A) { e.preventDefault(); A.speed = A.speed === 1 ? 10 : 1; }
+});
+
+/* ----------------------------- BOOT ----------------------------- */
+heroFig = new Halftone($("#heroCanvas"), { iconName: "cowled", spacing: 10, animate: true, halo: true, scale: .9 });
+const boot = () => heroIntro();
+if (window.gsap) boot(); else window.addEventListener("load", boot);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+# Локальные скиллы Claude Code (сторонние, ~40 МБ)
+.claude/
+
+# Служебные папки скиллов
+.impeccable/
+.taste-skill/
+
+# Система
+.DS_Store
+Thumbs.db
+desktop.ini
