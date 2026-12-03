@@ -9,3 +9,6 @@
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Портреты героев Deadlock (арт Valve) — только для локального показа на питче
+assets/heroes/

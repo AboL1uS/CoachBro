@@ -1,0 +1,198 @@
+{
+  "schema_version": 1,
+  "data_mode": "curated_fixture",
+  "match": {
+    "match_id": 147133214,
+    "mode": "ranked",
+    "duration_s": 2301,
+    "duration_source": "tracklock_scoreboard",
+    "winner": "The Archmother"
+  },
+  "player": {
+    "steam_account_id": 1871021649,
+    "name": "C9 Lomein",
+    "hero": "Abrams",
+    "team": "The Hidden King",
+    "kills": 13,
+    "deaths": 7,
+    "assists": 15,
+    "souls": 45900,
+    "source": "tracklock_scoreboard"
+  },
+  "sources": {
+    "deadunlock": {
+      "url": "https://deadunlock.gg/analyzer/match/147133214?player=1871021649",
+      "kind": "generated_report",
+      "clock": "deadunlock_replay"
+    },
+    "tracklock_timeline": {
+      "url": "https://tracklock.gg/match/147133214/timeline",
+      "kind": "published_timeline",
+      "clock": "tracklock_timeline"
+    },
+    "tracklock_scoreboard": {
+      "url": "https://tracklock.gg/match/147133214",
+      "kind": "published_scoreboard"
+    },
+    "tracklock_lanes": {
+      "url": "https://tracklock.gg/match/147133214/lanes",
+      "kind": "published_lane_summary"
+    }
+  },
+  "lane_summary": {
+    "source": "tracklock_lanes",
+    "clock": "tracklock_timeline",
+    "end_time_s": 540,
+    "player_hero": "Abrams",
+    "ally_hero": "Mirage",
+    "enemy_heroes": [
+      "Seven",
+      "Yamato"
+    ],
+    "lead_souls_approx": 1900
+  },
+  "observations": [
+    {
+      "id": "du_mid_boss_taken",
+      "source": "deadunlock",
+      "time_s": 1503,
+      "type": "objective",
+      "objective": "mid_boss",
+      "team": "The Hidden King"
+    },
+    {
+      "id": "du_lash_finisher",
+      "source": "deadunlock",
+      "time_s": 1510,
+      "type": "combat_sequence_summary",
+      "actor_hero": "Abrams",
+      "target_hero": "Lash",
+      "control_ability": "Seismic Impact",
+      "finisher": "melee",
+      "outcome": "kill"
+    },
+    {
+      "id": "du_parry_bebop",
+      "source": "deadunlock",
+      "time_s": 619,
+      "type": "parry",
+      "parry_actor_hero": "Bebop",
+      "attack_actor_hero": "Abrams",
+      "attack_type": "heavy_melee"
+    },
+    {
+      "id": "du_parry_lash",
+      "source": "deadunlock",
+      "time_s": 2242,
+      "type": "parry",
+      "parry_actor_hero": "Lash",
+      "attack_actor_hero": "Abrams",
+      "attack_type": "heavy_melee"
+    },
+    {
+      "id": "du_match_parry_total",
+      "source": "deadunlock",
+      "type": "match_stat",
+      "hero": "Abrams",
+      "metric": "heavy_melee_parried_total",
+      "value": 6
+    },
+    {
+      "id": "du_dynamo_engagement",
+      "source": "deadunlock",
+      "time_s": 1848,
+      "time_anchor": "abrams_death",
+      "type": "fight_summary",
+      "enemy_hero": "Dynamo",
+      "ability": "Singularity",
+      "affected_heroes": [
+        "Abrams",
+        "Paige",
+        "Rem",
+        "Vyper"
+      ],
+      "affected_team": "The Hidden King"
+    },
+    {
+      "id": "tl_bebop_early",
+      "source": "tracklock_timeline",
+      "time_s": 445,
+      "type": "hero_death",
+      "killer_hero": "Bebop",
+      "victim_hero": "Abrams",
+      "victim_team": "The Hidden King"
+    },
+    {
+      "id": "tl_bebop_second",
+      "source": "tracklock_timeline",
+      "time_s": 619,
+      "type": "hero_death",
+      "killer_hero": "Bebop",
+      "victim_hero": "Abrams",
+      "victim_team": "The Hidden King"
+    },
+    {
+      "id": "tl_paige_death",
+      "source": "tracklock_timeline",
+      "time_s": 1831,
+      "type": "hero_death",
+      "killer_hero": "Yamato",
+      "victim_hero": "Paige",
+      "victim_team": "The Hidden King"
+    },
+    {
+      "id": "tl_rem_death",
+      "source": "tracklock_timeline",
+      "time_s": 1832,
+      "type": "hero_death",
+      "killer_hero": "Drifter",
+      "victim_hero": "Rem",
+      "victim_team": "The Hidden King"
+    },
+    {
+      "id": "tl_abrams_death",
+      "source": "tracklock_timeline",
+      "time_s": 1832,
+      "type": "hero_death",
+      "killer_hero": "Dynamo",
+      "victim_hero": "Abrams",
+      "victim_team": "The Hidden King"
+    },
+    {
+      "id": "tl_vyper_death",
+      "source": "tracklock_timeline",
+      "time_s": 1832,
+      "type": "hero_death",
+      "killer_hero": "Yamato",
+      "victim_hero": "Vyper",
+      "victim_team": "The Hidden King"
+    },
+    {
+      "id": "tl_bebop_death_other_team",
+      "source": "tracklock_timeline",
+      "time_s": 1834,
+      "type": "hero_death",
+      "killer_hero": "Holliday",
+      "victim_hero": "Bebop",
+      "victim_team": "The Archmother"
+    },
+    {
+      "id": "tl_archmother_mid_boss",
+      "source": "tracklock_timeline",
+      "time_s": 1887,
+      "type": "objective",
+      "objective": "mid_boss",
+      "team": "The Archmother",
+      "reward": "Rejuvenator"
+    },
+    {
+      "id": "tl_bebop_late",
+      "source": "tracklock_timeline",
+      "time_s": 2278,
+      "type": "hero_death",
+      "killer_hero": "Bebop",
+      "victim_hero": "Abrams",
+      "victim_team": "The Hidden King"
+    }
+  ]
+}

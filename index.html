@@ -3,173 +3,192 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CoachBro — AI-тренер</title>
-<meta name="description" content="CoachBro: загрузи реплей Deadlock и получи три главные ошибки с таймкодами и план на следующие матчи. Прототип интерфейса.">
+<title>CoachBro — AI-тренер по Deadlock</title>
+<meta name="description" content="CoachBro: загрузи реплей Deadlock и получи ошибки с таймкодами и задание на следующие матчи. Прототип интерфейса на сохранённых данных матча 147133214.">
 <meta name="theme-color" content="#141414">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Jost:wght@400;500;600&family=Unbounded:wght@500;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<!-- Портреты героев (арт Valve) лежат только локально, для показа на питче. На GitHub файла нет — тогда страница рисует свои медальоны. -->
+<script src="assets/heroes/portraits.js"></script>
 <style>
 :root{
   --ink:#141414; --ink-2:#1b1a18; --ink-3:#24221f; --ink-4:#302d29;
   --cream:#EAE0CC; --cream-2:#d9cfbb; --flame:#E1502B; --amber:#F2A516;
   --grey:#A39C8E; --grey-2:#8A857B; --grey-3:#5A5650;
-  --rule:rgba(242,165,22,.38); --rule-soft:rgba(234,224,204,.12);
+  --rule:rgba(242,165,22,.42); --rule-soft:rgba(234,224,204,.13);
   --f-display:"Unbounded","Arial Black",system-ui,sans-serif;
   --f-text:"Jost",system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
   --ease-out:cubic-bezier(0.23,1,0.32,1);
-  --ease-in-out:cubic-bezier(0.77,0,0.175,1);
   --gut:4rem; --wrap:112rem; --top:5.5rem;
 }
 *{box-sizing:border-box}
 html{font-size:clamp(12px,.8333vw,16px);background:var(--ink);color:var(--cream);-webkit-text-size-adjust:100%;scrollbar-color:var(--grey-3) var(--ink)}
 body{margin:0;font-family:var(--f-text);font-size:1.125rem;line-height:1.5;background:var(--ink);overflow-x:hidden;-webkit-font-smoothing:antialiased}
 ::selection{background:var(--amber);color:var(--ink)}
-::-webkit-scrollbar{width:10px}::-webkit-scrollbar-track{background:var(--ink)}::-webkit-scrollbar-thumb{background:var(--ink-4);border:2px solid var(--ink);border-radius:6px}
-:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:4px}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-track{background:var(--ink)}::-webkit-scrollbar-thumb{background:var(--ink-4);border:2px solid var(--ink)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
-h1,h2,h3,p{margin:0}
+h1,h2,h3,h4,p,figure{margin:0}
 .mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .wrap{width:min(100% - 2*var(--gut),var(--wrap));margin-inline:auto}
 .gi{width:1em;height:1em;display:block}
 .gi path{fill:currentColor}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* grain + halftone ground */
+/* зерно */
 body::before{content:"";position:fixed;inset:-50%;z-index:100;pointer-events:none;opacity:.07;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .92 0 0 0 0 .88 0 0 0 0 .8 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   animation:grain 1.2s steps(6) infinite}
 @keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
-.dots-ground{position:absolute;inset:0;pointer-events:none;
-  background-image:radial-gradient(circle,rgba(234,224,204,.11) 1.1px,transparent 1.6px);background-size:14px 14px;
-  -webkit-mask-image:radial-gradient(ellipse 60% 70% at 85% 10%,#000 10%,transparent 70%);mask-image:radial-gradient(ellipse 60% 70% at 85% 10%,#000 10%,transparent 70%)}
 
-/* top bar */
+/* ар-деко: двойная латунная линейка с ромбом */
+.deco{position:relative;height:5px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.deco::after{content:"";position:absolute;left:var(--dx,0);top:50%;width:11px;height:11px;background:var(--ink);border:1px solid var(--amber);transform:translate(-50%,-50%) rotate(45deg)}
+.deco.c{--dx:50%}
+.deco.r{--dx:100%}
+
+/* шапка */
 .top{position:relative;z-index:5;height:var(--top);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--rule-soft)}
 .logo{display:flex;align-items:center;gap:.75rem;font-family:var(--f-display);font-weight:800;font-size:1.5rem;letter-spacing:-.02em}
 .logo .mark{width:2.4rem;height:2.4rem;border-radius:50%;background:var(--flame);color:var(--ink);display:grid;place-items:center;font-size:1.45rem}
 .logo b{color:var(--amber);font-weight:800}
 .top nav{display:flex;align-items:center;gap:2.25rem;font-size:1rem}
-.link{position:relative;color:var(--cream);text-decoration:none;padding:.4rem 0}
+.link{position:relative;padding:.4rem 0}
 .link::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--amber);transform:scaleX(0);transform-origin:left;transition:transform .25s var(--ease-out)}
 @media (hover:hover) and (pointer:fine){.link:hover::after{transform:scaleX(1)}}
-.pill-pro{font-family:var(--f-mono);font-size:.85rem;border:1px solid var(--rule);color:var(--amber);padding:.45rem .85rem;border-radius:999px;transition:background-color .2s ease,color .2s ease}
-@media (hover:hover) and (pointer:fine){.pill-pro:hover{background:var(--amber);color:var(--ink)}}
+.link.price{color:var(--amber)}
 
-/* badge */
-.proto{position:fixed;right:1.5rem;bottom:1.25rem;z-index:90;font-family:var(--f-mono);font-size:.8rem;color:var(--amber);background:rgba(20,20,20,.86);border:1px solid var(--rule);padding:.5rem .8rem;border-radius:4px;display:flex;align-items:center;gap:.55rem;backdrop-filter:blur(6px)}
+.proto{position:fixed;right:1.5rem;bottom:1.25rem;z-index:90;font-family:var(--f-mono);font-size:.8rem;color:var(--amber);background:rgba(20,20,20,.9);border:1px solid var(--rule);padding:.5rem .8rem;display:flex;align-items:center;gap:.55rem}
 .proto i{width:.5rem;height:.5rem;border-radius:50%;background:var(--flame);display:block;animation:blink 2s ease-in-out infinite}
 @keyframes blink{50%{opacity:.25}}
 
-/* buttons */
-.btn{display:inline-flex;align-items:center;gap:.75rem;font-weight:500;font-size:1.05rem;padding:1rem 1.5rem;border-radius:6px;transition:transform .16s var(--ease-out),background-color .2s ease,border-color .2s ease,color .2s ease}
+/* кнопки */
+.btn{display:inline-flex;align-items:center;gap:.75rem;font-weight:500;font-size:1.05rem;padding:1rem 1.5rem;transition:transform .16s var(--ease-out),background-color .2s ease,border-color .2s ease,color .2s ease}
 .btn:active{transform:scale(.97)}
 .btn .gi{font-size:1.3rem}
-.btn-ghost{border:1px solid rgba(234,224,204,.28)}
+.btn-ghost{border:1px solid rgba(234,224,204,.3)}
 .btn-solid{background:var(--flame);color:var(--ink);font-weight:600}
-.btn-cream{background:var(--cream);color:var(--ink);font-weight:600}
 @media (hover:hover) and (pointer:fine){
   .btn-ghost:hover{border-color:var(--amber);color:var(--amber)}
   .btn-solid:hover{background:#ec6238}
-  .btn-cream:hover{background:#fff6e4}
 }
 
-/* screens */
+/* таймкод */
+.tc{display:inline-flex;align-items:baseline;gap:.35rem;font-family:var(--f-mono);font-weight:700;font-size:1rem;color:var(--flame);padding:.15rem 0;border-bottom:2px solid currentColor;transition:color .18s ease,border-color .18s ease}
+.tc sup{font-size:.62em;font-weight:500;color:var(--grey);top:0;vertical-align:baseline}
+button.tc:active{transform:translateY(1px)}
+@media (hover:hover) and (pointer:fine){button.tc:hover{color:var(--amber)}}
+.tc.is-on{color:var(--amber)}
+.tc.nosup sup{display:none}
+.exh .tc.is-on{color:var(--ink)}
+.ext{font-family:var(--f-mono);font-size:.85rem;color:var(--grey);border-bottom:1px solid var(--grey-3);padding-bottom:.1rem;transition:color .2s ease,border-color .2s ease}
+@media (hover:hover) and (pointer:fine){.ext:hover{color:var(--amber);border-color:var(--amber)}}
+
+/* медальоны героев */
+.med{--s:4.5rem;position:relative;flex:none;width:var(--s);height:calc(var(--s) * 1.12);border-radius:50% / 46%;background:radial-gradient(circle at 50% 35%,var(--ink-4),var(--ink-2) 70%);
+  box-shadow:0 0 0 2px var(--ink),0 0 0 3px var(--amber),0 0 0 6px var(--ink),0 0 0 7px rgba(242,165,22,.35);overflow:hidden;display:grid;place-items:center}
+.med img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
+.med b{font-family:var(--f-display);font-weight:800;font-size:calc(var(--s) * .34);color:var(--amber);letter-spacing:-.03em}
+.med.s{--s:3rem}.med.l{--s:6.5rem}
+.med.dead img,.med.dead b{filter:grayscale(1) brightness(.55)}
+.med.dead::after{content:"";position:absolute;inset:18%;background:
+  linear-gradient(45deg,transparent 45%,var(--flame) 45%,var(--flame) 55%,transparent 55%),
+  linear-gradient(-45deg,transparent 45%,var(--flame) 45%,var(--flame) 55%,transparent 55%)}
+.who{display:flex;flex-direction:column;align-items:center;gap:.7rem;text-align:center}
+.who .nm{font-family:var(--f-display);font-weight:500;font-size:.95rem;letter-spacing:-.01em}
+.who .tm{font-family:var(--f-mono);font-size:.8rem;color:var(--grey)}
+
 .screen{display:none;position:relative;min-height:100vh}
 .screen.is-active{display:block}
 
-/* ---------- 1. UPLOAD ---------- */
+/* ---------- 1. ГЛАВНАЯ ---------- */
 #upload{height:100vh;min-height:640px;overflow:hidden}
 #upload>.wrap,#analysis>.wrap{height:100%}
-.hero{position:relative;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:3rem;height:calc(100% - var(--top))}
-.hero-copy{display:flex;flex-direction:column;justify-content:center;padding-block:2.5vh 4vh;position:relative;z-index:2}
-.h1{font-family:var(--f-display);font-weight:800;font-size:min(6.6rem,10.4vh);line-height:.98;letter-spacing:-.035em;text-wrap:balance}
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,6.6fr) minmax(0,5.4fr);gap:2rem;height:calc(100% - var(--top))}
+.hero-copy{display:flex;flex-direction:column;justify-content:center;padding-block:2vh 4vh;position:relative;z-index:2}
+.h1{font-family:var(--f-display);font-weight:800;font-size:min(6.6rem,10.4vh);line-height:.98;letter-spacing:-.035em}
 .h1 .ln{display:block;overflow:hidden;padding-bottom:.06em}
 .h1 .ln>span{display:inline-block}
 .h1 em{font-style:normal;color:var(--flame)}
-.lede{margin-top:min(1.75rem,2.6vh);max-width:40rem;font-size:1.3rem;line-height:1.45;color:var(--cream-2)}
+.lede{margin-top:min(1.75rem,2.6vh);max-width:38rem;font-size:1.3rem;line-height:1.45;color:var(--cream-2)}
 .lede strong{color:var(--cream);font-weight:500}
-.drop{position:relative;margin-top:min(2.5rem,3.6vh);height:clamp(9.5rem,22vh,15rem);border-radius:10px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2rem;padding:0 2.5rem;cursor:pointer;
-  background:linear-gradient(var(--ink-2),var(--ink-2)) padding-box;transition:background-color .25s ease,transform .25s var(--ease-out)}
-.drop svg.frame{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.drop{position:relative;margin-top:min(2.5rem,3.6vh);height:clamp(9rem,20vh,14rem);display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2rem;padding:0 2.5rem;cursor:pointer;background:rgba(27,26,24,.7);transition:background-color .25s ease}
+.drop svg.frame{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .drop svg.frame rect{fill:none;stroke:var(--amber);stroke-width:1.5;stroke-dasharray:10 8;opacity:.75;transition:stroke .2s ease,opacity .2s ease}
 .drop .ico{width:5rem;height:5rem;border-radius:50%;border:1px solid var(--rule);display:grid;place-items:center;color:var(--amber);transition:transform .35s var(--ease-out),background-color .25s ease,color .25s ease}
 .drop .ico svg{width:2rem;height:2rem}
 .drop .t1{font-family:var(--f-display);font-weight:500;font-size:1.65rem;letter-spacing:-.02em}
-.drop .t2{color:var(--grey);margin-top:.25rem}
+.drop .t2{color:var(--grey);margin-top:.3rem}
 .drop .t2 u{text-decoration-color:var(--amber);text-underline-offset:4px}
-.drop .meta{text-align:right;font-family:var(--f-mono);font-size:.85rem;color:var(--grey);line-height:1.8}
-.drop .meta b{color:var(--amber);font-weight:500}
 @media (hover:hover) and (pointer:fine){.drop:hover .ico{transform:translateY(-3px)}}
-.drop.is-over{background-color:rgba(225,80,43,.08)}
+.drop.is-over{background-color:rgba(225,80,43,.1)}
 .drop.is-over svg.frame rect{stroke:var(--flame);opacity:1;stroke-dasharray:14 6;animation:march .6s linear infinite}
 .drop.is-over .ico{background:var(--flame);color:var(--ink);border-color:var(--flame);transform:scale(1.08)}
 @keyframes march{to{stroke-dashoffset:-20}}
-.hero-actions{display:flex;align-items:center;gap:2rem;margin-top:min(1.5rem,2.4vh)}
-.facts{display:flex;gap:1.75rem;font-family:var(--f-mono);font-size:.85rem;color:var(--grey)}
-.facts span{display:flex;align-items:center;gap:.5rem}
-.facts span::before{content:"";width:.4rem;height:.4rem;background:var(--amber);border-radius:50%}
-
+.hero-actions{display:flex;align-items:center;gap:1.5rem;margin-top:min(1.5rem,2.4vh)}
 .hero-art{position:relative;min-width:0}
 .hero-art canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.frag{position:absolute;left:-2rem;bottom:13%;width:24rem;background:rgba(27,26,24,.92);border:1px solid var(--rule-soft);border-radius:8px;padding:1.25rem 1.35rem;backdrop-filter:blur(8px);box-shadow:0 24px 60px -20px rgba(0,0,0,.7)}
-.frag .row1{display:flex;align-items:center;gap:.7rem;font-family:var(--f-mono);font-size:.78rem;color:var(--amber)}
-.frag .row1 .gi{font-size:1.1rem}
-.frag .num{font-family:var(--f-display);font-weight:800;color:var(--flame);font-size:1rem}
-.frag h4{margin:.6rem 0 .8rem;font-family:var(--f-display);font-weight:500;font-size:1.05rem;line-height:1.3;letter-spacing:-.01em}
-.frag .chips{display:flex;gap:.4rem}
-.frag2{left:auto;right:4%;bottom:auto;top:12%;width:auto;padding:.85rem 1.1rem;display:flex;gap:1.25rem;align-items:baseline}
-.frag2 .big{font-family:var(--f-display);font-weight:800;font-size:2.6rem;line-height:1;letter-spacing:-.03em}
-.frag2 .small{font-family:var(--f-mono);font-size:.78rem;color:var(--grey);line-height:1.5}
-.hero-legend{position:absolute;right:0;bottom:5.5rem;font-family:var(--f-mono);font-size:.75rem;color:var(--grey-2);text-align:right;line-height:1.6}
+/* газетная вырезка-улика */
+.clip{position:absolute;left:-1rem;bottom:11%;width:23rem;background:var(--cream);color:var(--ink);padding:1.2rem 1.4rem 1.1rem;box-shadow:0 30px 60px -25px rgba(0,0,0,.85);transform:rotate(-1.5deg)}
+.clip::before{content:"";position:absolute;inset:.45rem;border:1px solid rgba(20,20,20,.25);pointer-events:none}
+.clip h4{font-family:var(--f-display);font-weight:800;font-size:1.2rem;line-height:1.15;letter-spacing:-.02em}
+.clip dl{margin:.8rem 0 0;display:grid;grid-template-columns:auto 1fr;gap:.35rem .9rem;font-size:.98rem}
+.clip dt{font-family:var(--f-mono);font-weight:700;color:var(--flame)}
+.clip dd{margin:0}
+.clip p{margin-top:.7rem;font-size:.85rem;color:#5c564c}
 
-/* chips */
-.chip{display:inline-flex;align-items:center;gap:.4rem;font-family:var(--f-mono);font-size:.85rem;font-weight:500;padding:.3rem .6rem .3rem .5rem;border-radius:4px;background:rgba(225,80,43,.14);color:#ff8a66;border:1px solid rgba(225,80,43,.35);transition:background-color .18s ease,color .18s ease,transform .16s var(--ease-out)}
-.chip::before{content:"";width:0;height:0;border-left:.42rem solid currentColor;border-top:.27rem solid transparent;border-bottom:.27rem solid transparent}
-button.chip:active{transform:scale(.96)}
-@media (hover:hover) and (pointer:fine){button.chip:hover{background:var(--flame);color:var(--ink)}}
-.chip.is-on{background:var(--flame);color:var(--ink)}
-
-/* modal */
+/* модалка */
 .modal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;visibility:hidden}
 .modal.is-open{visibility:visible}
-.modal .scrim{position:absolute;inset:0;background:rgba(10,10,10,.72);opacity:0;transition:opacity .25s ease}
+.modal .scrim{position:absolute;inset:0;background:rgba(10,10,10,.78);opacity:0;transition:opacity .25s ease}
 .modal.is-open .scrim{opacity:1}
-.sheet{position:relative;width:min(56rem,92vw);background:var(--ink-2);border:1px solid var(--rule-soft);border-radius:12px;padding:2rem 2rem 1.25rem;opacity:0;transform:translateY(12px) scale(.97);transition:opacity .28s var(--ease-out),transform .28s var(--ease-out);box-shadow:0 40px 90px -30px rgba(0,0,0,.8)}
+.sheet{position:relative;width:min(60rem,92vw);background:var(--ink-2);padding:2.2rem 2.2rem 1.4rem;opacity:0;transform:translateY(12px) scale(.97);transition:opacity .28s var(--ease-out),transform .28s var(--ease-out);box-shadow:0 0 0 1px var(--rule),0 40px 90px -30px rgba(0,0,0,.85)}
 .modal.is-open .sheet{opacity:1;transform:none}
-.sheet header{display:flex;align-items:flex-start;justify-content:space-between;gap:2rem;padding-bottom:1.25rem;border-bottom:1px solid var(--rule)}
-.sheet h3{font-family:var(--f-display);font-weight:800;font-size:1.7rem;letter-spacing:-.02em}
+.sheet header{display:flex;align-items:flex-start;justify-content:space-between;gap:2rem;padding-bottom:1.25rem}
+.sheet h3{font-family:var(--f-display);font-weight:800;font-size:1.8rem;letter-spacing:-.02em}
 .sheet header p{color:var(--grey);margin-top:.3rem}
 .x{width:2.5rem;height:2.5rem;border-radius:50%;border:1px solid var(--rule-soft);display:grid;place-items:center;flex:none;transition:border-color .2s ease}
 .x svg{width:1rem;height:1rem;stroke:var(--cream);stroke-width:2}
 @media (hover:hover) and (pointer:fine){.x:hover{border-color:var(--amber)}}
-.mlist{list-style:none;margin:0;padding:0}
-.mrow{width:100%;display:grid;grid-template-columns:3.2rem 1.25fr .85fr .6fr 1fr 1.15fr 1.5rem;white-space:nowrap;align-items:center;gap:1rem;padding:1rem .75rem;border-bottom:1px solid var(--rule-soft);text-align:left;border-radius:6px;transition:background-color .18s ease}
-.mrow .av{width:3.2rem;height:3.2rem;border-radius:50%;background:var(--ink-3);display:grid;place-items:center;font-size:2rem;color:var(--cream)}
-.mrow .hn{font-family:var(--f-display);font-weight:500;font-size:1.1rem}
+.mrow{width:100%;display:grid;grid-template-columns:auto 1fr auto auto auto 1.5rem;align-items:center;gap:1.6rem;padding:1.2rem .9rem;margin-top:1.2rem;text-align:left;border-top:1px solid var(--rule-soft);border-bottom:1px solid var(--rule-soft);transition:background-color .18s ease;white-space:nowrap}
+.mrow .hn{font-family:var(--f-display);font-weight:500;font-size:1.15rem}
 .mrow .sub{font-size:.85rem;color:var(--grey);font-family:var(--f-mono)}
-.mrow .res{font-family:var(--f-mono);font-size:.85rem}
-.res.loss{color:#ff7a55}.res.win{color:var(--amber)}
-.mrow .arr{opacity:.3;transition:transform .2s var(--ease-out),opacity .2s ease}
+.res-loss{color:#ff7a55}.res-win{color:var(--amber)}
+.mrow .arr{opacity:.35;transition:transform .2s var(--ease-out),opacity .2s ease}
 @media (hover:hover) and (pointer:fine){.mrow:hover{background:var(--ink-3)}.mrow:hover .arr{opacity:1;transform:translateX(4px)}}
-.sheet footer{padding-top:1rem;font-family:var(--f-mono);font-size:.8rem;color:var(--grey-2);display:flex;justify-content:space-between}
+.mnote{margin-top:1rem;color:var(--grey);font-size:.95rem}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;margin-top:.4rem}
+.teams h4{font-family:var(--f-display);font-weight:500;font-size:1.05rem;margin-bottom:1.1rem;display:flex;justify-content:space-between;align-items:baseline}
+.teams h4 span{font-family:var(--f-mono);font-size:.8rem;color:var(--grey);font-weight:400}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem .8rem}
+.pk{display:flex;flex-direction:column;align-items:center;gap:.65rem;padding:.6rem .2rem;text-align:center;transition:background-color .18s ease}
+.pk .nm{font-family:var(--f-display);font-weight:500;font-size:.9rem}
+.pk .st{font-family:var(--f-mono);font-size:.72rem;color:var(--grey-2)}
+.pk[disabled]{cursor:default}
+.pk[disabled] .med{filter:grayscale(.85) brightness(.7)}
+.pk.on .st{color:var(--amber)}
+.pk.on .nm{color:var(--cream)}
+@media (hover:hover) and (pointer:fine){.pk.on:hover{background:var(--ink-3)}}
+.sheet footer{margin-top:1.4rem;padding-top:1rem;border-top:1px solid var(--rule-soft);font-family:var(--f-mono);font-size:.8rem;color:var(--grey-2);display:flex;justify-content:space-between;align-items:center}
+.sheet footer button{color:var(--amber)}
 
-/* ---------- 2. ANALYSIS ---------- */
+/* ---------- 2. АНАЛИЗ ---------- */
 #analysis{height:100vh;min-height:640px;overflow:hidden}
 .an{display:grid;grid-template-rows:auto 1fr auto;height:calc(100% - var(--top));padding-block:2.5vh 4.2rem;gap:2.2vh}
-.an-head{display:flex;align-items:flex-end;justify-content:space-between;gap:2rem;border-bottom:1px solid var(--rule);padding-bottom:1.6vh}
+.an-head{display:flex;align-items:flex-end;justify-content:space-between;gap:2rem;padding-bottom:1.6vh;border-bottom:1px solid var(--rule)}
 .an-head h2{font-family:var(--f-display);font-weight:800;font-size:min(3.4rem,6vh);letter-spacing:-.03em;line-height:1}
 .an-file{font-family:var(--f-mono);font-size:.95rem;color:var(--grey);margin-top:.8rem;display:flex;gap:1.25rem;align-items:center}
 .an-file b{color:var(--cream);font-weight:500}
-.pct{font-family:var(--f-display);font-weight:800;font-size:min(7.5rem,13vh);line-height:.85;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
-.pct small{font-size:.4em;color:var(--amber);margin-left:.1em}
-.an-body{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5.2fr) minmax(0,3.3fr);gap:2.5rem;min-height:0}
+.pct{font-family:var(--f-mono);font-weight:700;font-size:min(3rem,5.4vh);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--amber)}
+.pct small{font-size:.6em;margin-left:.05em}
+.an-body{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5.2fr) minmax(0,3.6fr);gap:2.5rem;min-height:0}
 .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;justify-content:space-between}
 .step{display:grid;grid-template-columns:2.4rem 1fr;gap:1rem;align-items:start;padding:1.1vh 0;color:var(--grey-3);transition:color .3s ease}
-.step .st{width:2.4rem;height:2.4rem;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;position:relative}
+.step .st{width:2.4rem;height:2.4rem;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center}
 .step .st svg{width:1.2rem;height:1.2rem;stroke:var(--ink);stroke-width:3;fill:none;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .4s var(--ease-out) .1s}
 .step .nm{font-family:var(--f-display);font-weight:500;font-size:1.25rem;letter-spacing:-.015em;line-height:1.25}
 .step .sb{font-family:var(--f-mono);font-size:.88rem;margin-top:.3rem;min-height:1.4em}
@@ -184,108 +203,139 @@ button.chip:active{transform:scale(.96)}
 .step.is-done .sb{color:var(--grey)}
 .step.is-done .bar{opacity:0}
 @keyframes spin{to{transform:rotate(360deg)}}
-.viz{display:grid;grid-template-rows:minmax(0,1.25fr) minmax(0,1fr);gap:1.6vh;min-height:0}
-.panel{position:relative;border:1px solid var(--rule-soft);border-radius:8px;background:var(--ink-2);min-height:0;overflow:hidden}
-.panel .lbl{position:absolute;left:1rem;top:.8rem;font-family:var(--f-mono);font-size:.78rem;color:var(--grey);z-index:2;display:flex;gap:1rem}
+.viz{display:grid;grid-template-rows:minmax(0,1.15fr) minmax(0,1fr);gap:1.6vh;min-height:0}
+.panel{position:relative;border-top:1px solid var(--rule);min-height:0;overflow:hidden}
+.panel .lbl{position:absolute;left:0;top:.7rem;font-family:var(--f-mono);font-size:.78rem;color:var(--grey);z-index:2;display:flex;gap:1rem}
 .panel .lbl b{color:var(--cream);font-weight:500}
-.panel .lbl .k{display:flex;align-items:center;gap:.4rem}
-.panel .lbl .k i{width:.9rem;height:2px;display:block}
 .panel canvas{position:absolute;inset:0;width:100%;height:100%}
-.panel .mapwrap{position:absolute;inset:2.4rem .8rem .6rem}
+.panel .mapwrap{position:absolute;inset:2.4rem 0 0}
 .panel .mapwrap svg{width:100%;height:100%}
 .log{border-left:1px solid var(--rule);padding-left:1.5rem;display:flex;flex-direction:column;min-height:0}
-.log h3{font-family:var(--f-mono);font-size:.8rem;font-weight:500;color:var(--amber);display:flex;justify-content:space-between}
-.log ol{list-style:none;margin:1rem 0 0;padding:0;flex:1;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:.55rem;
-  -webkit-mask-image:linear-gradient(transparent,#000 30%);mask-image:linear-gradient(transparent,#000 30%)}
-.log li{font-family:var(--f-mono);font-size:.85rem;line-height:1.45;color:var(--cream-2);display:grid;grid-template-columns:3.4rem 1fr;gap:.6rem;animation:logIn .45s var(--ease-out) both}
+.log h3{font-family:var(--f-display);font-size:1rem;font-weight:500;display:flex;justify-content:space-between}
+.log h3 span:last-child{font-family:var(--f-mono);color:var(--amber);font-size:.85rem}
+.log ol{list-style:none;margin:1rem 0 0;padding:0;flex:1;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start;gap:.55rem;
+  -webkit-mask-image:linear-gradient(#000 75%,transparent);mask-image:linear-gradient(#000 75%,transparent)}
+.log li{font-family:var(--f-mono);font-size:.84rem;line-height:1.45;color:var(--cream-2);display:grid;grid-template-columns:4.6rem 1fr;gap:.6rem;animation:logIn .45s var(--ease-out) both}
 .log li time{color:var(--grey-2)}
-.log li.hit{color:var(--cream)}
+.log li time sup{font-size:.7em;margin-left:.2em}
 .log li.hit time{color:#ff7a55}
 .log li.key{color:var(--amber)}
 @keyframes logIn{from{opacity:0;transform:translateY(8px)}}
 .an-foot{display:grid;grid-template-columns:1fr auto;gap:.8rem 3rem;align-items:center}
-.pbar{grid-column:1/-1;height:6px;background:var(--ink-3);border-radius:3px;overflow:hidden;position:relative}
+.pbar{grid-column:1/-1;height:6px;background:var(--ink-3);overflow:hidden;position:relative}
 .pbar i{position:absolute;inset:0;background:linear-gradient(90deg,var(--amber),var(--flame));transform-origin:left;transform:scaleX(0)}
-.tip{font-size:1.05rem;color:var(--cream-2);display:flex;gap:.8rem;align-items:center;min-height:1.6em}
-.tip b{font-family:var(--f-mono);font-size:.8rem;color:var(--amber);font-weight:500;white-space:nowrap}
-.tip span{transition:opacity .35s ease}
+.now{font-size:1.05rem;color:var(--cream-2)}
 .eta{font-family:var(--f-mono);font-size:.95rem;color:var(--grey)}
 .eta b{color:var(--cream);font-weight:500}
 
-/* ---------- 3. REPORT ---------- */
+/* ---------- 3. ДОСЬЕ ---------- */
 #report{padding-bottom:6rem}
-.rh{position:relative;display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr) auto;gap:3rem;align-items:end;padding-top:3.5rem;padding-bottom:2.5rem;border-bottom:1px solid var(--rule)}
-.rh-art{position:relative;height:17rem}
-.rh-art canvas{position:absolute;inset:0;width:100%;height:100%}
-.rh-k{font-family:var(--f-mono);font-size:.85rem;color:var(--grey);display:flex;gap:1.5rem;flex-wrap:wrap}
-.rh-k .res{color:#ff7a55}
-.rh h1{font-family:var(--f-display);font-weight:800;font-size:5.6rem;letter-spacing:-.04em;line-height:.95;margin:.6rem 0 1.2rem}
-.stats{display:flex;gap:0;border-top:1px solid var(--rule-soft)}
-.stat{padding:1rem 2.25rem 0 0;margin-right:2.25rem;border-right:1px solid var(--rule-soft)}
-.stat:last-child{border-right:0}
-.stat dt{font-size:.85rem;color:var(--grey)}
-.stat dd{margin:.25rem 0 0;font-family:var(--f-mono);font-size:1.6rem;font-weight:500;letter-spacing:-.02em}
-.score{position:relative;width:15rem;height:15rem;display:grid;place-items:center}
-.score svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
-.score circle{fill:none;stroke-width:3}
-.score .bg{stroke:var(--ink-4)}
-.score .fg{stroke:var(--amber);stroke-linecap:round}
-.score .v{font-family:var(--f-display);font-weight:800;font-size:5.6rem;letter-spacing:-.05em;line-height:1;text-align:center;font-variant-numeric:tabular-nums}
-.score .v small{display:block;font-family:var(--f-mono);font-weight:400;font-size:.95rem;letter-spacing:0;color:var(--grey);margin-top:.4rem}
-.thesis{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr);gap:3rem;padding:3rem 0 3.5rem}
-.thesis .tag{font-family:var(--f-mono);font-size:.85rem;color:var(--amber);padding-top:.7rem}
-.thesis p{font-family:var(--f-display);font-weight:500;font-size:2.4rem;line-height:1.22;letter-spacing:-.025em;max-width:62rem;text-wrap:balance}
+.mode{display:flex;justify-content:space-between;gap:2rem;padding:.8rem 0;font-family:var(--f-mono);font-size:.82rem;color:var(--amber);border-bottom:1px solid var(--rule-soft)}
+.mode span:last-child{color:var(--grey)}
+.case{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3.5rem;align-items:end;padding:2.4rem 0 2.2rem}
+.arch{position:relative;width:13.5rem;height:17rem;border-radius:7.5rem 7.5rem 0 0;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,var(--ink-4),var(--ink-2) 70%);
+  box-shadow:0 0 0 2px var(--ink),0 0 0 3px var(--amber),0 0 0 9px var(--ink),0 0 0 10px rgba(242,165,22,.4)}
+.arch img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%;filter:saturate(.9) contrast(1.04)}
+.arch b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-display);font-weight:800;font-size:7rem;color:var(--amber)}
+.arch::after{content:"";position:absolute;left:0;right:0;bottom:0;height:35%;background:linear-gradient(transparent,rgba(20,20,20,.85))}
+.case .ttl{font-family:var(--f-mono);font-size:.9rem;color:var(--grey);display:flex;gap:1.5rem;flex-wrap:wrap;margin-top:.6rem}
+.case .ttl .res{color:#ff7a55}
+.case h1{font-family:var(--f-display);font-weight:800;font-size:6.4rem;letter-spacing:-.045em;line-height:.92;margin:0 0 .5rem}
+.case .pl{font-size:1.45rem;color:var(--cream-2)}
+.case .pl b{font-weight:500;color:var(--cream)}
+.facts{display:flex;flex-wrap:wrap;margin:1.6rem 0 0;padding-top:1.1rem;border-top:1px solid var(--rule-soft)}
+.facts div{padding-right:2.2rem;margin-right:2.2rem;border-right:1px solid var(--rule-soft)}
+.facts div:last-child{border-right:0}
+.facts dt{font-size:.85rem;color:var(--grey)}
+.facts dd{margin:.25rem 0 0;font-family:var(--f-mono);font-size:1.5rem;font-weight:500;letter-spacing:-.02em}
+.stamp{width:15rem;height:15rem;transform:rotate(-9deg);color:var(--flame);opacity:.92;align-self:center}
+.stamp svg{width:100%;height:100%;overflow:visible}
+.stamp text{fill:currentColor}
+.stamp .big{font-family:var(--f-display);font-weight:800;font-size:92px;letter-spacing:-4px}
+.stamp .sm{font-family:var(--f-mono);font-size:13px;font-weight:700;letter-spacing:2px}
+.stamp .ring{font-family:var(--f-mono);font-size:12.5px;font-weight:700;letter-spacing:3.2px}
+
+.thesis{padding:2rem 0 .5rem}
+.thesis p{font-family:var(--f-display);font-weight:500;font-size:2.1rem;line-height:1.24;letter-spacing:-.025em;max-width:84rem}
 .thesis p em{font-style:normal;color:var(--flame)}
 
-.sec-h{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr) auto;gap:3rem;align-items:end;padding:3.5rem 0 1.5rem;border-bottom:1px solid var(--rule)}
-.sec-h .n{font-family:var(--f-mono);font-size:.85rem;color:var(--amber)}
-.sec-h h2{font-family:var(--f-display);font-weight:800;font-size:3.2rem;letter-spacing:-.035em;line-height:1}
-.sec-h .aside{font-size:1rem;color:var(--grey);max-width:26rem;text-align:right}
+.sh{display:flex;align-items:flex-end;justify-content:space-between;gap:3rem;padding:3.5rem 0 1.2rem}
+.sh h2{font-family:var(--f-display);font-weight:800;font-size:3.6rem;letter-spacing:-.04em;line-height:1}
+.sh p{font-size:1.02rem;color:var(--grey);max-width:30rem;text-align:right}
+.clk-key{font-family:var(--f-mono);font-size:.85rem;color:var(--grey)}
+.clk-key b{color:var(--cream);font-weight:500}
 
-.mist{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr) minmax(0,22rem);gap:3rem;padding:2.75rem 0;border-bottom:1px solid var(--rule-soft);position:relative}
-.mist .idx{font-family:var(--f-display);font-weight:800;font-size:8.5rem;line-height:.8;letter-spacing:-.06em;color:var(--cream)}
-.mist:nth-child(1) .idx{color:var(--flame)}
-.mist .cat{display:flex;align-items:center;gap:.6rem;margin-top:1.5rem;font-family:var(--f-mono);font-size:.9rem;color:var(--amber)}
-.mist .cat .gi{font-size:1.6rem}
-.mist h3{font-family:var(--f-display);font-weight:500;font-size:2.05rem;line-height:1.15;letter-spacing:-.025em;max-width:46rem;text-wrap:balance}
-.mist .chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.1rem}
-.mist .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem;margin-top:1.8rem}
-.mist .cols h4{font-family:var(--f-mono);font-size:.8rem;font-weight:500;color:var(--grey);margin:0 0 .6rem;padding-bottom:.5rem;border-bottom:1px solid var(--rule-soft)}
-.mist .cols p{font-size:1.05rem;line-height:1.55;color:var(--cream-2)}
-.mist .cols .do h4{color:var(--amber);border-color:var(--rule)}
-.mist .cols .do p{color:var(--cream)}
-.metric{align-self:start;border:1px solid var(--rule-soft);border-radius:8px;padding:1.5rem;background:var(--ink-2)}
-.metric .ml{font-size:.95rem;color:var(--grey);line-height:1.35}
-.metric .mv{display:grid;grid-template-columns:auto auto;justify-content:space-between;align-items:end;gap:1rem;margin-top:1rem}
-.metric .mv>div{display:flex;flex-direction:column;gap:.35rem}
-.metric .mv>div:last-child{text-align:right}
-.metric .mv span{white-space:nowrap}
-.metric .mv .you{font-family:var(--f-display);font-weight:800;font-size:3.2rem;letter-spacing:-.04em;line-height:1;color:var(--flame);font-variant-numeric:tabular-nums}
-.metric .mv .vs{font-family:var(--f-mono);font-size:.85rem;color:var(--grey)}
-.metric .mv .them{font-family:var(--f-display);font-weight:500;font-size:2rem;line-height:1;letter-spacing:-.03em;color:var(--cream);font-variant-numeric:tabular-nums}
-.metric .bars{margin-top:1.2rem;display:grid;gap:.55rem}
-.metric .br{display:grid;grid-template-columns:6.5rem 1fr;align-items:center;gap:.6rem;font-family:var(--f-mono);font-size:.75rem;color:var(--grey)}
-.metric .br .t{height:.55rem;background:var(--ink-4);border-radius:2px;overflow:hidden}
-.metric .br .t i{display:block;height:100%;transform-origin:left;transform:scaleX(0);transition:transform 1.1s var(--ease-out) .2s}
-.metric .br.you .t i{background:var(--flame)}
-.metric .br.them .t i{background:var(--cream-2)}
-.metric .delta{margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--rule-soft);font-family:var(--f-mono);font-size:.85rem;color:#ff8a66}
-.mist.in .metric .br .t i{transform:scaleX(var(--w))}
-.extra{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr);gap:3rem;padding:1.6rem 0;color:var(--grey);font-size:1rem;border-bottom:1px solid var(--rule-soft)}
-.extra .k{font-family:var(--f-mono);font-size:.8rem}
-.extra div{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
-.extra strong{color:var(--cream);font-weight:500}
+/* улика 01: разворот */
+.ev{padding:3rem 0;position:relative}
+.ev + .ev{border-top:1px solid var(--rule-soft)}
+.ev-h{display:grid;grid-template-columns:16rem minmax(0,1fr);gap:2.5rem;align-items:start}
+.ev-h .ev-cat{margin:1rem 0 0}
+.ev-n{font-family:var(--f-display);font-weight:800;font-size:9rem;line-height:.78;letter-spacing:-.06em;color:var(--cream)}
+.ev1 .ev-n{color:var(--flame)}
+.ev-cat{display:flex;align-items:center;gap:.55rem;font-family:var(--f-mono);font-size:.9rem;color:var(--amber)}
+.ev-cat .gi{font-size:1.5rem}
+.ev h3{font-family:var(--f-display);font-weight:800;font-size:3rem;line-height:1.05;letter-spacing:-.035em;max-width:52rem}
+.ev .lead{font-size:1.45rem;line-height:1.45;color:var(--cream-2);max-width:60rem;margin-top:1.6rem}
+.ev .lead b.num{font-family:var(--f-display);font-weight:800;font-size:2.3em;line-height:.8;color:var(--flame);letter-spacing:-.04em;vertical-align:-.12em;margin:0 .08em}
+.exhibits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3rem;margin-top:2.4rem;padding:0 1rem}
+.exh{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2rem;align-items:center;padding:2rem 2.2rem;background:var(--cream);color:var(--ink);box-shadow:0 30px 60px -28px rgba(0,0,0,.9);transform:rotate(-.8deg)}
+.exh + .exh{transform:rotate(1deg) translateY(.6rem)}
+.exh::before{content:"";position:absolute;inset:.5rem;border:1px solid rgba(20,20,20,.25);pointer-events:none}
+.exh::after{content:"";position:absolute;top:1.1rem;right:1.2rem;width:.8rem;height:.8rem;border-radius:50%;background:var(--ink);box-shadow:0 0 0 3px var(--cream),0 0 0 4px rgba(20,20,20,.35)}
+.exh .med{box-shadow:0 0 0 2px var(--cream),0 0 0 3px var(--ink),0 0 0 6px var(--cream),0 0 0 7px rgba(20,20,20,.4)}
+.exh .lt{font-family:var(--f-display);font-weight:800;font-size:1.1rem;letter-spacing:-.01em}
+.exh .tc{font-size:3rem;border-bottom-width:3px;margin-top:.3rem}
+.exh p{margin-top:.7rem;font-size:1.1rem}
+.exh .ck{display:block;margin-top:.3rem;font-size:.9rem;color:#5c564c}
+.cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3rem;margin-top:2.2rem;max-width:84rem}
+.cols2 h4{font-family:var(--f-display);font-weight:500;font-size:1.15rem;margin-bottom:.6rem}
+.cols2 p{font-size:1.1rem;line-height:1.6;color:var(--cream-2)}
+.cols2 .do h4{color:var(--amber)}
+.cols2 .do p{color:var(--cream)}
 
-.evidence{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:2rem;padding-top:2rem}
-.card{border:1px solid var(--rule-soft);border-radius:10px;background:var(--ink-2);padding:1.5rem 1.5rem 1.25rem;position:relative}
-.card-h{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-bottom:1rem}
-.card-h h3{font-family:var(--f-display);font-weight:500;font-size:1.35rem;letter-spacing:-.02em}
-.legend{display:flex;gap:1.25rem;font-family:var(--f-mono);font-size:.78rem;color:var(--grey);flex-wrap:wrap}
+/* улика 02: драка */
+.ev2 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:4rem;margin-top:2rem;align-items:start}
+.fight{position:relative;padding:2rem 0 0}
+.fight .src{display:flex;flex-direction:column;align-items:center;gap:.6rem}
+.fight .src .nm{font-family:var(--f-display);font-weight:500}
+.fight .src .ab{font-family:var(--f-mono);font-size:.82rem;color:var(--amber)}
+.fight svg.rays{display:block;width:100%;height:4.5rem}
+.fight svg.rays path{fill:none;stroke:var(--flame);stroke-width:1.5;stroke-dasharray:4 5}
+.fight .row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+.fight .aside{display:flex;justify-content:space-between;gap:2rem;margin-top:2.2rem;padding-top:1.1rem;border-top:1px solid var(--rule-soft);font-size:.98rem;color:var(--grey)}
+.fight .aside b{color:var(--cream);font-weight:500}
+.fight .aside .mono{color:var(--cream-2)}
+
+/* улика 03: сноска */
+.ev3{display:grid;grid-template-columns:16rem minmax(0,1fr) auto;gap:2.5rem;align-items:start}
+.ev3 h3{font-size:2.4rem}
+.ev3 p{margin-top:.9rem;font-size:1.1rem;line-height:1.6;color:var(--cream-2);max-width:64rem}
+.ev3 .times{display:flex;gap:1.6rem;margin-top:1rem;align-items:baseline;flex-wrap:wrap}
+.status{font-family:var(--f-display);font-weight:800;font-size:1.05rem;letter-spacing:.06em;text-transform:uppercase;color:var(--flame);border:3px double var(--flame);padding:.7rem 1rem;white-space:nowrap;transform:rotate(-6deg);margin-top:1.4rem;opacity:.9}
+.ev3 .side{display:flex;flex-direction:column;align-items:flex-end;gap:1rem}
+
+/* что повторять */
+.good{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3.5rem;align-items:center;margin-top:1rem;padding:2.8rem 3rem;background:var(--ink-2);box-shadow:inset 0 0 0 1px var(--rule)}
+.good .pair{display:flex;align-items:center;gap:1.4rem}
+.good .pair svg{width:4rem;height:1.5rem}
+.good .pair svg path{fill:none;stroke:var(--amber);stroke-width:2}
+.good h3{font-family:var(--f-display);font-weight:800;font-size:2.4rem;letter-spacing:-.035em;line-height:1.05}
+.good h3 .tc{font-size:.8em;margin-left:.3em}
+.good p{margin-top:1rem;font-size:1.15rem;line-height:1.6;color:var(--cream-2);max-width:62rem}
+.good .ctx{margin-top:1rem;display:flex;gap:1.5rem;flex-wrap:wrap;align-items:baseline;font-size:.98rem;color:var(--grey)}
+
+/* график и карта */
+.evidence{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:3.5rem;padding-top:1.5rem}
+.fig-h{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-bottom:1rem;padding-bottom:.8rem;border-bottom:1px solid var(--rule-soft)}
+.fig-h h3{font-family:var(--f-display);font-weight:500;font-size:1.35rem;letter-spacing:-.02em}
+.legend{display:flex;gap:1.1rem;font-family:var(--f-mono);font-size:.76rem;color:var(--grey);flex-wrap:wrap}
 .legend span{display:flex;align-items:center;gap:.45rem}
-.legend i{display:block;width:1.2rem;height:3px;border-radius:2px}
+.legend i{display:block;width:1.2rem;height:3px}
 .legend i.dash{background:repeating-linear-gradient(90deg,var(--grey) 0 5px,transparent 5px 9px);height:2px}
 .legend i.gap{height:.7rem;width:.9rem;background:repeating-linear-gradient(-45deg,rgba(225,80,43,.75) 0 2px,rgba(225,80,43,.18) 2px 5px)}
-.legend i.dd{width:.7rem;height:.7rem;border-radius:50%;background:var(--flame);border:2px solid var(--ink)}
+.legend i.dd{width:.7rem;height:.7rem;border-radius:50%;background:var(--flame)}
+.legend i.pp{width:.62rem;height:.62rem;background:var(--amber);transform:rotate(45deg)}
+.fig-note{margin-top:.8rem;font-size:.9rem;color:var(--grey-2);line-height:1.5}
 svg.chart{width:100%;height:auto;display:block;overflow:visible}
 .chart text,.map text{font-family:var(--f-mono)}
 .chart .grid line{stroke:rgba(234,224,204,.08)}
@@ -294,137 +344,138 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
 .chart .ply{fill:none;stroke:var(--cream);stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round}
 .chart .gap{opacity:0;transition:opacity 1s ease .9s}
 .chart.drawn .gap{opacity:1}
-.chart .ann line{stroke:var(--amber);stroke-dasharray:3 4}
-.chart .ann text{fill:var(--amber);font-size:13px}
-.chart .ann{opacity:0;transition:opacity .6s ease 1.4s}
-.chart.drawn .ann{opacity:1}
-.dm{cursor:pointer}
-.dm .ring{fill:none;stroke:var(--flame);stroke-width:2;opacity:0}
-.dm .dot{fill:var(--flame);stroke:var(--ink);stroke-width:3;transition:r .2s var(--ease-out)}
-.dm .tag{opacity:0;transition:opacity .2s ease;pointer-events:none}
-.dm .tag rect{fill:var(--cream)}
-.dm .tag text{fill:var(--ink);font-size:13px;font-weight:500}
-.dm.is-focus .tag,.dm:hover .tag,.dm:focus-visible .tag{opacity:1}
-.dm.is-focus .ring{animation:pulse 1.4s var(--ease-out) infinite}
+.mk{cursor:pointer}
+.chart .mk{opacity:0;transition:opacity .4s ease 1.3s}
+.chart.drawn .mk{opacity:1}
+.mk .ring{fill:none;stroke:var(--flame);stroke-width:2;opacity:0;transform-box:fill-box;transform-origin:center}
+.mk.pp .ring{stroke:var(--amber)}
+.mk .dot{fill:var(--flame);stroke:var(--ink);stroke-width:3}
+.mk .dia{fill:var(--amber);stroke:var(--ink);stroke-width:3}
+.mk .tag{opacity:0;transition:opacity .2s ease;pointer-events:none}
+.mk .tag rect{fill:var(--cream)}
+.mk .tag text{fill:var(--ink);font-size:13px;font-weight:500}
+.mk.is-focus .tag,.mk:hover .tag,.mk:focus-visible .tag{opacity:1}
+.mk.is-focus .ring{animation:pulse 1.4s var(--ease-out) infinite}
 @keyframes pulse{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(2.2)}}
-.dm .ring{transform-box:fill-box;transform-origin:center}
-.chart .dm{opacity:0;transition:opacity .4s ease 1.3s}
-.chart.drawn .dm{opacity:1}
 .chart .hover line{stroke:rgba(234,224,204,.35)}
 .chart .hover rect.tt{fill:var(--ink);stroke:var(--rule)}
 .chart .hover text{fill:var(--cream);font-size:13px}
 .chart .hover text.mut{fill:var(--grey)}
-.chart .hover .bad{fill:#ff8a66}
-
-.map .lane{fill:none;stroke:rgba(234,224,204,.22);stroke-width:14;stroke-linecap:round}
-.map .lane-c{fill:none;stroke:rgba(234,224,204,.5);stroke-width:1.5;stroke-dasharray:2 7;stroke-linecap:round}
-.map .river{fill:url(#ht)}
-.map .tw{fill:var(--ink);stroke:var(--cream-2);stroke-width:2}
-.map .tw.en{stroke:var(--grey-2)}
-.map .base{fill:var(--ink-3);stroke:var(--cream);stroke-width:2}
+/* карта в духе схемы метро */
+.map .ln{fill:none;stroke-width:10;stroke-linejoin:round;stroke-linecap:round}
+.map .ln.n{stroke:var(--amber)}.map .ln.c{stroke:var(--cream-2)}.map .ln.s{stroke:var(--flame)}
+.map .stn{fill:var(--ink);stroke:var(--cream);stroke-width:3.5}
+.map .stn.en{stroke:var(--grey-2)}
+.map .base{fill:var(--ink);stroke:var(--cream);stroke-width:4}
 .map .base.en{stroke:var(--grey-2)}
-.map .blabel{fill:var(--grey);font-size:18px}
-.map .llabel{fill:var(--grey);font-size:16px;letter-spacing:.1em}
-.map .half{fill:url(#ht2)}
-.map .dm .x{stroke:var(--ink);stroke-width:3;stroke-linecap:round}
-.map .dm .n{fill:var(--ink);font-size:13px;font-weight:700}
-.map .dm{opacity:0;transform-box:fill-box;transform-origin:center}
-.map.show .dm{animation:pop .5s var(--ease-out) forwards;animation-delay:calc(var(--i) * 90ms + .3s)}
+.map .river{fill:none;stroke:rgba(242,165,22,.35);stroke-width:26}
+.map .lab{fill:var(--grey);font-size:16px;letter-spacing:.12em}
+.map .blab{fill:var(--cream-2);font-size:17px}
+.map .mk .x{stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+.map .mk .n{fill:var(--ink);font-size:13px;font-weight:700}
+.map .mk{opacity:0;transform-box:fill-box;transform-origin:center}
+.map.show .mk{animation:pop .5s var(--ease-out) forwards;animation-delay:calc(var(--i) * 110ms + .3s)}
 @keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
-.map-note{margin-top:.6rem;font-family:var(--f-mono);font-size:.78rem;color:var(--grey-2);display:flex;justify-content:space-between}
 
-.lower{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:2rem;margin-top:4.5rem}
-.plan{background:var(--cream);color:var(--ink);border-radius:12px;padding:2.5rem 2.5rem 2rem;position:relative;overflow:hidden}
-.plan .ph{display:flex;justify-content:space-between;align-items:flex-end;gap:2rem;border-bottom:2px solid var(--ink);padding-bottom:1.25rem}
-.plan h2{font-family:var(--f-display);font-weight:800;font-size:2.3rem;letter-spacing:-.035em;line-height:1}
+/* предписание */
+.lower{margin-top:4.5rem}
+.plan .task p{max-width:62rem}
+.plan{background:var(--cream);color:var(--ink);padding:2.6rem 2.6rem 2rem;position:relative}
+.plan::before{content:"";position:absolute;inset:.6rem;border:1px solid rgba(20,20,20,.22);pointer-events:none}
+.plan .ph{display:flex;justify-content:space-between;align-items:flex-end;gap:2rem;padding-bottom:1.25rem;border-bottom:2px solid var(--ink)}
+.plan h2{font-family:var(--f-display);font-weight:800;font-size:2.4rem;letter-spacing:-.035em;line-height:1}
 .plan .cnt{font-family:var(--f-mono);font-size:.95rem;color:#5c564c;white-space:nowrap}
 .plan .cnt b{color:var(--ink);font-weight:700}
-.task{width:100%;text-align:left;display:grid;grid-template-columns:2.6rem minmax(0,1fr) auto;gap:1.5rem;align-items:start;padding:1.5rem 0;border-bottom:1px solid rgba(20,20,20,.16);color:var(--ink)}
+.task{position:relative;width:100%;text-align:left;display:grid;grid-template-columns:2.6rem minmax(0,1fr) auto;gap:1.5rem;align-items:start;padding:1.5rem 0;border-bottom:1px solid rgba(20,20,20,.16);color:var(--ink)}
 .task:last-of-type{border-bottom:0}
-.task .bx{width:2.6rem;height:2.6rem;border:2px solid var(--ink);border-radius:6px;display:grid;place-items:center;transition:background-color .2s ease}
+.task .bx{width:2.6rem;height:2.6rem;border:2px solid var(--ink);display:grid;place-items:center;transition:background-color .2s ease}
 .task .bx svg{width:1.3rem;height:1.3rem;fill:none;stroke:var(--cream);stroke-width:3;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .3s var(--ease-out)}
 .task.done .bx{background:var(--ink)}
 .task.done .bx svg{stroke-dashoffset:0}
-.task h4{font-family:var(--f-display);font-weight:500;font-size:1.35rem;letter-spacing:-.02em;margin:0;transition:opacity .2s ease}
+.task h4{font-family:var(--f-display);font-weight:500;font-size:1.35rem;letter-spacing:-.02em;transition:opacity .2s ease}
 .task p{margin-top:.35rem;font-size:1.02rem;color:#4a453d;line-height:1.5}
-.task .tg{font-family:var(--f-mono);font-weight:700;font-size:1.05rem;background:var(--ink);color:var(--amber);padding:.55rem .8rem;border-radius:5px;white-space:nowrap;text-align:right}
-.task .tg small{display:block;font-weight:400;font-size:.72rem;color:var(--grey);margin-bottom:.15rem}
+.task .tg{font-family:var(--f-display);font-weight:800;font-size:1.6rem;letter-spacing:-.03em;color:var(--flame);white-space:nowrap;text-align:right;line-height:1}
+.task .tg small{display:block;font-family:var(--f-mono);font-weight:400;font-size:.72rem;letter-spacing:0;color:#5c564c;margin-top:.35rem}
 .task.done h4{opacity:.5;text-decoration:line-through;text-decoration-thickness:2px}
 @media (hover:hover) and (pointer:fine){.task:hover .bx{background:rgba(20,20,20,.08)}.task.done:hover .bx{background:var(--ink)}}
-.plan .foot{margin-top:1rem;font-family:var(--f-mono);font-size:.82rem;color:#5c564c;display:flex;align-items:center;gap:.6rem}
-.plan .foot .gi{font-size:1.3rem;color:var(--flame)}
+.plan .foot{margin-top:.8rem;padding-top:1rem;border-top:2px solid var(--ink);font-size:1rem;color:#4a453d}
+.plan .foot b{color:var(--flame);font-weight:600}
 .prog h3{font-family:var(--f-display);font-weight:500;font-size:1.35rem;letter-spacing:-.02em}
-.prog .sub{color:var(--grey);font-size:.98rem;margin-top:.35rem}
-.prog svg{width:100%;height:auto;display:block;margin-top:1.4rem;overflow:visible}
-.prog .b{fill:var(--ink-4);transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);transition:transform .8s var(--ease-out)}
-.prog .b.cur{fill:var(--flame)}
+.prog .sub{color:var(--grey);font-size:1rem;margin-top:.35rem;line-height:1.5}
+.prog svg{width:100%;height:auto;display:block;margin-top:1.6rem;overflow:visible}
+.prog .b{fill:var(--flame);transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);transition:transform .8s var(--ease-out)}
 .prog.in .b{transform:scaleY(1)}
+.prog .empty{fill:none;stroke:var(--grey-2);stroke-dasharray:4 4}
 .prog text{font-family:var(--f-mono);font-size:13px;fill:var(--grey-2)}
-.prog text.v{fill:var(--cream-2);font-size:14px}
-.prog .ref line{stroke:var(--amber);stroke-dasharray:4 4}
-.prog .ref text{fill:var(--amber)}
-.prog .verdict{margin-top:1.4rem;padding-top:1.1rem;border-top:1px solid var(--rule-soft);display:grid;grid-template-columns:auto 1fr;gap:1.25rem;align-items:center}
-.prog .verdict .big{font-family:var(--f-display);font-weight:800;font-size:3.4rem;letter-spacing:-.04em;line-height:1;color:var(--flame)}
-.prog .verdict p{font-size:1.02rem;color:var(--cream-2);line-height:1.45}
-.r-end{display:flex;justify-content:space-between;align-items:center;gap:2rem;margin-top:4rem;padding-top:2rem;border-top:1px solid var(--rule)}
+.prog text.v{fill:var(--cream);font-size:16px;font-weight:700}
+
+/* свидетели */
+.wit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3.5rem;margin-top:1rem}
+.wit h3{font-family:var(--f-display);font-weight:500;font-size:1.3rem;display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
+.wit h3 span{font-family:var(--f-mono);font-size:.8rem;color:var(--grey);font-weight:400}
+.wit p{margin-top:.5rem;color:var(--cream-2);font-size:1rem;line-height:1.55}
+.wit ul{list-style:none;margin:1rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:.4rem .9rem}
+.wit li{font-family:var(--f-mono);font-size:.8rem;color:var(--grey)}
+.wit .links{margin-top:1rem;display:flex;gap:1.4rem;flex-wrap:wrap}
+.r-end{display:flex;justify-content:space-between;align-items:center;gap:2rem;margin-top:4.5rem;padding-top:2rem;border-top:1px solid var(--rule)}
 .r-end .gr{display:flex;gap:1rem}
-.credits{margin-top:2.5rem;font-family:var(--f-mono);font-size:.75rem;color:var(--grey-3)}
+.credits{margin-top:2.2rem;font-size:.85rem;color:var(--grey-3);line-height:1.6;max-width:70rem}
 .credits a{color:var(--grey-2);text-decoration:underline;text-underline-offset:3px}
 
-/* reveal */
 .js .rv{opacity:0;transform:translateY(18px);transition:opacity .8s var(--ease-out),transform .8s var(--ease-out)}
 .js .rv.in{opacity:1;transform:none}
-.js .mist .idx{clip-path:inset(0 0 100% 0);transition:clip-path .9s var(--ease-out) .1s}
-.js .mist.in .idx{clip-path:inset(0 0 -10% 0)}
+.js .ev-n{clip-path:inset(0 0 100% 0);transition:clip-path .9s var(--ease-out) .1s}
+.js .ev.in .ev-n{clip-path:inset(0 0 -10% 0)}
 
-/* ---------- 4. CABINET ---------- */
+/* ---------- 4. КАБИНЕТ ---------- */
 #cabinet{padding-bottom:6rem}
 .cab-h{display:flex;align-items:flex-end;justify-content:space-between;gap:2rem;padding:3.5rem 0 1.75rem;border-bottom:1px solid var(--rule)}
 .cab-h h1{font-family:var(--f-display);font-weight:800;font-size:4.4rem;letter-spacing:-.04em;line-height:1}
-.cab-h .who{display:flex;align-items:center;gap:1rem;font-family:var(--f-mono);font-size:.9rem;color:var(--grey)}
-.cab-h .who .av{width:3.4rem;height:3.4rem;border-radius:50%;background:var(--ink-3);display:grid;place-items:center;font-size:2.1rem;color:var(--amber)}
-.cab-h .who b{display:block;font-family:var(--f-display);font-weight:500;color:var(--cream);font-size:1.1rem}
-.cab{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:3rem;margin-top:2.5rem}
-.hist h2,.tiers h2{font-family:var(--f-display);font-weight:500;font-size:1.5rem;letter-spacing:-.02em;margin-bottom:1rem}
-.hrow{width:100%;display:grid;grid-template-columns:3rem minmax(0,1.2fr) .7fr .55fr minmax(0,1.6fr) 1.5rem;gap:1.2rem;align-items:center;padding:1.05rem .75rem;border-top:1px solid var(--rule-soft);text-align:left;border-radius:6px;transition:background-color .18s ease}
-.hrow .av{width:3rem;height:3rem;border-radius:50%;background:var(--ink-3);display:grid;place-items:center;font-size:1.9rem}
-.hrow .hn{font-family:var(--f-display);font-weight:500}
-.hrow .sub{font-family:var(--f-mono);font-size:.8rem;color:var(--grey)}
-.hrow .sc{font-family:var(--f-display);font-weight:800;font-size:1.7rem;letter-spacing:-.03em}
-.hrow .tm{font-size:.98rem;color:var(--cream-2)}
-.hrow .arr{opacity:.3;transition:transform .2s var(--ease-out),opacity .2s ease}
+.cab-h .me{display:flex;align-items:center;gap:1.4rem;font-family:var(--f-mono);font-size:.9rem;color:var(--grey)}
+.cab-h .me b{display:block;font-family:var(--f-display);font-weight:500;color:var(--cream);font-size:1.15rem}
+.cab{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:4rem;margin-top:2.5rem}
+.cab h2{font-family:var(--f-display);font-weight:500;font-size:1.5rem;letter-spacing:-.02em;margin-bottom:1rem}
+.hrow{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto 1.5rem;gap:1.6rem;align-items:center;padding:1.3rem .9rem;border-top:1px solid var(--rule-soft);border-bottom:1px solid var(--rule-soft);text-align:left;transition:background-color .18s ease}
+.hrow .hn{font-family:var(--f-display);font-weight:500;font-size:1.1rem}
+.hrow .sub{font-family:var(--f-mono);font-size:.82rem;color:var(--grey);margin-top:.2rem}
+.hrow .tm{font-size:1rem;color:var(--cream-2);margin-top:.35rem}
+.hrow .sc{font-family:var(--f-display);font-weight:800;font-size:2rem;color:var(--flame);text-align:right;line-height:1}
+.hrow .sc small{display:block;font-family:var(--f-mono);font-weight:400;font-size:.72rem;color:var(--grey)}
+.hrow .arr{opacity:.35;transition:transform .2s var(--ease-out),opacity .2s ease}
 @media (hover:hover) and (pointer:fine){.hrow:hover{background:var(--ink-2)}.hrow:hover .arr{opacity:1;transform:translateX(4px)}}
-.tier{border:1px solid var(--rule-soft);border-radius:12px;padding:2rem;margin-bottom:1.25rem;background:var(--ink-2)}
-.tier.pro{background:var(--flame);color:var(--ink);border-color:var(--flame);position:relative;overflow:hidden}
-.tier .tn{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--f-mono);font-size:.9rem}
+.empty-st{padding:2.2rem .9rem;color:var(--grey);font-size:1.05rem;line-height:1.55;border-bottom:1px dashed var(--rule-soft)}
+.tier{padding:2.2rem;margin-bottom:1.25rem;background:var(--ink-2);box-shadow:inset 0 0 0 1px var(--rule-soft)}
+.tier.pro{background:var(--cream);color:var(--ink);box-shadow:none;position:relative}
+.tier.pro::before{content:"";position:absolute;inset:.6rem;border:1px solid rgba(20,20,20,.25);pointer-events:none}
+.tier.pro .price{color:var(--flame)}
+.tier.pro li svg{color:var(--flame)}
+.tier .tn{font-family:var(--f-display);font-weight:500;font-size:1.1rem}
 .tier .price{font-family:var(--f-display);font-weight:800;font-size:4rem;letter-spacing:-.045em;line-height:1;margin:.9rem 0 .2rem}
 .tier .price small{font-family:var(--f-mono);font-weight:400;font-size:1rem;letter-spacing:0;margin-left:.4rem}
+.tier .price .from{font-family:var(--f-display);font-weight:500;font-size:1.6rem;letter-spacing:-.02em;margin-right:.35rem}
 .tier ul{list-style:none;margin:1.2rem 0 1.6rem;padding:0;display:grid;gap:.55rem}
 .tier li{display:grid;grid-template-columns:1.2rem 1fr;gap:.7rem;font-size:1.05rem;line-height:1.4}
 .tier li svg{width:1.1rem;height:1.1rem;margin-top:.2rem;fill:none;stroke:currentColor;stroke-width:2.5}
-.tier.pro .btn{background:var(--ink);color:var(--cream)}
+.tier.pro .btn{background:var(--ink);color:var(--cream);position:relative}
 @media (hover:hover) and (pointer:fine){.tier.pro .btn:hover{background:#000}}
 .tier.free{display:flex;justify-content:space-between;align-items:center;gap:1rem}
 .tier.free .price{font-size:2rem;margin:.3rem 0 0}
 .tier.free p{color:var(--grey);font-size:.95rem}
 
-.toast{position:fixed;left:50%;bottom:2rem;z-index:95;transform:translate(-50%,20px);opacity:0;background:var(--cream);color:var(--ink);padding:.9rem 1.3rem;border-radius:8px;font-weight:500;display:flex;gap:.7rem;align-items:center;transition:opacity .3s var(--ease-out),transform .3s var(--ease-out);pointer-events:none;box-shadow:0 20px 50px -15px rgba(0,0,0,.6)}
+.toast{position:fixed;left:50%;bottom:2rem;z-index:95;transform:translate(-50%,20px);opacity:0;background:var(--cream);color:var(--ink);padding:.9rem 1.3rem;font-weight:500;display:flex;gap:.7rem;align-items:center;transition:opacity .3s var(--ease-out),transform .3s var(--ease-out);pointer-events:none;box-shadow:0 20px 50px -15px rgba(0,0,0,.6)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .toast .gi{font-size:1.3rem;color:var(--flame)}
-
-.keys{position:fixed;left:1.5rem;bottom:1.25rem;z-index:90;font-family:var(--f-mono);font-size:.72rem;color:var(--grey-3);display:flex;gap:.9rem;opacity:.0;transition:opacity .3s ease}
+.keys{position:fixed;left:1.5rem;bottom:4rem;z-index:90;font-family:var(--f-mono);font-size:.72rem;color:var(--grey-3);display:flex;gap:.9rem;opacity:0;transition:opacity .3s ease}
 body.show-keys .keys{opacity:.9}
-.keys kbd{font-family:inherit;border:1px solid var(--grey-3);border-radius:3px;padding:0 .3rem;margin-right:.3rem}
+.keys kbd{font-family:inherit;border:1px solid var(--grey-3);padding:0 .3rem;margin-right:.3rem}
 
-@media (max-height:820px){
-  .rh h1{font-size:4.8rem}
-}
+@media (max-height:820px){.case h1{font-size:5.4rem}}
 @media (prefers-reduced-motion:reduce){
   body::before{animation:none}
   .js .rv{transform:none;transition:opacity .4s ease}
-  .js .mist .idx{clip-path:none}
+  .js .ev-n{clip-path:none}
   .step.is-active .st{animation:none}
-  .dm.is-focus .ring{animation:none;opacity:.9}
+  .mk.is-focus .ring{animation:none;opacity:.9}
   .log li{animation:none}
   .proto i{animation:none}
 }
@@ -433,208 +484,331 @@ body.show-keys .keys{opacity:.9}
 <body>
 <a class="sr" href="#main">К содержимому</a>
 
-<!-- ===================== 1. UPLOAD ===================== -->
+<!-- ===================== 1. ГЛАВНАЯ ===================== -->
 <section class="screen is-active" id="upload" aria-label="Загрузка реплея">
-  <div class="dots-ground"></div>
   <div class="wrap">
     <header class="top">
       <a class="logo" href="#" data-go="upload" aria-label="CoachBro, на главную"><span class="mark" data-icon="whistle"></span>COACH<b>BRO</b></a>
-      <nav>
-        <a class="link" href="#" data-go="cabinet">Кабинет</a>
-        <a class="pill-pro" href="#" data-go="cabinet">Pro · 349 ₽/мес</a>
-      </nav>
+      <nav><a class="link" href="#" data-go="cabinet">Кабинет</a><a class="link price" href="#" data-go="cabinet">Pro от 379 ₽/мес</a></nav>
     </header>
     <div class="hero" id="main">
       <div class="hero-copy">
         <h1 class="h1"><span class="ln"><span>Дайте нам</span></span><span class="ln"><span>один <em>реплей</em>.</span></span></h1>
-        <p class="lede hx">Не что случилось, а <strong>почему ты проиграл и что делать</strong>. Через пару минут — три главные ошибки с таймкодами и план на следующие 3–5 матчей.</p>
+        <p class="lede hx">Не что случилось, а <strong>почему ты проиграл и что делать дальше</strong>. Ошибки с таймкодами из твоего матча и задание на следующую игру.</p>
         <div class="drop hx" id="drop" role="button" tabindex="0" aria-label="Загрузить файл реплея .dem">
-          <svg class="frame" aria-hidden="true"><rect x="1" y="1" rx="10" ry="10" style="width:calc(100% - 2px);height:calc(100% - 2px)"/></svg>
+          <svg class="frame" aria-hidden="true"><rect x="1" y="1" style="width:calc(100% - 2px);height:calc(100% - 2px)"/></svg>
           <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 14v3.5A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V14"/></svg></div>
           <div>
             <div class="t1" id="dropT1">Перетащи реплей сюда</div>
-            <div class="t2">файл <span class="mono">.dem</span> из папки игры · или <u>нажми, чтобы выбрать</u></div>
+            <div class="t2">файл <span class="mono">.dem</span> или <u>нажми, чтобы выбрать</u>. Разбор займёт пару минут.</div>
           </div>
-          <div class="meta">анализ <b>≈ 2 мин</b><br>отчёт на русском<br>до 300 МБ</div>
           <input type="file" id="file" class="sr" tabindex="-1" aria-hidden="true">
         </div>
         <div class="hero-actions hx">
           <button class="btn btn-ghost" id="steamBtn"><span data-icon="radar-sweep"></span>Выбрать матч из истории Steam</button>
-          <div class="facts"><span>3 ошибки по приоритету</span><span>таймкоды на карте</span><span>план на 3 матча</span></div>
         </div>
       </div>
       <div class="hero-art" aria-hidden="true">
         <canvas id="heroCanvas"></canvas>
-        <div class="frag frag2 hx2"><div class="big mono" style="font-family:var(--f-display)">−2 650</div><div class="small">душ к 15:00<br>против ранга выше</div></div>
-        <div class="frag hx2">
-          <div class="row1"><span class="num">01</span><span data-icon="compass"></span>Позиционирование</div>
-          <h4>Умираешь за рекой на юге — без обзора и без союзников</h4>
-          <div class="chips"><span class="chip">07:42</span><span class="chip">12:18</span><span class="chip">21:05</span></div>
-        </div>
-        <div class="hero-legend">fig. 01 — Резонатор, 34:12<br>9 смертей · 18 432 события</div>
+        <aside class="clip hx2">
+          <h4>Тяжёлые удары Abrams читаются</h4>
+          <dl id="clipDl"></dl>
+          <p id="clipP"></p>
+        </aside>
       </div>
     </div>
   </div>
 </section>
 
-<!-- Steam modal -->
+<!-- выбор матча и героя -->
 <div class="modal" id="steam" role="dialog" aria-modal="true" aria-labelledby="steamTitle">
   <div class="scrim" data-close></div>
   <div class="sheet">
     <header>
-      <div><h3 id="steamTitle">Последние матчи</h3><p>Steam · аккаунт <span class="mono">Kestrel</span> · реплеи доступны 7 дней</p></div>
+      <div><h3 id="steamTitle">Выбери матч</h3><p id="steamSub"></p></div>
       <button class="x" data-close aria-label="Закрыть"><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
     </header>
-    <ul class="mlist" id="mlist"></ul>
-    <footer><span>Демо: список матчей вымышленный</span><span>Esc — закрыть</span></footer>
+    <div id="steamBody"></div>
+    <footer><span id="steamFoot"></span><span>Esc — закрыть</span></footer>
   </div>
 </div>
 
-<!-- ===================== 2. ANALYSIS ===================== -->
-<section class="screen" id="analysis" aria-label="Анализ реплея" aria-live="polite">
+<!-- ===================== 2. АНАЛИЗ ===================== -->
+<section class="screen" id="analysis" aria-label="Анализ матча" aria-live="polite">
   <div class="wrap">
     <header class="top">
       <a class="logo" href="#" data-go="upload"><span class="mark" data-icon="whistle"></span>COACH<b>BRO</b></a>
-      <nav><span class="mono" style="color:var(--grey);font-size:.9rem">Можно закрыть вкладку — пришлём отчёт в Steam-чат</span></nav>
+      <nav><span class="mono" style="color:var(--grey);font-size:.9rem" id="anWho"></span></nav>
     </header>
     <div class="an">
       <div class="an-head">
         <div>
-          <h2>Разбираем матч</h2>
-          <div class="an-file"><span data-icon="hourglass" style="font-size:1.1rem;color:var(--amber)"></span><b id="anFile">match_7420193551.dem</b><span>34:12 · 12 игроков · 287 МБ</span></div>
+          <h2 id="anTitle">Разбираем матч</h2>
+          <div class="an-file"><span data-icon="hourglass" style="font-size:1.1rem;color:var(--amber)"></span><b id="anFile"></b><span id="anMeta"></span></div>
         </div>
         <div class="pct" id="anPct">0<small>%</small></div>
       </div>
       <div class="an-body">
         <ol class="steps" id="steps"></ol>
         <div class="viz">
-          <div class="panel"><div class="lbl"><b>Души по минутам</b><span class="k"><i style="background:var(--cream)"></i>ты</span><span class="k" id="kMed" style="opacity:0"><i style="background:var(--grey)"></i>ранг выше</span></div><canvas id="gather"></canvas></div>
-          <div class="panel"><div class="lbl"><b>Карта смертей</b><span id="anDeaths">0 / 9</span></div><div class="mapwrap" id="anMap"></div></div>
+          <div class="panel"><div class="lbl"><b>Души по минутам</b><span>иллюстрация</span></div><canvas id="gather"></canvas></div>
+          <div class="panel"><div class="lbl"><b>Смерти Abrams</b><span id="anDeaths"></span></div><div class="mapwrap" id="anMap"></div></div>
         </div>
-        <div class="log"><h3><span>Журнал анализа</span><span id="logN">0</span></h3><ol id="log"></ol></div>
+        <div class="log"><h3><span>Наблюдения</span><span id="logN">0</span></h3><ol id="log"></ol></div>
       </div>
       <div class="an-foot">
         <div class="pbar"><i id="pbar"></i></div>
-        <div class="tip"><b>Пока ждёшь</b><span id="tip"></span></div>
+        <div class="now" id="anNow"></div>
         <div class="eta">осталось <b id="eta">≈ 1:40</b></div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ===================== 3. REPORT ===================== -->
+<!-- ===================== 3. ДОСЬЕ ===================== -->
 <section class="screen" id="report" aria-label="Отчёт по матчу">
   <div class="wrap">
     <header class="top">
       <a class="logo" href="#" data-go="upload"><span class="mark" data-icon="whistle"></span>COACH<b>BRO</b></a>
-      <nav>
-        <a class="link" href="#" data-go="upload">Новый реплей</a>
-        <a class="link" href="#" data-go="cabinet">Кабинет</a>
-        <a class="pill-pro" href="#" data-go="cabinet">Pro · 349 ₽/мес</a>
-      </nav>
+      <nav><a class="link" href="#" data-go="upload">Новый реплей</a><a class="link" href="#" data-go="cabinet">Кабинет</a><a class="link price" href="#" data-go="cabinet">Pro от 379 ₽/мес</a></nav>
     </header>
     <div id="reportBody"></div>
   </div>
 </section>
 
-<!-- ===================== 4. CABINET ===================== -->
+<!-- ===================== 4. КАБИНЕТ ===================== -->
 <section class="screen" id="cabinet" aria-label="Личный кабинет">
   <div class="wrap">
     <header class="top">
       <a class="logo" href="#" data-go="upload"><span class="mark" data-icon="whistle"></span>COACH<b>BRO</b></a>
-      <nav>
-        <a class="link" href="#" data-go="upload">Новый реплей</a>
-        <a class="link" href="#" data-go="report">Последний отчёт</a>
-      </nav>
+      <nav><a class="link" href="#" data-go="upload">Новый реплей</a><a class="link" href="#" data-go="report">Последний отчёт</a></nav>
     </header>
     <div id="cabBody"></div>
   </div>
 </section>
 
-<div class="proto" role="note"><i></i>Прототип · демо-данные</div>
-<div class="keys" aria-hidden="true"><span><kbd>R</kbd>сброс</span><span><kbd>S</kbd>отчёт</span><span><kbd>F</kbd>ускорить анализ ×10</span><span><kbd>H</kbd>скрыть</span></div>
+<div class="proto" role="note"><i></i>Прототип · демо на сохранённых данных</div>
+<div class="keys" aria-hidden="true"><span><kbd>R</kbd>сброс</span><span><kbd>S</kbd>отчёт</span><span><kbd>F</kbd>анализ ×10</span><span><kbd>H</kbd>скрыть</span></div>
 <div class="toast" id="toast" role="status"><span data-icon="whistle"></span><span id="toastT"></span></div>
 
 <script>
 /* =====================================================================
-   ДАННЫЕ ОТЧЁТА — всё демо, согласовано между карточками, графиком и картой
+   FIXTURE — сохранённые публичные наблюдения по матчу 147133214
+   (копия data/coachbro_match_147133214.json). Отчёт строится из них
+   детекторами ниже, без сетевых запросов.
    ===================================================================== */
-const REPORT = {
-  match: {
-    id: "7420193551", file: "match_7420193551.dem",
-    hero: "Резонатор", heroIcon: "cowled", lane: "юг", laneVs: "Сборщик",
-    result: "Поражение", duration: "34:12", date: "3 декабря, 21:47",
-    rank: "Кобальт II", rankAbove: "Обсидиан", kda: [6, 9, 11],
-    souls: "32 210", score: 54, mode: "Стандарт 6×6"
+const FIXTURE = {
+  "schema_version": 1,
+  "data_mode": "curated_fixture",
+  "match": {
+    "match_id": 147133214,
+    "mode": "ranked",
+    "duration_s": 2301,
+    "duration_source": "tracklock_scoreboard",
+    "winner": "The Archmother"
   },
-  thesis: "Ты проиграл не в драках, а <em>между ними</em>: четыре смерти за рекой без обзора и −2 650 душ к 15:00 — из-за этого ключевой предмет пришёл на 6:40 позже.",
-  // смерти: lane — линия, pos — доля пути от твоей базы (0) к вражеской (1)
-  deaths: [
-    { t: "07:42", lane: "south",  pos: 0.61, cause: "за рекой, без обзора, 1 против 2" },
-    { t: "10:30", lane: "center", pos: 0.49, cause: "ушёл с юга в проигранную драку" },
-    { t: "12:18", lane: "south",  pos: 0.68, cause: "у вражеской башни, без обзора" },
-    { t: "14:55", lane: "north",  pos: 0.55, cause: "драка 2 на 4, пришёл последним" },
-    { t: "19:40", lane: "south",  pos: 0.545, cause: "дуэль без Контура — не хватило урона" },
-    { t: "21:05", lane: "south",  pos: 0.755, cause: "за рекой, трое врагов не видны" },
-    { t: "24:37", lane: "center", pos: 0.57, cause: "командный бой, вошёл первым" },
-    { t: "29:12", lane: "north",  pos: 0.44, cause: "пойман на отходе с севера" },
-    { t: "33:48", lane: "center", pos: 0.13, cause: "финальный штурм базы" }
-  ],
-  // души по минутам 0…34: ты и медиана ранга выше (Обсидиан) на той же позиции
-  souls: {
-    you:    [0,540,1110,1730,2390,3100,3840,4630,5010,5620,6530,6970,7670,8130,8890,9400,10220,11430,12680,13980,14580,15550,16190,17210,18720,19410,20530,22160,23840,25550,26350,27610,29450,31340,32210],
-    median: [0,518,1076,1675,2315,2996,3717,4480,5283,6127,7012,7938,8904,9912,10960,12050,13179,14349,15561,16813,18106,19440,20815,22230,23687,25184,26722,28301,29920,31581,33282,35024,36807,38631,40495]
+  "player": {
+    "steam_account_id": 1871021649,
+    "name": "C9 Lomein",
+    "hero": "Abrams",
+    "team": "The Hidden King",
+    "kills": 13,
+    "deaths": 7,
+    "assists": 15,
+    "souls": 45900,
+    "source": "tracklock_scoreboard"
   },
-  mistakes: [
-    {
-      n: "01", cat: "Позиционирование", icon: "compass",
-      title: "Умираешь за рекой на юге — без обзора и без союзников",
-      times: ["07:42", "12:18", "21:05"],
-      what: "В 07:42, 12:18 и 21:05 ты проходишь за реку на южной линии и стоишь у вражеской башни, когда трое врагов не видны на карте. Каждый раз тебя ловят вдвоём за 3–4 секунды.",
-      why: "Каждая такая смерть — это ~40 секунд вне игры, сгоревшая волна и башня под давлением. Только эти три эпизода стоили тебе ≈ 1 900 душ, а Сборщик на юге рос за твой счёт.",
-      fix: "Правило двух: заходишь за реку, только если видишь минимум двоих врагов в другом месте карты. Не видишь — дочищай волну на своей половине и отходи к башне.",
-      metric: { label: "Смертей на чужой половине до 25:00", you: 4, them: 1.2, youTxt: "4", themTxt: "1,2", unit: "", lower: true, delta: "в 3,3 раза чаще, чем у ранга выше" }
+  "sources": {
+    "deadunlock": {
+      "url": "https://deadunlock.gg/analyzer/match/147133214?player=1871021649",
+      "kind": "generated_report",
+      "clock": "deadunlock_replay"
     },
-    {
-      n: "02", cat: "Экономика душ", icon: "coins",
-      title: "Бросаешь линию ради драк, которые уже проиграны",
-      times: ["10:30", "14:55"],
-      what: "В 10:30 ты ушёл с юга в центр, когда там уже шла драка 3 на 2 не в нашу пользу. В 14:55 — то же самое на севере. Пришёл последним, умер, а две волны на юге сгорели под башней.",
-      why: "К 15:00 у тебя 9 400 душ, у игроков ранга выше на этой же позиции — 12 050. Разница 2 650 — это целый ключевой предмет. Отсюда и поздний Контур (ошибка 03).",
-      fix: "Перед тем как уйти с линии, спроси себя: успею к началу драки? Если она уже идёт — забирай волну и лагерь между волнами. Драку, которую ты не начал, ты не спасёшь.",
-      metric: { label: "Души к 15:00", you: 9400, them: 12050, youTxt: "9 400", themTxt: "12 050", unit: "", lower: false, delta: "−2 650 душ · −22%" }
+    "tracklock_timeline": {
+      "url": "https://tracklock.gg/match/147133214/timeline",
+      "kind": "published_timeline",
+      "clock": "tracklock_timeline"
     },
-    {
-      n: "03", cat: "Тайминг предметов", icon: "stopwatch",
-      title: "«Резонансный контур» — на 6:40 позже, чем у ранга выше",
-      times: ["19:40"],
-      what: "Контур собран только к 21:10. До этого ты трижды купил промежуточные предметы по 1 250 душ, которые к середине игры уже не работают. В 19:40 проиграл дуэль на юге — не хватило ровно урона от Контура.",
-      why: "Резонатор раскрывается с Контуром. Игроки ранга выше берут его в среднем к 14:30 и после этого выигрывают 61% дуэлей на линии. Без него ты весь средний этап дерёшься вполсилы.",
-      fix: "Копи на Контур сразу после первого предмета на выживаемость. Цель — до 16:00. Промежуточные покупки — только если иначе умрёшь в ближайшие 30 секунд.",
-      metric: { label: "Покупка «Резонансного контура»", you: 21.17, them: 14.5, youTxt: "21:10", themTxt: "14:30", unit: "", lower: true, delta: "+6:40 к медиане ранга выше" }
+    "tracklock_scoreboard": {
+      "url": "https://tracklock.gg/match/147133214",
+      "kind": "published_scoreboard"
+    },
+    "tracklock_lanes": {
+      "url": "https://tracklock.gg/match/147133214/lanes",
+      "kind": "published_lane_summary"
     }
-  ],
-  extra: { cat: "Командные бои", icon: "crossed-swords", text: "Заходишь в бой первым без готовой способности.", times: ["24:37", "29:12"], note: "Ниже по приоритету — исправится вместе с ошибкой 01." },
-  plan: [
-    { title: "Дочищай волну перед уходом с линии", detail: "Уходишь помогать, только если драка ещё не началась. Между волнами — лагерь у своей башни.", target: "≥ 11 000", targetSub: "душ к 15:00" },
-    { title: "Правило двух на южной линии", detail: "За реку — только когда видишь на карте ≥ 2 врагов в другом месте. Иначе отход к башне.", target: "≤ 1", targetSub: "смерть за рекой до 20:00" },
-    { title: "Контур — первым большим предметом", detail: "После первого предмета на выживаемость копишь только на Контур. Никаких покупок по 1 250 после 8:00.", target: "до 16:00", targetSub: "покупка Контура" }
-  ],
-  progress: { label: "Смерти на чужой половине без обзора", values: [5,4,6,4,5,3,5,4,4,4], rankAbove: 1.2 },
-  steamMatches: [
-    { id: "7420193551", hero: "Резонатор", icon: "cowled",      result: "loss", dur: "34:12", kda: "6 / 9 / 11",  when: "Сегодня, 21:47" },
-    { id: "7420087214", hero: "Резонатор", icon: "cowled",      result: "win",  dur: "28:40", kda: "11 / 4 / 14", when: "Сегодня, 20:58" },
-    { id: "7419611902", hero: "Сборщик",   icon: "mecha-head",  result: "loss", dur: "41:05", kda: "3 / 8 / 19",  when: "Вчера, 23:12" },
-    { id: "7419540038", hero: "Шёпот",     icon: "spectre",     result: "loss", dur: "31:22", kda: "7 / 10 / 6",  when: "Вчера, 22:20" },
-    { id: "7417733465", hero: "Резонатор", icon: "cowled",      result: "win",  dur: "37:51", kda: "9 / 6 / 12",  when: "1 декабря, 19:34" }
-  ],
-  history: [
-    { hero: "Резонатор", icon: "cowled",     result: "loss", date: "3 дек", score: 54, top: "Умираешь за рекой на юге без обзора", current: true },
-    { hero: "Резонатор", icon: "cowled",     result: "win",  date: "1 дек", score: 71, top: "Поздний Контур — 18:20 вместо 14:30" },
-    { hero: "Сборщик",   icon: "mecha-head", result: "loss", date: "29 ноя", score: 48, top: "Бросаешь линию ради проигранных драк" },
-    { hero: "Шёпот",     icon: "spectre",    result: "loss", date: "27 ноя", score: 52, top: "Умираешь за рекой без обзора" },
-    { hero: "Резонатор", icon: "cowled",     result: "win",  date: "24 ноя", score: 63, top: "Вход в командный бой первым" }
+  },
+  "lane_summary": {
+    "source": "tracklock_lanes",
+    "clock": "tracklock_timeline",
+    "end_time_s": 540,
+    "player_hero": "Abrams",
+    "ally_hero": "Mirage",
+    "enemy_heroes": [
+      "Seven",
+      "Yamato"
+    ],
+    "lead_souls_approx": 1900
+  },
+  "observations": [
+    {
+      "id": "du_mid_boss_taken",
+      "source": "deadunlock",
+      "time_s": 1503,
+      "type": "objective",
+      "objective": "mid_boss",
+      "team": "The Hidden King"
+    },
+    {
+      "id": "du_lash_finisher",
+      "source": "deadunlock",
+      "time_s": 1510,
+      "type": "combat_sequence_summary",
+      "actor_hero": "Abrams",
+      "target_hero": "Lash",
+      "control_ability": "Seismic Impact",
+      "finisher": "melee",
+      "outcome": "kill"
+    },
+    {
+      "id": "du_parry_bebop",
+      "source": "deadunlock",
+      "time_s": 619,
+      "type": "parry",
+      "parry_actor_hero": "Bebop",
+      "attack_actor_hero": "Abrams",
+      "attack_type": "heavy_melee"
+    },
+    {
+      "id": "du_parry_lash",
+      "source": "deadunlock",
+      "time_s": 2242,
+      "type": "parry",
+      "parry_actor_hero": "Lash",
+      "attack_actor_hero": "Abrams",
+      "attack_type": "heavy_melee"
+    },
+    {
+      "id": "du_match_parry_total",
+      "source": "deadunlock",
+      "type": "match_stat",
+      "hero": "Abrams",
+      "metric": "heavy_melee_parried_total",
+      "value": 6
+    },
+    {
+      "id": "du_dynamo_engagement",
+      "source": "deadunlock",
+      "time_s": 1848,
+      "time_anchor": "abrams_death",
+      "type": "fight_summary",
+      "enemy_hero": "Dynamo",
+      "ability": "Singularity",
+      "affected_heroes": [
+        "Abrams",
+        "Paige",
+        "Rem",
+        "Vyper"
+      ],
+      "affected_team": "The Hidden King"
+    },
+    {
+      "id": "tl_bebop_early",
+      "source": "tracklock_timeline",
+      "time_s": 445,
+      "type": "hero_death",
+      "killer_hero": "Bebop",
+      "victim_hero": "Abrams",
+      "victim_team": "The Hidden King"
+    },
+    {
+      "id": "tl_bebop_second",
+      "source": "tracklock_timeline",
+      "time_s": 619,
+      "type": "hero_death",
+      "killer_hero": "Bebop",
+      "victim_hero": "Abrams",
+      "victim_team": "The Hidden King"
+    },
+    {
+      "id": "tl_paige_death",
+      "source": "tracklock_timeline",
+      "time_s": 1831,
+      "type": "hero_death",
+      "killer_hero": "Yamato",
+      "victim_hero": "Paige",
+      "victim_team": "The Hidden King"
+    },
+    {
+      "id": "tl_rem_death",
+      "source": "tracklock_timeline",
+      "time_s": 1832,
+      "type": "hero_death",
+      "killer_hero": "Drifter",
+      "victim_hero": "Rem",
+      "victim_team": "The Hidden King"
+    },
+    {
+      "id": "tl_abrams_death",
+      "source": "tracklock_timeline",
+      "time_s": 1832,
+      "type": "hero_death",
+      "killer_hero": "Dynamo",
+      "victim_hero": "Abrams",
+      "victim_team": "The Hidden King"
+    },
+    {
+      "id": "tl_vyper_death",
+      "source": "tracklock_timeline",
+      "time_s": 1832,
+      "type": "hero_death",
+      "killer_hero": "Yamato",
+      "victim_hero": "Vyper",
+      "victim_team": "The Hidden King"
+    },
+    {
+      "id": "tl_bebop_death_other_team",
+      "source": "tracklock_timeline",
+      "time_s": 1834,
+      "type": "hero_death",
+      "killer_hero": "Holliday",
+      "victim_hero": "Bebop",
+      "victim_team": "The Archmother"
+    },
+    {
+      "id": "tl_archmother_mid_boss",
+      "source": "tracklock_timeline",
+      "time_s": 1887,
+      "type": "objective",
+      "objective": "mid_boss",
+      "team": "The Archmother",
+      "reward": "Rejuvenator"
+    },
+    {
+      "id": "tl_bebop_late",
+      "source": "tracklock_timeline",
+      "time_s": 2278,
+      "type": "hero_death",
+      "killer_hero": "Bebop",
+      "victim_hero": "Abrams",
+      "victim_team": "The Hidden King"
+    }
   ]
+};
+
+/* Тексты и то, чего нет в fixture. Иллюстративные значения помечены. */
+const COPY = {
+  playerRank: "ranked",
+  rankAbove: "ранг выше",
+  heroIcon: { Abrams: "cowled", Bebop: "robot-golem", Lash: "barbarian", Dynamo: "wizard-face", Paige: "hood", Rem: "spectre", Vyper: "ghost",
+              Mirage: "cowled", Holliday: "bowman", Seven: "cyborg-face", Yamato: "aura", Drifter: "mecha-head" },
+  teamRu: { "The Hidden King": "The Hidden King", "The Archmother": "The Archmother" },
+  sourceRu: { deadunlock: "Deadunlock", tracklock_timeline: "Tracklock", tracklock_scoreboard: "Tracklock", tracklock_lanes: "Tracklock" },
+  clockRu: { DU: "по часам Deadunlock", TL: "по часам Tracklock" },
+  // иллюстрация: кривая душ (в fixture только итог 45 900 и +1 900 на линии к 9:00)
+  soulsTotal: 45900, soulsRefTotal: 52500,
+  // условные позиции смертей на схеме (в fixture координат нет)
+  mapPos: { tl_bebop_early: ["s", .40], tl_bebop_second: ["s", .47], tl_abrams_death: ["c", .58], tl_bebop_late: ["c", .2] }
 };
 </script>
 <script>
@@ -643,178 +817,282 @@ const GI = {"aura":"<path d=\"M320.938 13.28c-16.646 34.584-38.466 60.157-63.094
 <script>
 (() => {
 "use strict";
-const D = REPORT;
+const F = FIXTURE, PL = F.player;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const nf = n => Math.round(n).toLocaleString("ru-RU").replace(/[\s,]/g, "\u00A0");
-const nb = s => s.replace(/(\d) (\d{3})/g, "$1\u00A0$2").replace(/ (—)/g, "\u00A0$1");
-const toMin = t => { const [m, s] = t.split(":").map(Number); return m + s / 60; };
+const nf = n => Math.round(n).toLocaleString("ru-RU").replace(/[\s,]/g, " ");
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const easeOut = t => 1 - Math.pow(1 - t, 4);
-const icon = (n, cls = "") => `<svg class="gi ${cls}" viewBox="0 0 512 512" aria-hidden="true">${GI[n] || ""}</svg>`;
-const paths = n => [...(GI[n] || "").matchAll(/ d="([^"]+)"/g)].map(m => m[1]);
+const mmss = s => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+const icon = n => `<svg class="gi" viewBox="0 0 512 512" aria-hidden="true">${GI[n] || ""}</svg>`;
+const gpaths = n => [...(GI[n] || "").matchAll(/ d="([^"]+)"/g)].map(m => m[1]);
 document.documentElement.classList.add("js");
-function fillIcons(root = document) { $$("[data-icon]", root).forEach(el => { if (!el.firstChild) el.innerHTML = icon(el.dataset.icon); }); }
+const fillIcons = (root = document) => $$("[data-icon]", root).forEach(el => { if (!el.firstChild) el.innerHTML = icon(el.dataset.icon); });
 fillIcons();
 
-/* ----------------------------- MAP ----------------------------- */
-const MAP = { w: 1000, h: 560, ours: [80, 280], theirs: [920, 280],
-  lanes: { north: [[80,280],[500,-70],[920,280]], center: [[80,280],[500,280],[920,280]], south: [[80,280],[500,630],[920,280]] } };
-function lanePt(lane, t) {
-  const [a, c, b] = MAP.lanes[lane]; const u = 1 - t;
-  return [u*u*a[0] + 2*u*t*c[0] + t*t*b[0], u*u*a[1] + 2*u*t*c[1] + t*t*b[1]];
+/* ----------------------------- ПОРТРЕТЫ ----------------------------- */
+const PORTRAITS = window.PORTRAITS || null;   // есть только локально
+const portrait = (hero, kind = "sm") => PORTRAITS && PORTRAITS[`${hero.toLowerCase()}_${kind}`] || null;
+const initials = h => h.slice(0, 2);
+function med(hero, { size = "", dead = false } = {}) {
+  const src = portrait(hero, "sm");
+  return `<span class="med ${size}${dead ? " dead" : ""}" title="${hero}">${src ? `<img src="${src}" alt="${hero}">` : `<b>${initials(hero)}</b>`}</span>`;
 }
-function deathXY(d) { return lanePt(d.lane, d.pos); }
-function mapSVG(id, { labels = true } = {}) {
-  const lane = k => { const [a, c, b] = MAP.lanes[k]; return `M${a} Q${c} ${b}`; };
-  let towers = "";
-  for (const k of ["north", "center", "south"]) for (const t of [0.22, 0.36, 0.64, 0.78]) {
-    const [x, y] = lanePt(k, t); const en = t > .5 ? " en" : "";
-    towers += `<rect class="tw${en}" x="${x-7}" y="${y-7}" width="14" height="14" transform="rotate(45 ${x} ${y})"/>`;
+
+/* ----------------------------- ДЕТЕКТОРЫ ----------------------------- */
+const clockOf = o => o.source === "deadunlock" ? "DU" : "TL";
+function detect(fx) {
+  const P = fx.player, O = fx.observations, out = { used: new Set() };
+  const use = o => { if (o) out.used.add(o.id); return o; };
+  // 1. повторяющаяся ошибка: тяжёлый удар игрока → парирование. Нужны два разных эпизода.
+  const parries = O.filter(o => o.type === "parry" && o.attack_actor_hero === P.hero && o.attack_type === "heavy_melee" && o.time_s != null)
+    .filter((o, i, a) => a.findIndex(x => x.source === o.source && x.time_s === o.time_s && x.parry_actor_hero === o.parry_actor_hero) === i)
+    .sort((a, b) => a.time_s - b.time_s);
+  const total = O.find(o => o.type === "match_stat" && o.hero === P.hero && o.metric === "heavy_melee_parried_total");
+  out.repeat = { confirmed: parries.length >= 2, episodes: parries.slice(0, 2).map(use), total: use(total) ? total.value : null };
+  // 2. удачный эпизод: подтверждённый контроль → добивание; объект своей команды до него — контекст
+  const fin = use(O.find(o => o.type === "combat_sequence_summary" && o.actor_hero === P.hero && o.outcome === "kill" && o.control_ability));
+  const ctx = fin && use(O.filter(o => o.type === "objective" && o.source === fin.source && o.team === P.team && o.time_s <= fin.time_s && fin.time_s - o.time_s <= 60).pop());
+  out.positive = fin ? { fin, ctx } : null;
+  // 3. командная драка: смерти команды игрока в окне ±3 с вокруг его смерти, в одних часах
+  const deaths = O.filter(o => o.type === "hero_death");
+  let best = null;
+  for (const d of deaths.filter(o => o.victim_hero === P.hero)) {
+    const g = deaths.filter(o => o.source === d.source && o.victim_team === P.team && Math.abs(o.time_s - d.time_s) <= 3);
+    if (g.length >= 3 && (!best || g.length > best.group.length)) best = { anchor: d, group: g };
   }
-  const deaths = D.deaths.map((d, i) => {
-    const [x, y] = deathXY(d); const tw = 300, tx = x > 640 ? -tw - 18 : 18, ty = y > 420 ? -70 : y < 140 ? 14 : -30;
-    return `<g class="dm" data-t="${d.t}" style="--i:${i}" tabindex="0" role="button" aria-label="Смерть ${d.t}: ${d.cause}">
-      <circle class="ring" cx="${x}" cy="${y}" r="16"/><circle class="dot" cx="${x}" cy="${y}" r="13"/>
-      <text class="n" x="${x}" y="${y+4}" text-anchor="middle">${i+1}</text>
-      <g class="tag"><rect x="${x+tx}" y="${y+ty}" width="${tw}" height="58" rx="5"/><text x="${x+tx+14}" y="${y+ty+24}" style="font-weight:700;font-size:18px">${d.t} · ${({north:"Север",center:"Центр",south:"Юг"})[d.lane]}</text><text x="${x+tx+14}" y="${y+ty+45}" style="font-size:14px">${d.cause.length > 31 ? d.cause.slice(0,30) + "…" : d.cause}</text></g></g>`;
+  if (best) {
+    const t0 = Math.min(...best.group.map(o => o.time_s)), t1 = Math.max(...best.group.map(o => o.time_s));
+    best.span = [t0, t1];
+    best.excluded = deaths.filter(o => o.source === best.anchor.source && o.victim_team !== P.team && o.time_s >= t0 - 3 && o.time_s <= t1 + 3);
+    best.objAfter = O.find(o => o.type === "objective" && o.source === best.anchor.source && o.team !== P.team && o.time_s > t1 && o.time_s - t1 <= 120);
+    best.summary = O.find(o => o.type === "fight_summary" && o.affected_team === P.team && (o.affected_heroes || []).includes(P.hero));
+    best.group.forEach(use); best.excluded.forEach(use); use(best.objAfter); use(best.summary);
+  }
+  out.fight = best;
+  // 4. ранние смерти, известные только из киллфида: причину не называем
+  const inFight = new Set(best ? best.group.map(o => o.id) : []);
+  out.early = deaths.filter(o => o.victim_hero === P.hero && !inFight.has(o.id) && o.time_s < 900).map(use);
+  out.allDeaths = deaths.filter(o => o.victim_hero === P.hero).sort((a, b) => a.time_s - b.time_s);
+  out.lane = fx.lane_summary || null;
+  return out;
+}
+// самопроверка по таблице «Приёмка демо» из брифа
+function selfTest() {
+  const clone = () => JSON.parse(JSON.stringify(FIXTURE));
+  const cases = [];
+  const full = detect(clone());
+  cases.push(["полный fixture: парирования 10:19 и 37:22", full.repeat.confirmed && full.repeat.episodes.map(o => mmss(o.time_s)).join() === "10:19,37:22"]);
+  const dup = clone(); const p = dup.observations.find(o => o.id === "du_parry_bebop");
+  dup.observations = dup.observations.filter(o => o.id !== "du_parry_lash").concat([{ ...p, id: "du_parry_bebop_copy" }]);
+  cases.push(["дубль одного парирования: повтор не подтверждён", !detect(dup).repeat.confirmed]);
+  const only = clone(); only.observations = only.observations.filter(o => ["tl_bebop_early", "tl_bebop_second"].includes(o.id));
+  const od = detect(only);
+  cases.push(["только смерти 07:25 и 10:19: эпизоды без причины", od.early.length === 2 && !od.repeat.confirmed && !od.positive]);
+  cases.push(["25:10: Mid Boss 25:03 как контекст", full.positive && mmss(full.positive.fin.time_s) === "25:10" && full.positive.ctx && mmss(full.positive.ctx.time_s) === "25:03"]);
+  cases.push(["драка: 4 смерти Hidden King, Bebop вне кластера, Mid Boss у Archmother 31:27", full.fight && full.fight.group.length === 4 && full.fight.excluded.some(o => o.victim_hero === "Bebop") && !full.fight.group.some(o => o.victim_hero === "Bebop") && full.fight.objAfter && mmss(full.fight.objAfter.time_s) === "31:27"]);
+  const ok = cases.filter(c => c[1]).length;
+  console.info(`CoachBro self-test: ${ok}/${cases.length}`);
+  cases.forEach(([n, v]) => v || console.warn("self-test failed:", n));
+  return ok === cases.length;
+}
+const R = detect(F);
+selfTest();
+
+/* события для графика, карты и таймкодов: id наблюдения → маркер */
+const EV = {};
+const addEv = (o, kind) => { if (o && o.time_s != null) EV[o.id] = { id: o.id, t: o.time_s, clock: clockOf(o), kind, o }; };
+R.allDeaths.forEach(o => addEv(o, "death"));
+R.repeat.episodes.forEach(o => addEv(o, "parry"));
+if (R.positive) addEv(R.positive.fin, "good");
+if (R.fight && R.fight.summary) addEv(R.fight.summary, "fight");
+// связи между часами: эпизод DU ↔ смерть TL (по участникам и эпизоду, не по времени)
+const LINK = {};
+if (R.fight && R.fight.summary) LINK[R.fight.summary.id] = [R.fight.anchor.id];
+const tcBtn = (o, extra = "") => `<button class="tc ${extra}" data-ev="${o.id}" aria-label="Показать ${mmss(o.time_s)} на графике и карте">${mmss(o.time_s)}<sup>${clockOf(o)}</sup></button>`;
+const tcTxt = o => `<span class="mono">${mmss(o.time_s)}</span>`;
+
+/* ----------------------------- ДУШИ (иллюстрация) ----------------------------- */
+const DUR = F.match.duration_s / 60;
+const SOULS = (() => {
+  const you = [], ref = [], N = Math.ceil(DUR);
+  const deathsMin = R.allDeaths.map(o => o.time_s / 60);
+  let acc = 0;
+  const base = m => 520 * m + 21 * m * m;
+  for (let m = 0; m <= N; m++) {
+    ref.push(base(Math.min(m, DUR)) * COPY.soulsRefTotal / base(DUR));
+    if (m) { let inc = (base(m) - base(m - 1)) * (m <= 9 ? 1.12 : 1); for (const d of deathsMin) if (d > m - 1 && d <= m) inc *= .4; acc += inc; }
+    you.push(acc);
+  }
+  const k = COPY.soulsTotal / (you[N - 1] + (you[N] - you[N - 1]) * (DUR - (N - 1)));
+  return { you: you.map(v => Math.round(v * k / 10) * 10), ref: ref.map(v => Math.round(v / 10) * 10), N };
+})();
+const soulsAt = (arr, m) => { const i = Math.floor(m), f = m - i; return arr[i] + ((arr[i + 1] ?? arr[i]) - arr[i]) * f; };
+
+/* ----------------------------- КАРТА (схема метро, условно) ----------------------------- */
+const MAP = { w: 1000, h: 540,
+  lines: { n: [[90, 270], [250, 110], [750, 110], [910, 270]], c: [[90, 270], [910, 270]], s: [[90, 270], [250, 430], [750, 430], [910, 270]] } };
+function linePt(k, t) {
+  const pts = MAP.lines[k], seg = []; let L = 0;
+  for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(l); L += l; }
+  let d = t * L;
+  for (let i = 0; i < seg.length; i++) { if (d <= seg[i]) { const f = d / seg[i]; return [lerp(pts[i][0], pts[i + 1][0], f), lerp(pts[i][1], pts[i + 1][1], f)]; } d -= seg[i]; }
+  return pts[pts.length - 1];
+}
+function mapSVG(id) {
+  const poly = k => "M" + MAP.lines[k].map(p => p.join(" ")).join(" L");
+  let stn = "";
+  for (const k of ["n", "c", "s"]) for (const t of [.18, .33, .67, .82]) { const [x, y] = linePt(k, t); stn += `<circle class="stn${t > .5 ? " en" : ""}" cx="${x}" cy="${y}" r="9"/>`; }
+  const deaths = R.allDeaths.map((o, i) => {
+    const pos = COPY.mapPos[o.id] || ["c", .5], [x, y] = linePt(pos[0], pos[1]);
+    const tw = 270, tx = x > 560 ? -tw - 18 : 18, ty = y > 380 ? -72 : y < 160 ? 16 : -76;
+    return `<g class="mk" data-ev="${o.id}" style="--i:${i}" tabindex="0" role="button" aria-label="Смерть ${mmss(o.time_s)}, убил ${o.killer_hero}">
+      <circle class="ring" cx="${x}" cy="${y}" r="17"/><circle class="dot" cx="${x}" cy="${y}" r="14"/>
+      <text class="n" x="${x}" y="${y + 4.5}" text-anchor="middle">${i + 1}</text>
+      <g class="tag"><rect x="${x + tx}" y="${y + ty}" width="${tw}" height="58"/><text x="${x + tx + 14}" y="${y + ty + 24}" style="font-weight:700;font-size:18px">${mmss(o.time_s)} ${clockOf(o)}</text><text x="${x + tx + 14}" y="${y + ty + 45}" style="font-size:14px">убил ${o.killer_hero}</text></g></g>`;
   }).join("");
-  return `<svg class="map" id="${id}" viewBox="0 0 ${MAP.w} ${MAP.h}" role="img" aria-label="Схема карты: три линии, базы слева и справа, отметки смертей">
-    <defs>
-      <pattern id="ht" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="4.5" cy="4.5" r="1.7" fill="rgba(242,165,22,.45)"/></pattern>
-      <pattern id="ht2" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="5.5" cy="5.5" r="1.1" fill="rgba(234,224,204,.12)"/></pattern>
-    </defs>
-    <rect class="half" x="500" y="0" width="500" height="${MAP.h}"/>
-    <path class="river" d="M470 0 C 520 120, 455 220, 505 300 S 470 460, 520 560 L 560 560 C 510 460, 545 380, 535 300 S 560 120, 520 0 Z"/>
-    <path class="lane" d="${lane("north")}"/><path class="lane" d="${lane("center")}"/><path class="lane" d="${lane("south")}"/>
-    <path class="lane-c" d="${lane("north")}"/><path class="lane-c" d="${lane("center")}"/><path class="lane-c" d="${lane("south")}"/>
-    ${towers}
-    <circle class="base" cx="80" cy="280" r="30"/><circle class="base en" cx="920" cy="280" r="30"/>
-    <circle cx="80" cy="280" r="10" fill="var(--cream)"/><circle cx="920" cy="280" r="10" fill="var(--grey-3)"/>
-    ${labels ? `<text class="blabel" x="80" y="344" text-anchor="middle">твоя база</text><text class="blabel" x="920" y="344" text-anchor="middle">база врага</text>
-    <text class="llabel" x="300" y="112" text-anchor="middle">СЕВЕР</text><text class="llabel" x="300" y="258" text-anchor="middle">ЦЕНТР</text><text class="llabel" x="300" y="470" text-anchor="middle">ЮГ</text>
-    <text class="llabel" x="548" y="28" style="fill:var(--amber)">река</text>` : ""}
+  return `<svg class="map" id="${id}" viewBox="-120 14 1240 500" role="img" aria-label="Схема карты: три линии, базы слева и справа, смерти Abrams. Позиции условные.">
+    <path class="river" d="M500 40 L500 500"/>
+    <path class="ln n" d="${poly("n")}"/><path class="ln c" d="${poly("c")}"/><path class="ln s" d="${poly("s")}"/>
+    ${stn}
+    <rect class="base" x="58" y="238" width="64" height="64" rx="32"/><rect class="base en" x="878" y="238" width="64" height="64" rx="32"/>
+    <text class="blab" x="46" y="276" text-anchor="end">${PL.team.replace("The ", "")}</text><text class="blab" x="954" y="276" text-anchor="start">${(R.fight && R.fight.objAfter ? R.fight.objAfter.team : "соперник").replace("The ", "")}</text>
+    <text class="lab" x="640" y="92" text-anchor="middle">СЕВЕР</text><text class="lab" x="640" y="252" text-anchor="middle">ЦЕНТР</text><text class="lab" x="640" y="466" text-anchor="middle">ЮГ</text>
+    <text class="lab" x="512" y="30" style="fill:var(--amber)">река</text>
     ${deaths}
   </svg>`;
 }
 
-/* ----------------------------- CHART ----------------------------- */
-const CH = { w: 1000, h: 430, l: 62, r: 20, t: 20, b: 40, max: 42000, mins: 34 };
-const cx = m => CH.l + m / CH.mins * (CH.w - CH.l - CH.r);
+/* ----------------------------- ГРАФИК ----------------------------- */
+const CH = { w: 1000, h: 430, l: 62, r: 20, t: 24, b: 40, max: 56000 };
+const cx = m => CH.l + m / DUR * (CH.w - CH.l - CH.r);
 const cy = v => CH.h - CH.b - v / CH.max * (CH.h - CH.t - CH.b);
-const soulsAt = (arr, m) => { const i = Math.floor(m), f = m - i; return arr[i] + ((arr[i+1] ?? arr[i]) - arr[i]) * f; };
 function chartSVG() {
-  const Y = D.souls.you, M = D.souls.median;
-  const line = a => a.map((v, i) => `${i ? "L" : "M"}${cx(i).toFixed(1)} ${cy(v).toFixed(1)}`).join("");
-  const gap = M.map((v, i) => `${i ? "L" : "M"}${cx(i).toFixed(1)} ${cy(v).toFixed(1)}`).join("") +
-    Y.map((v, i) => [i, Math.min(v, M[i])]).reverse().map(([i, v]) => `L${cx(i).toFixed(1)} ${cy(v).toFixed(1)}`).join("") + "Z";
+  const Y = SOULS.you, M = SOULS.ref, N = SOULS.N;
+  const xs = i => Math.min(i, DUR);
+  const line = a => a.map((v, i) => `${i ? "L" : "M"}${cx(xs(i)).toFixed(1)} ${cy(v).toFixed(1)}`).join("");
+  const gap = line(M) + Y.map((v, i) => [i, Math.min(v, M[i])]).reverse().map(([i, v]) => `L${cx(xs(i)).toFixed(1)} ${cy(v).toFixed(1)}`).join("") + "Z";
   let grid = "", ax = "";
-  for (let v = 0; v <= 40000; v += 10000) { grid += `<line x1="${CH.l}" x2="${CH.w-CH.r}" y1="${cy(v)}" y2="${cy(v)}"/>`; ax += `<text x="${CH.l-12}" y="${cy(v)+4}" text-anchor="end">${v ? v/1000 + "k" : "0"}</text>`; }
-  for (let m = 0; m <= 30; m += 5) ax += `<text x="${cx(m)}" y="${CH.h-12}" text-anchor="middle">${m}:00</text>`;
-  ax += `<text x="${cx(34)}" y="${CH.h-12}" text-anchor="middle">34:12</text>`;
-  const dms = D.deaths.map(d => { const m = toMin(d.t), x = cx(m), y = cy(soulsAt(Y, m)); const tx = x > 800 ? -178 : 12;
-    return `<g class="dm" data-t="${d.t}" tabindex="0" role="button" aria-label="Смерть ${d.t}"><circle class="ring" cx="${x}" cy="${y}" r="12"/><circle class="dot" cx="${x}" cy="${y}" r="7"/>
-    <g class="tag"><rect x="${x+tx}" y="${y-44}" width="166" height="28" rx="4"/><text x="${x+tx+10}" y="${y-25}">${d.t} · ${nf(soulsAt(Y, m))} душ</text></g></g>`; }).join("");
-  const x15 = cx(15);
-  return `<svg class="chart" id="chart" viewBox="0 0 ${CH.w} ${CH.h}" role="img" aria-label="График набора душ: ты против медианы ранга выше">
-    <defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="7" height="7" fill="rgba(225,80,43,.14)"/><rect width="2.2" height="7" fill="rgba(225,80,43,.6)"/></pattern>
+  for (let v = 0; v <= 50000; v += 10000) { grid += `<line x1="${CH.l}" x2="${CH.w - CH.r}" y1="${cy(v)}" y2="${cy(v)}"/>`; ax += `<text x="${CH.l - 12}" y="${cy(v) + 4}" text-anchor="end">${v ? v / 1000 + "k" : "0"}</text>`; }
+  for (let m = 0; m <= 35; m += 5) ax += `<text x="${cx(m)}" y="${CH.h - 12}" text-anchor="middle">${m}:00</text>`;
+  const mk = Object.values(EV).filter(e => e.kind !== "fight").map(e => {
+    const m = e.t / 60, x = cx(m), y = cy(soulsAt(Y, m)), tx = x > 680 ? -304 : 14;
+    const lbl = e.kind === "death" ? `смерть · убил ${e.o.killer_hero}` : e.kind === "parry" ? `${e.o.parry_actor_hero} парировал` : `добил ${e.o.target_hero}`;
+    const shape = e.kind === "death" ? `<circle class="dot" cx="${x}" cy="${y}" r="7"/>` : `<rect class="dia" x="${x - 7}" y="${y - 7}" width="14" height="14" transform="rotate(45 ${x} ${y})"/>`;
+    return `<g class="mk${e.kind === "death" ? "" : " pp"}" data-ev="${e.id}" tabindex="0" role="button" aria-label="${mmss(e.t)} ${lbl}"><circle class="ring" cx="${x}" cy="${y}" r="13"/>${shape}
+      <g class="tag"><rect x="${x + tx}" y="${y - 46}" width="290" height="30"/><text x="${x + tx + 10}" y="${y - 26}">${mmss(e.t)} ${e.clock} · ${lbl}</text></g></g>`;
+  }).join("");
+  return `<svg class="chart" id="chart" viewBox="0 0 ${CH.w} ${CH.h}" role="img" aria-label="Набор душ по минутам, иллюстрация, с отметками смертей и парирований">
+    <defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="7" height="7" fill="rgba(225,80,43,.12)"/><rect width="2.2" height="7" fill="rgba(225,80,43,.55)"/></pattern>
     <clipPath id="clipDraw"><rect id="clipRect" x="0" y="0" width="0" height="${CH.h}"/></clipPath></defs>
     <g class="grid">${grid}</g><g class="ax">${ax}</g>
     <path class="gap" d="${gap}" fill="url(#hatch)"/>
     <g clip-path="url(#clipDraw)"><path class="med" d="${line(M)}"/><path class="ply" d="${line(Y)}"/></g>
-    <g class="ann"><line x1="${x15}" x2="${x15}" y1="${CH.t}" y2="${CH.h-CH.b}"/>
-      <text x="${x15+10}" y="${CH.t+14}">15:00 · ты ${nf(Y[15])} · ранг выше ${nf(M[15])} · −${nf(M[15]-Y[15])}</text></g>
-    <g class="hover" id="hov" style="display:none"><line id="hovL" y1="${CH.t}" y2="${CH.h-CH.b}"/>
-      <rect class="tt" id="hovR" width="186" height="78" rx="4"/><text id="hovT1"></text><text id="hovT2" class="mut"></text><text id="hovT3" class="mut"></text><text id="hovT4" class="bad"></text></g>
-    <rect id="hovArea" x="${CH.l}" y="${CH.t}" width="${CH.w-CH.l-CH.r}" height="${CH.h-CH.t-CH.b}" fill="transparent"/>
-    ${dms}
+    <g class="hover" id="hov" style="display:none"><line id="hovL" y1="${CH.t}" y2="${CH.h - CH.b}"/>
+      <rect class="tt" id="hovR" width="176" height="62"/><text id="hovT1"></text><text id="hovT2" class="mut"></text><text id="hovT3" class="mut"></text></g>
+    <rect id="hovArea" x="${CH.l}" y="${CH.t}" width="${CH.w - CH.l - CH.r}" height="${CH.h - CH.t - CH.b}" fill="transparent"/>
+    ${mk}
   </svg>`;
 }
 function bindChartHover(svg) {
-  const area = $("#hovArea", svg), g = $("#hov", svg);
-  const pt = svg.createSVGPoint();
+  const area = $("#hovArea", svg), g = $("#hov", svg), pt = svg.createSVGPoint();
   area.addEventListener("mousemove", e => {
     pt.x = e.clientX; pt.y = e.clientY; const p = pt.matrixTransform(svg.getScreenCTM().inverse());
-    const m = clamp(Math.round((p.x - CH.l) / (CH.w - CH.l - CH.r) * CH.mins), 0, 34);
-    const x = cx(m), y = D.souls.you[m], md = D.souls.median[m], diff = y - md;
-    g.style.display = ""; $("#hovL", svg).setAttribute("x1", x); $("#hovL", svg).setAttribute("x2", x);
-    const bx = x > 780 ? x - 198 : x + 12, by = CH.t + 6;
+    const m = clamp(Math.round((p.x - CH.l) / (CH.w - CH.l - CH.r) * DUR), 0, SOULS.N);
+    const x = cx(Math.min(m, DUR)); g.style.display = "";
+    $("#hovL", svg).setAttribute("x1", x); $("#hovL", svg).setAttribute("x2", x);
+    const bx = x > 780 ? x - 188 : x + 12, by = CH.t + 6;
     $("#hovR", svg).setAttribute("x", bx); $("#hovR", svg).setAttribute("y", by);
     const T = (id, s, dy) => { const t = $(id, svg); t.textContent = s; t.setAttribute("x", bx + 12); t.setAttribute("y", by + dy); };
-    T("#hovT1", `${m}:00`, 20); T("#hovT2", `ты          ${nf(y)}`, 38); T("#hovT3", `ранг выше   ${nf(md)}`, 54);
-    T("#hovT4", `разница     ${diff >= 0 ? "+" : "−"}${nf(Math.abs(diff))}`, 70);
+    T("#hovT1", `${m}:00 · иллюстрация`, 20); T("#hovT2", `ты          ${nf(SOULS.you[m])}`, 38); T("#hovT3", `ориентир    ${nf(SOULS.ref[m])}`, 54);
   });
   area.addEventListener("mouseleave", () => g.style.display = "none");
 }
 
-/* ----------------------------- HALFTONE FIGURE ----------------------------- */
+/* ----------------------------- ПОЛУТОН ----------------------------- */
 class Halftone {
-  constructor(canvas, { iconName, spacing = 9, animate = true, halo = true, scale = .92, anchor = "bottom" }) {
-    Object.assign(this, { canvas, iconName, spacing, animate, halo, scale, anchor });
-    this.ctx = canvas.getContext("2d"); this.mouse = { x: -1e4, y: -1e4 }; this.hot = 0; this.hotT = 0; this.t0 = performance.now();
-    this.running = false;
+  constructor(canvas, { img = null, iconName = "beard", spacing = 9, animate = true, scale = .95 }) {
+    Object.assign(this, { canvas, img, iconName, spacing, animate, scale });
+    this.ctx = canvas.getContext("2d"); this.mouse = { x: -1e4, y: -1e4 }; this.hot = 0; this.hotT = 0; this.t0 = performance.now(); this.running = false;
     new ResizeObserver(() => this.build()).observe(canvas);
-    if (animate) canvas.parentElement.addEventListener("mousemove", e => { const r = canvas.getBoundingClientRect(); this.mouse.x = e.clientX - r.left; this.mouse.y = e.clientY - r.top; });
-    if (animate) canvas.parentElement.addEventListener("mouseleave", () => { this.mouse.x = this.mouse.y = -1e4; });
+    if (animate) {
+      canvas.parentElement.addEventListener("mousemove", e => { const r = canvas.getBoundingClientRect(); this.mouse.x = e.clientX - r.left; this.mouse.y = e.clientY - r.top; });
+      canvas.parentElement.addEventListener("mouseleave", () => { this.mouse.x = this.mouse.y = -1e4; });
+    }
+    if (img && !img.complete) img.onload = () => this.build();
   }
   build() {
     const r = this.canvas.getBoundingClientRect(); if (!r.width || !r.height) return;
+    if (this.img && !this.img.complete) return;
     const dpr = Math.min(2, devicePixelRatio || 1); this.w = r.width; this.h = r.height; this.dpr = dpr;
     this.canvas.width = r.width * dpr; this.canvas.height = r.height * dpr;
     const off = document.createElement("canvas"); off.width = Math.ceil(this.w); off.height = Math.ceil(this.h);
     const o = off.getContext("2d", { willReadFrequently: true });
-    const s = Math.min(this.w, this.h) * this.scale / 512, ox = (this.w - 512 * s) / 2, oy = this.anchor === "bottom" ? this.h - 512 * s : (this.h - 512 * s) / 2;
-    o.filter = `blur(${Math.max(1.5, this.spacing * .35)}px)`; o.setTransform(s, 0, 0, s, ox, oy); o.fillStyle = "#000";
-    paths(this.iconName).forEach(d => o.fill(new Path2D(d)));
+    let fx, fy, fw, fh;
+    if (this.img) {
+      const iw = this.img.naturalWidth, ih = this.img.naturalHeight, s = Math.min(this.w / iw, this.h / ih) * this.scale;
+      fw = iw * s; fh = ih * s; fx = (this.w - fw) / 2 + this.w * .04; fy = this.h - fh;
+      o.drawImage(this.img, fx, fy, fw, fh);
+      const fade = o.createLinearGradient(fx, 0, fx + fw * .3, 0); fade.addColorStop(0, "rgba(0,0,0,0)"); fade.addColorStop(1, "#000");
+      o.globalCompositeOperation = "destination-in"; o.fillStyle = fade; o.fillRect(0, 0, off.width, off.height); o.globalCompositeOperation = "source-over";
+    } else {
+      const s = Math.min(this.w, this.h) * this.scale / 512; fw = fh = 512 * s; fx = (this.w - fw) / 2; fy = this.h - fh;
+      o.filter = "blur(3px)"; o.setTransform(s, 0, 0, s, fx, fy); o.fillStyle = "#fff"; gpaths(this.iconName).forEach(d => o.fill(new Path2D(d)));
+    }
     const data = o.getImageData(0, 0, off.width, off.height).data;
-    const sp = this.spacing * clamp(Math.min(this.w, this.h) / 640, .72, 1.15), dots = [], fcx = ox + 256 * s, fcy = oy + 230 * s;
+    const sp = this.spacing * clamp(Math.min(this.w, this.h) / 640, .72, 1.15), dots = [], ccx = fx + fw / 2, ccy = fy + fh * .42;
     for (let y = sp / 2, row = 0; y < this.h; y += sp * .866, row++) {
       for (let x = (row % 2 ? sp / 2 : 0) + sp / 4; x < this.w; x += sp) {
-        const a = data[(Math.floor(y) * off.width + Math.floor(x)) * 4 + 3] / 255;
-        const light = 1 - .55 * clamp(((x - ox) / (512 * s)) * .5 + ((y - oy) / (512 * s)) * .5, 0, 1);
-        if (a > .04) dots.push({ x, y, r: sp * .52 * Math.pow(a, .8) * (.5 + .5 * light), k: 0, dx: 0, dy: 0 });
-        else if (this.halo) {
-          const dist = Math.hypot(x - fcx, (y - fcy) * 1.1) / (512 * s);
-          const f = clamp(.62 - dist, 0, 1) * .55;
+        const i = (Math.floor(y) * off.width + Math.floor(x)) * 4, a = data[i + 3] / 255;
+        if (a > .05) {
+          const rr = data[i] / 255, gg = data[i + 1] / 255, bb = data[i + 2] / 255, lum = .3 * rr + .59 * gg + .11 * bb;
+          const mx = Math.max(rr, gg, bb), mn = Math.min(rr, gg, bb), sat = mx ? (mx - mn) / mx : 0;
+          const warm = rr > gg * 1.15 && rr > bb * 1.35 && sat > .4 && lum > .25;
+          dots.push({ x, y, r: sp * .56 * a * (.16 + .84 * Math.pow(lum, .85)), k: warm ? 2 : 0, dx: 0, dy: 0 });
+        } else {
+          const dist = Math.hypot(x - ccx, (y - ccy) * 1.1) / Math.max(fw, fh), f = clamp(.6 - dist, 0, 1) * .5;
           if (f > .03) dots.push({ x, y, r: sp * .5 * f, k: 1, dx: 0, dy: 0 });
         }
       }
     }
-    this.dots = dots; this.draw(performance.now());
-    if (this.animate && !reduce && !this.running) { this.running = true; requestAnimationFrame(this.loop); }
+    this.dots = dots; this.draw(performance.now()); this.wake();
   }
-  loop = (now) => {
-    if (!this.canvas.isConnected || this.canvas.offsetParent === null) { this.running = false; return; }
-    this.draw(now); requestAnimationFrame(this.loop);
-  }
-  wake() { if (this.animate && !reduce && !this.running) { this.running = true; requestAnimationFrame(this.loop); } }
+  wake() { if (this.animate && !reduce && !this.running && this.dots) { this.running = true; requestAnimationFrame(this.loop); } }
+  loop = now => { if (!this.canvas.isConnected || this.canvas.offsetParent === null) { this.running = false; return; } this.draw(now); requestAnimationFrame(this.loop); }
   draw(now) {
     if (!this.dots) return;
     const c = this.ctx, t = (now - this.t0) / 1000; this.hot += (this.hotT - this.hot) * .08;
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); c.clearRect(0, 0, this.w, this.h);
-    const mx = this.mouse.x, my = this.mouse.y, R = 120, hot = this.hot;
-    const fig = new Path2D(), halo = new Path2D();
+    // дым: медленные мягкие пятна за фигурой
+    if (this.animate) for (let i = 0; i < 3; i++) {
+      const rad = Math.min(this.w, this.h) * (.3 + .04 * i), x = rad + (this.w - 2 * rad) * (.5 + .45 * Math.sin(t * .07 + i * 2.1)), y = rad + (this.h - 2 * rad) * (.5 + .45 * Math.cos(t * .05 + i * 1.7));
+      const g = c.createRadialGradient(x, y, 0, x, y, rad); g.addColorStop(0, `rgba(234,224,204,${.05 + this.hot * .03})`); g.addColorStop(1, "rgba(234,224,204,0)");
+      c.fillStyle = g; c.beginPath(); c.arc(x, y, rad, 0, Math.PI * 2); c.fill();
+    }
+    const mx = this.mouse.x, my = this.mouse.y, RR = 120, hot = this.hot;
+    const fig = new Path2D(), halo = new Path2D(), warm = new Path2D();
     for (const d of this.dots) {
       let tx = 0, ty = 0;
       if (this.animate) {
         const ddx = d.x - mx, ddy = d.y - my, dist = Math.hypot(ddx, ddy);
-        if (dist < R) { const f = (1 - dist / R) ** 2 * 26; tx = ddx / (dist || 1) * f; ty = ddy / (dist || 1) * f; }
+        if (dist < RR) { const f = (1 - dist / RR) ** 2 * 26; tx = ddx / (dist || 1) * f; ty = ddy / (dist || 1) * f; }
         d.dx += (tx - d.dx) * .14; d.dy += (ty - d.dy) * .14;
       }
-      const wave = this.animate ? 1 + (.1 + hot * .35) * Math.sin(t * (1.3 + hot * 3) - d.y * .018 + d.x * .006) : 1;
+      const wave = this.animate ? 1 + (.08 + hot * .35) * Math.sin(t * (1.3 + hot * 3) - d.y * .018 + d.x * .006) : 1;
       const r = d.r * wave; if (r < .35) continue;
-      const p = d.k ? halo : fig;
+      const p = d.k === 1 ? halo : d.k === 2 ? warm : fig;
       p.moveTo(d.x + d.dx + r, d.y + d.dy); p.arc(d.x + d.dx, d.y + d.dy, r, 0, Math.PI * 2);
     }
     const mix = (a, b, k) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(",")})`;
-    c.fillStyle = `rgba(242,165,22,${.55 + hot * .3})`; c.fill(halo);
-    c.fillStyle = mix([234,224,204], [225,80,43], hot); c.fill(fig);
+    c.fillStyle = `rgba(242,165,22,${.5 + hot * .3})`; c.fill(halo);
+    c.fillStyle = mix([234, 224, 204], [225, 80, 43], hot); c.fill(fig);
+    c.fillStyle = "#E1502B"; c.fill(warm);
   }
 }
 
-/* ----------------------------- SCREENS ----------------------------- */
+/* ----------------------------- ЭКРАНЫ ----------------------------- */
 let current = "upload";
 function show(name, { instant = false } = {}) {
   const next = $("#" + name), prev = $("#" + current);
@@ -822,8 +1100,7 @@ function show(name, { instant = false } = {}) {
   if (name === "cabinet") buildCabinet();
   const enter = () => {
     $$(".screen").forEach(s => s.classList.toggle("is-active", s === next));
-    current = name; window.scrollTo(0, 0);
-    onEnter(name);
+    current = name; window.scrollTo(0, 0); onEnter(name);
     if (window.gsap && !reduce && !instant) gsap.fromTo(next, { opacity: 0 }, { opacity: 1, duration: .45, ease: "power3.out", clearProps: "opacity" });
   };
   if (prev && prev !== next && window.gsap && !reduce && !instant) gsap.to(prev, { opacity: 0, duration: .22, ease: "power2.out", onComplete: () => { prev.style.opacity = ""; enter(); } });
@@ -835,104 +1112,132 @@ function onEnter(name) {
 }
 $$("[data-go]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); const g = a.dataset.go; if (g === "upload") resetDemo(); else { stopAnalysis(); show(g); } }));
 
-/* ----------------------------- 1. UPLOAD ----------------------------- */
+/* ----------------------------- 1. ГЛАВНАЯ ----------------------------- */
 let heroFig = null;
+$("#clipDl").innerHTML = R.repeat.episodes.map(o => `<dt>${mmss(o.time_s)}</dt><dd>${o.parry_actor_hero} парировал</dd>`).join("");
+$("#clipP").textContent = R.repeat.total ? `Всего за матч — ${R.repeat.total} парирований. Матч ${F.match.match_id}, ${PL.name}.` : "";
 function heroIntro() {
   if (!window.gsap || reduce) return;
   gsap.fromTo("#upload .h1 .ln>span", { yPercent: 105 }, { yPercent: 0, duration: 1, ease: "expo.out", stagger: .09, delay: .05 });
   gsap.fromTo("#upload .hx", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: .9, ease: "expo.out", stagger: .07, delay: .35 });
-  gsap.fromTo("#upload .hx2", { opacity: 0, y: 14, scale: .97 }, { opacity: 1, y: 0, scale: 1, duration: .9, ease: "expo.out", stagger: .12, delay: .8 });
+  gsap.fromTo("#upload .hx2", { opacity: 0, y: 16, rotate: -4 }, { opacity: 1, y: 0, rotate: -1.5, duration: 1, ease: "expo.out", delay: .9 });
 }
 const drop = $("#drop"), fileIn = $("#file");
 drop.addEventListener("click", () => fileIn.click());
 drop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileIn.click(); } });
-fileIn.addEventListener("change", () => { const f = fileIn.files[0]; if (f) startAnalysis(f.name, f.size); fileIn.value = ""; });
+fileIn.addEventListener("change", () => { const f = fileIn.files[0]; if (f) startAnalysis(f.name); fileIn.value = ""; });
 let dragDepth = 0;
 const setOver = on => { drop.classList.toggle("is-over", on); $("#dropT1").textContent = on ? "Отпускай — разберём" : "Перетащи реплей сюда"; if (heroFig) { heroFig.hotT = on ? 1 : 0; heroFig.wake(); } };
 window.addEventListener("dragenter", e => { e.preventDefault(); if (current !== "upload") return; dragDepth++; setOver(true); });
-window.addEventListener("dragover", e => { e.preventDefault(); });
-window.addEventListener("dragleave", e => { if (current !== "upload") return; dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) setOver(false); });
+window.addEventListener("dragover", e => e.preventDefault());
+window.addEventListener("dragleave", () => { if (current !== "upload") return; dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) setOver(false); });
 window.addEventListener("drop", e => { e.preventDefault(); dragDepth = 0; setOver(false); if (current !== "upload") return;
-  const f = e.dataTransfer && e.dataTransfer.files[0]; startAnalysis(f ? f.name : D.match.file, f ? f.size : 0); });
+  const f = e.dataTransfer && e.dataTransfer.files[0]; startAnalysis(f ? f.name : null); });
 
-/* steam modal */
+/* выбор матча → героя */
 const modal = $("#steam");
-$("#mlist").innerHTML = D.steamMatches.map((m, i) => `<li><button class="mrow" data-i="${i}">
-  <span class="av">${icon(m.icon)}</span>
-  <span><span class="hn">${m.hero}</span><br><span class="sub">#${m.id}</span></span>
-  <span class="res ${m.result}">${m.result === "win" ? "Победа" : "Поражение"}</span>
-  <span class="mono">${m.dur}</span><span class="mono" style="color:var(--grey)">${m.kda}</span>
-  <span class="sub">${m.when}</span><span class="arr">→</span></button></li>`).join("");
+const winnerTeam = F.match.winner, loserTeam = PL.team;
+const ROSTER = (() => {
+  // составы восстановлены из наблюдений fixture
+  const t = { [PL.team]: new Set([PL.hero]), [winnerTeam]: new Set() };
+  const put = (h, team) => h && t[team] && t[team].add(h);
+  F.observations.forEach(o => {
+    if (o.type === "hero_death") { put(o.victim_hero, o.victim_team); put(o.killer_hero, o.victim_team === PL.team ? winnerTeam : PL.team); }
+    if (o.type === "fight_summary") { (o.affected_heroes || []).forEach(h => put(h, o.affected_team)); put(o.enemy_hero, o.affected_team === PL.team ? winnerTeam : PL.team); }
+    if (o.type === "parry") put(o.parry_actor_hero, winnerTeam);
+    if (o.type === "combat_sequence_summary") put(o.target_hero, winnerTeam);
+  });
+  if (F.lane_summary) { put(F.lane_summary.ally_hero, PL.team); F.lane_summary.enemy_heroes.forEach(h => put(h, winnerTeam)); }
+  return t;
+})();
+function steamStep1() {
+  $("#steamTitle").textContent = "Выбери матч";
+  $("#steamSub").innerHTML = `Steam · аккаунт <span class="mono">${PL.steam_account_id}</span>`;
+  $("#steamBody").innerHTML = `<button class="mrow" id="mrow1">${med(PL.hero, { size: "s" })}
+    <span><span class="hn">${PL.hero}</span><br><span class="sub">матч ${F.match.match_id} · ${F.match.mode}</span></span>
+    <span class="res-loss">Поражение</span><span class="mono">${mmss(F.match.duration_s)}</span><span class="mono" style="color:var(--grey)">${PL.kills} / ${PL.deaths} / ${PL.assists}</span><span class="arr">→</span></button>
+    <p class="mnote">Другие матчи в демо недоступны: прототип работает на сохранённых данных одного матча.</p>`;
+  $("#steamFoot").textContent = "Шаг 1 из 2";
+  $("#mrow1").addEventListener("click", steamStep2);
+}
+function steamStep2() {
+  $("#steamTitle").textContent = "Чей разбор нужен?";
+  $("#steamSub").innerHTML = `Матч ${F.match.match_id} · ${mmss(F.match.duration_s)} · победа ${winnerTeam}`;
+  const col = team => `<div><h4>${team}<span>${team === winnerTeam ? "победа" : "поражение"}</span></h4><div class="pick">${[...ROSTER[team]].map(h => {
+    const me = h === PL.hero;
+    return `<button class="pk${me ? " on" : ""}" ${me ? "" : "disabled"} data-hero="${h}">${med(h)}<span class="nm">${h}</span><span class="st">${me ? PL.name : "нет разбора в демо"}</span></button>`;
+  }).join("")}</div></div>`;
+  $("#steamBody").innerHTML = `<div class="teams">${col(PL.team)}${col(winnerTeam)}</div>`;
+  $("#steamFoot").innerHTML = `<button id="back">← к матчам</button>`;
+  $("#back").addEventListener("click", steamStep1);
+  $(".pk.on", modal).addEventListener("click", () => { modal.classList.remove("is-open"); startAnalysis(null); });
+  $(".pk.on", modal).focus();
+}
 let lastFocus = null;
-function openModal() { lastFocus = document.activeElement; modal.classList.add("is-open"); setTimeout(() => $(".mrow", modal).focus(), 60); }
+function openModal() { lastFocus = document.activeElement; steamStep1(); modal.classList.add("is-open"); setTimeout(() => $("#mrow1").focus(), 60); }
 function closeModal() { modal.classList.remove("is-open"); lastFocus && lastFocus.focus && lastFocus.focus(); }
 $("#steamBtn").addEventListener("click", openModal);
 $$("[data-close]", modal).forEach(b => b.addEventListener("click", closeModal));
-$$(".mrow", modal).forEach(b => b.addEventListener("click", () => { const m = D.steamMatches[+b.dataset.i]; modal.classList.remove("is-open"); startAnalysis(`match_${m.id}.dem`, 0, m); }));
 
-/* ----------------------------- 2. ANALYSIS ----------------------------- */
+/* ----------------------------- 2. АНАЛИЗ ----------------------------- */
+const nObs = F.observations.length;
 const STEPS = [
-  { name: "Чтение реплея", w: .15, sub: q => `тик ${nf(q * 123480)} / 123 480`, done: "123 480 тиков · 12 игроков" },
-  { name: "Хронология событий", w: .25, sub: q => `${nf(q * 18432)} событий`, done: "18 432 события" },
-  { name: "Сравнение с игроками ранга выше", w: .24, sub: q => `${nf(q * 2140)} из 2 140 матчей · ${D.match.rankAbove}`, done: `2 140 матчей · ${D.match.rankAbove}` },
-  { name: "Поиск повторяющихся ошибок", w: .24, sub: q => `проверено гипотез: ${Math.floor(q * 46)} / 46`, done: "3 главные + 1 второстепенная" },
-  { name: "Формирование плана", w: .12, sub: q => `заданий: ${Math.min(3, Math.floor(q * 3.6))} / 3`, done: "3 задания с целевыми цифрами" }
+  { name: `Загрузка матча ${F.match.match_id}`, w: .12, sub: q => `${Math.round(q * 100)}% · ${F.match.mode}`, done: `${mmss(F.match.duration_s)} · ${PL.hero} · ${PL.name}` },
+  { name: "Сбор наблюдений", w: .28, sub: q => `${Math.floor(q * nObs)} из ${nObs} · Deadunlock и Tracklock`, done: `${nObs} наблюдений · Deadunlock и Tracklock` },
+  { name: "Сверка часов источников", w: .18, sub: q => q < .5 ? "Deadunlock и Tracklock идут по своим часам" : "связываем эпизоды по участникам", done: "часы не смешиваются, эпизоды связаны" },
+  { name: "Поиск повторяющихся ошибок", w: .27, sub: q => `проверено детекторов: ${Math.floor(q * 4)} / 4`, done: "1 повтор, 1 драка, 1 удачный эпизод" },
+  { name: "Формирование плана", w: .15, sub: q => `заданий: ${Math.min(3, Math.floor(q * 3.6))} / 3`, done: "3 задания с целевыми цифрами" }
 ];
 const SB = []; { let a = 0; STEPS.forEach(s => { SB.push([a, a + s.w]); a += s.w; }); }
+const obsText = o => {
+  switch (o.type) {
+    case "parry": return [`${o.parry_actor_hero} парировал тяжёлый удар ${o.attack_actor_hero}`, o.attack_actor_hero === PL.hero ? "hit" : ""];
+    case "hero_death": return [`${o.killer_hero} → ${o.victim_hero}${o.victim_team !== PL.team ? " · другая команда" : ""}`, o.victim_hero === PL.hero ? "hit" : ""];
+    case "objective": return [`Mid Boss · ${o.team}${o.reward ? " · " + o.reward : ""}`, ""];
+    case "combat_sequence_summary": return [`${o.actor_hero}: ${o.control_ability} → добивание ${o.target_hero}`, "key"];
+    case "fight_summary": return [`${o.ability} (${o.enemy_hero}) накрыла ${o.affected_heroes.length} героев`, "hit"];
+    case "match_stat": return [`за матч парировано тяжёлых ударов: ${o.value}`, "hit"];
+    default: return [o.type, ""];
+  }
+};
 const LOG = (() => {
-  const L = [
-    [.01, "00:00", "Реплей открыт · 34:12 · Стандарт 6×6"],
-    [.05, "00:00", "Твой герой: Резонатор · южная линия"],
-    [.09, "00:00", "Соперник по линии: Сборщик"],
-    [.13, "—", "Разметка волн крипов: 412 волн"]
-  ];
-  const st = SB[1];
-  D.deaths.forEach(d => L.push([st[0] + (st[1] - st[0]) * (toMin(d.t) / 34.2), d.t, `смерть · ${d.cause}`, "hit"]));
-  L.push([.33, "—", "Покупки: 14 предметов, 3 промежуточных"]);
-  L.push([SB[2][0] + .03, "—", "Загружены 2 140 матчей Обсидиана на Резонаторе"]);
-  L.push([SB[2][0] + .12, "15:00", `медиана ранга выше: ${nf(D.souls.median[15])} душ`]);
-  L.push([SB[2][0] + .16, "15:00", `у тебя: ${nf(D.souls.you[15])} (−22%)`, "hit"]);
-  L.push([SB[2][0] + .21, "14:30", "медиана покупки Контура · у тебя 21:10", "hit"]);
-  L.push([SB[3][0] + .05, "паттерн", "4 смерти на чужой половине без обзора", "key"]);
-  L.push([SB[3][0] + .11, "паттерн", "уход с линии в проигранную драку ×2", "key"]);
-  L.push([SB[3][0] + .17, "паттерн", "ключевой предмет +6:40 к медиане", "key"]);
-  L.push([SB[3][0] + .21, "история", "ошибка 01 повторялась в 10 из 10 матчей", "key"]);
-  L.push([SB[4][0] + .03, "план", "Задание 1 · ≥ 11 000 душ к 15:00"]);
-  L.push([SB[4][0] + .06, "план", "Задание 2 · ≤ 1 смерть за рекой до 20:00"]);
-  L.push([SB[4][0] + .09, "план", "Задание 3 · Контур до 16:00"]);
+  const L = [[.02, "", `Матч ${F.match.match_id} · ${F.match.mode} · ${mmss(F.match.duration_s)}`, ""], [.06, "", `${PL.name} · ${PL.hero} · ${PL.team}`, ""]];
+  if (F.lane_summary) L.push([.1, "TL", `линия к ${mmss(F.lane_summary.end_time_s)}: ${F.lane_summary.player_hero} + ${F.lane_summary.ally_hero} ≈ +${nf(F.lane_summary.lead_souls_approx)} душ`, ""]);
+  const obs = [...F.observations].sort((a, b) => (a.time_s ?? 1e9) - (b.time_s ?? 1e9));
+  obs.forEach((o, i) => { const [s, cls] = obsText(o); L.push([SB[1][0] + (SB[1][1] - SB[1][0]) * (i + .5) / obs.length, o.time_s != null ? mmss(o.time_s) + "|" + clockOf(o) : "—", s, cls, o.id]); });
+  if (R.fight && R.fight.summary) L.push([SB[2][0] + .08, "", `${mmss(R.fight.summary.time_s)} DU ↔ ${mmss(R.fight.span[0])}–${mmss(R.fight.span[1])} TL: один эпизод, участники совпадают`, "key"]);
+  L.push([SB[3][0] + .05, "", `повтор: тяжёлый удар → парирование ×${R.repeat.episodes.length}${R.repeat.total ? `, всего ${R.repeat.total}` : ""}`, "key"]);
+  if (R.fight) L.push([SB[3][0] + .11, "", `драка: погибли ${R.fight.group.length} из ${PL.team}; ${R.fight.excluded.map(o => o.victim_hero).join(", ")} — другая команда, исключён`, "key"]);
+  if (R.positive) L.push([SB[3][0] + .17, "", `удачный эпизод: ${mmss(R.positive.fin.time_s)} DU, контекст — Mid Boss ${mmss(R.positive.ctx.time_s)}`, "key"]);
+  L.push([SB[3][0] + .22, "", `ранние смерти без причины: ${R.early.map(o => mmss(o.time_s)).join(", ")} TL — проверить по реплею`, ""]);
+  L.push([SB[4][0] + .04, "", "задание 1 · 2 из первых 3 тяжёлых ударов в окно стана", ""]);
+  L.push([SB[4][0] + .08, "", "задание 2 · не попадать под Singularity группой", ""]);
+  L.push([SB[4][0] + .12, "", "задание 3 · 0 смертей от Bebop до 10:00", ""]);
   return L.sort((a, b) => a[0] - b[0]);
 })();
-const TIPS = [
-  "Мы сравниваем тебя не со всеми, а с игроками ранга выше на том же герое и линии.",
-  "Ищем не разовые ошибки, а то, что повторяется из матча в матч.",
-  "Каждый таймкод в отчёте кликабельный — он подсветит момент на карте и графике.",
-  "В отчёте всего три ошибки. Больше за раз всё равно не исправить.",
-  "План — это три конкретных задания с цифрами, которые можно проверить в следующей игре."
-];
 let A = null;
 function buildAnalysisUI(name) {
-  $("#anFile").textContent = name;
+  $("#anTitle").textContent = `Разбираем матч ${F.match.match_id}`;
+  $("#anFile").textContent = name || `match_${F.match.match_id}.dem`;
+  $("#anMeta").textContent = `${PL.hero} · ${PL.name} · ${mmss(F.match.duration_s)}`;
+  $("#anWho").textContent = `${PL.name} · ${PL.team}`;
   $("#steps").innerHTML = STEPS.map((s, i) => `<li class="step" data-i="${i}"><span class="st"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
     <div><div class="nm">${s.name}</div><div class="sb mono"></div><div class="bar"><i></i></div></div></li>`).join("");
-  $("#log").innerHTML = ""; $("#logN").textContent = "0";
-  $("#anMap").innerHTML = mapSVG("amap", { labels: true });
-  $$("#amap .dm").forEach(g => { g.style.opacity = "0"; g.style.animation = "none"; });
-  $("#kMed").style.opacity = 0; $("#anDeaths").textContent = "0 / 9";
-  $("#tip").textContent = TIPS[0];
+  $("#log").innerHTML = ""; $("#logN").textContent = `0 / ${nObs}`;
+  $("#anMap").innerHTML = mapSVG("amap");
+  $$("#amap .mk").forEach(g => { g.style.opacity = "0"; g.style.animation = "none"; });
+  $("#anDeaths").textContent = `0 / ${R.allDeaths.length} в выборке`;
 }
-function startAnalysis(name = D.match.file, size = 0) {
-  stopAnalysis(); closeModal(); modal.classList.remove("is-open");
-  buildAnalysisUI(name);
-  show("analysis");
-  A = { p: 0, dur: 60 + Math.random() * 60, speed: 1, last: performance.now(), logI: 0, deathsShown: 0, tipI: 0, tipAt: 0, done: false };
-  gather.reset();
-  A.raf = requestAnimationFrame(tick);
+function startAnalysis(name) {
+  stopAnalysis(); modal.classList.remove("is-open");
+  buildAnalysisUI(name); show("analysis");
+  A = { p: 0, dur: 60 + Math.random() * 60, speed: 1, last: performance.now(), logI: 0, shown: 0, done: false };
+  gather.reset(); A.raf = requestAnimationFrame(tick);
 }
 function stopAnalysis() { if (A) { cancelAnimationFrame(A.raf); clearTimeout(A.to); A = null; } }
 function tick(now) {
   if (!A) return;
   const dt = Math.min(.1, (now - A.last) / 1000); A.last = now;
-  // неровная скорость, как у реального пайплайна
   const wob = .65 + .7 * (.5 + .5 * Math.sin(now / 900) * Math.sin(now / 2300 + 1));
   A.p = Math.min(1, A.p + dt / A.dur * A.speed * wob);
   renderAnalysis(A.p, now);
@@ -944,242 +1249,270 @@ function renderAnalysis(p, now) {
   $("#pbar").style.transform = `scaleX(${p})`;
   const left = (1 - p) * A.dur / Math.max(.5, A.speed * .95);
   $("#eta").textContent = p >= 1 ? "готово" : left < 8 ? "несколько секунд" : `≈ ${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, "0")}`;
+  let nowTxt = "";
   $$("#steps .step").forEach((el, i) => {
     const [a, b] = SB[i], q = clamp((p - a) / (b - a), 0, 1);
     el.classList.toggle("is-done", q >= 1); el.classList.toggle("is-active", q > 0 && q < 1);
     $(".sb", el).textContent = q >= 1 ? STEPS[i].done : q > 0 ? STEPS[i].sub(q) : "";
     $(".bar i", el).style.transform = `scaleX(${q})`;
+    if (q > 0 && q < 1) nowTxt = STEPS[i].name;
   });
+  $("#anNow").textContent = nowTxt;
   const ol = $("#log");
   while (A.logI < LOG.length && LOG[A.logI][0] <= p) {
-    const [, t, s, cls] = LOG[A.logI++]; const li = document.createElement("li"); if (cls) li.className = cls;
-    li.innerHTML = `<time>${t}</time><span>${s}</span>`; ol.appendChild(li); while (ol.children.length > 14) ol.firstChild.remove();
-    $("#logN").textContent = A.logI;
-    if (cls === "hit" && /^\d\d:\d\d$/.test(t)) {
-      const g = $(`#amap .dm[data-t="${t}"]`);
-      if (g && g.style.opacity === "0") { g.style.opacity = ""; g.style.animation = `pop .5s var(--ease-out) forwards`; A.deathsShown++; $("#anDeaths").textContent = `${A.deathsShown} / 9`; }
-    }
+    const [, t, s, cls, id] = LOG[A.logI++]; const li = document.createElement("li"); if (cls) li.className = cls;
+    const [tm, ck] = t.split("|");
+    li.innerHTML = `<time>${tm}${ck ? `<sup>${ck}</sup>` : ""}</time><span>${s}</span>`; ol.appendChild(li); while (ol.children.length > 15) ol.firstChild.remove();
+    if (id) { A.obsN = (A.obsN || 0) + 1; $("#logN").textContent = `${A.obsN} / ${nObs}`; }
+    const g = id && $(`#amap .mk[data-ev="${id}"]`);
+    if (g && g.style.opacity === "0") { g.style.opacity = ""; g.style.animation = "pop .5s var(--ease-out) forwards"; A.shown++; $("#anDeaths").textContent = `${A.shown} / ${R.allDeaths.length} в выборке`; }
   }
-  if (p > SB[2][0] + .02) $("#kMed").style.opacity = 1;
-  if (now - A.tipAt > 9000) { A.tipAt = now; const el = $("#tip"); el.style.opacity = 0; setTimeout(() => { el.textContent = TIPS[A ? (A.tipI = (A.tipI + 1) % TIPS.length) : 0]; el.style.opacity = 1; }, 350); }
   gather.draw(p, now);
 }
-/* точки, собирающиеся в график */
 const gather = {
   cv: $("#gather"), dots: [],
   reset() {
     this.dots = []; this.w = 0;
-    for (let i = 0; i <= 340; i++) this.dots.push({ m: i / 10, fx: Math.random(), fy: Math.random(), ph: Math.random() * 6.28, j: (Math.random() - .5) * 4, med: false });
-    for (let i = 0; i <= 170; i++) this.dots.push({ m: i / 5, fx: Math.random(), fy: Math.random(), ph: Math.random() * 6.28, j: 0, med: true });
+    for (let i = 0; i <= 380; i++) this.dots.push({ m: i / 10, fx: Math.random(), fy: Math.random(), ph: Math.random() * 6.28, j: (Math.random() - .5) * 4, ref: false });
+    for (let i = 0; i <= 190; i++) this.dots.push({ m: i / 5, fx: Math.random(), fy: Math.random(), ph: Math.random() * 6.28, j: 0, ref: true });
   },
   size() {
     const r = this.cv.getBoundingClientRect(); if (!r.width) return false;
-    if (r.width !== this.w || r.height !== this.h) {
-      const dpr = Math.min(2, devicePixelRatio || 1); this.w = r.width; this.h = r.height; this.dpr = dpr;
-      this.cv.width = this.w * dpr; this.cv.height = this.h * dpr;
-    }
+    if (r.width !== this.w || r.height !== this.h) { const dpr = Math.min(2, devicePixelRatio || 1); this.w = r.width; this.h = r.height; this.dpr = dpr; this.cv.width = this.w * dpr; this.cv.height = this.h * dpr; }
     return true;
   },
-  pos(m, v) { const L = 40, R = 16, T = 40, B = 22; return [L + m / 34 * (this.w - L - R), this.h - B - v / 42000 * (this.h - T - B)]; },
+  pos(m, v) { const L = 6, Rr = 6, T = 40, B = 22; return [L + m / DUR * (this.w - L - Rr), this.h - B - v / CH.max * (this.h - T - B)]; },
   draw(p, now) {
     if (!this.size()) return;
     const c = this.cv.getContext("2d"); c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); c.clearRect(0, 0, this.w, this.h);
-    const t = now / 1000, q1 = clamp((p - SB[1][0]) / (SB[1][1] - SB[1][0]), 0, 1), q2 = clamp((p - SB[2][0]) / (SB[2][1] - SB[2][0]), 0, 1), q3 = clamp((p - SB[3][0]) / (SB[3][1] - SB[3][0]), 0, 1);
-    // оси
-    c.strokeStyle = "rgba(234,224,204,.1)"; c.lineWidth = 1; c.beginPath();
-    for (let v = 10000; v <= 40000; v += 10000) { const [, y] = this.pos(0, v); c.moveTo(40, y); c.lineTo(this.w - 16, y); } c.stroke();
+    const t = now / 1000, q1 = clamp((p - SB[1][0]) / (SB[1][1] - SB[1][0]), 0, 1), q2 = clamp((p - SB[2][0]) / (SB[2][1] - SB[2][0]), 0, 1);
     c.fillStyle = "rgba(163,156,142,.8)"; c.font = "11px 'JetBrains Mono', monospace";
-    for (let m = 0; m <= 30; m += 10) { const [x] = this.pos(m, 0); c.fillText(m + ":00", x - 12, this.h - 6); }
-    // зона отставания
-    if (q3 > 0) {
-      c.beginPath(); const Y = D.souls.you, M = D.souls.median;
-      M.forEach((v, i) => { const [x, y] = this.pos(i, v); i ? c.lineTo(x, y) : c.moveTo(x, y); });
-      for (let i = 34; i >= 0; i--) { const [x, y] = this.pos(i, Math.min(Y[i], M[i])); c.lineTo(x, y); }
-      c.fillStyle = `rgba(225,80,43,${.28 * easeOut(q3)})`; c.fill();
-    }
-    const fig = new Path2D(), med = new Path2D();
+    for (let m = 0; m <= 30; m += 10) { const [x] = this.pos(m, 0); c.fillText(m + ":00", x, this.h - 6); }
+    const you = new Path2D(), ref = new Path2D();
     for (const d of this.dots) {
-      const src = d.med ? D.souls.median : D.souls.you, [tx, ty] = this.pos(d.m, soulsAt(src, d.m));
-      const q = d.med ? q2 : q1, s = easeOut(clamp((q * 34 - d.m) / 4 + (q >= 1 ? 1 : 0), 0, 1));
-      const fx = 40 + d.fx * (this.w - 56) + Math.sin(t * .8 + d.ph) * 6, fy = 36 + d.fy * (this.h - 60) + Math.cos(t * .7 + d.ph) * 6;
-      const x = lerp(fx, tx, s), y = lerp(fy, ty + d.j, s), r = d.med ? lerp(1, 1.3, s) : lerp(1.3, 2.1, s);
-      const P = d.med ? med : fig; P.moveTo(x + r, y); P.arc(x, y, r, 0, 6.283);
+      if (d.m > DUR) continue;
+      const src = d.ref ? SOULS.ref : SOULS.you, [tx, ty] = this.pos(d.m, soulsAt(src, d.m));
+      const q = d.ref ? q2 : q1, s = easeOut(clamp((q * DUR - d.m) / 4 + (q >= 1 ? 1 : 0), 0, 1));
+      const fx = 10 + d.fx * (this.w - 20) + Math.sin(t * .8 + d.ph) * 6, fy = 36 + d.fy * (this.h - 60) + Math.cos(t * .7 + d.ph) * 6;
+      const x = lerp(fx, tx, s), y = lerp(fy, ty + d.j, s), r = d.ref ? lerp(1, 1.3, s) : lerp(1.3, 2.1, s);
+      const P = d.ref ? ref : you; P.moveTo(x + r, y); P.arc(x, y, r, 0, 6.283);
     }
-    c.fillStyle = "rgba(163,156,142,.75)"; c.fill(med);
-    c.fillStyle = "#EAE0CC"; c.fill(fig);
-    // смерти на графике
-    if (q1 > 0) D.deaths.forEach(d => { const m = toMin(d.t); if (q1 * 34 < m) return; const [x, y] = this.pos(m, soulsAt(D.souls.you, m)); c.beginPath(); c.arc(x, y, 4.5, 0, 6.283); c.fillStyle = "#E1502B"; c.fill(); c.lineWidth = 2; c.strokeStyle = "#1b1a18"; c.stroke(); });
+    c.fillStyle = "rgba(163,156,142,.7)"; c.fill(ref); c.fillStyle = "#EAE0CC"; c.fill(you);
+    if (q1 > 0) R.allDeaths.forEach(o => { const m = o.time_s / 60; if (q1 * DUR < m) return; const [x, y] = this.pos(m, soulsAt(SOULS.you, m)); c.beginPath(); c.arc(x, y, 4.5, 0, 6.283); c.fillStyle = "#E1502B"; c.fill(); c.lineWidth = 2; c.strokeStyle = "#141414"; c.stroke(); });
   }
 };
 
-/* ----------------------------- 3. REPORT ----------------------------- */
-let reportBuilt = false, rhFig = null;
+/* ----------------------------- 3. ДОСЬЕ ----------------------------- */
+let reportBuilt = false;
+const ck = `<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+function stampSVG(n, label) {
+  const ring = `ДЕЛО №${F.match.match_id} · COACHBRO · РАЗБОР МАТЧА · `;
+  return `<svg viewBox="0 0 240 240" role="img" aria-label="${n} ${label}"><defs><path id="ringP" d="M120 120 m-96 0 a96 96 0 1 1 192 0 a96 96 0 1 1 -192 0"/></defs>
+    <circle cx="120" cy="120" r="114" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="120" cy="120" r="80" fill="none" stroke="currentColor" stroke-width="2"/>
+    <text class="ring"><textPath href="#ringP" textLength="596" lengthAdjust="spacing">${ring}</textPath></text>
+    <text class="big" x="120" y="146" text-anchor="middle">${n}</text><text class="sm" x="120" y="172" text-anchor="middle">${label}</text></svg>`;
+}
 function buildReport() {
   if (reportBuilt) return; reportBuilt = true;
-  const m = D.match, k = m.kda;
-  const metric = mt => {
-    const mx = Math.max(mt.you, mt.them);
-    return `<div class="metric"><div class="ml">${mt.label}</div>
-      <div class="mv"><div><span class="vs">ты</span><span class="you">${nb(mt.youTxt)}</span></div><div><span class="vs">${D.match.rankAbove.toLowerCase()}</span><span class="them">${nb(mt.themTxt)}</span></div></div>
-      <div class="bars"><div class="br you"><span>ты</span><span class="t"><i style="--w:${(mt.you / mx).toFixed(3)}"></i></span></div>
-      <div class="br them"><span>${D.match.rankAbove.toLowerCase()}</span><span class="t"><i style="--w:${(mt.them / mx).toFixed(3)}"></i></span></div></div>
-      <div class="delta">${mt.delta}</div></div>`;
-  };
-  const chips = ts => ts.map(t => `<button class="chip" data-t="${t}" aria-label="Показать момент ${t} на графике и карте">${t}</button>`).join("");
+  const m = F.match, rp = R.repeat, fi = R.fight, ps = R.positive, lane = R.lane;
+  const src = portrait(PL.hero, "card");
+  const ep = rp.episodes, link = F.sources.deadunlock.url;
+  const deadSet = new Set(fi ? fi.group.map(o => o.victim_hero) : []);
+  const fightTimes = fi ? Object.fromEntries(fi.group.map(o => [o.victim_hero, o])) : {};
+  const thesis = `Линию ты не проиграл: к ${mmss(lane.end_time_s)} у вас с ${lane.ally_hero} около <em>+${nf(lane.lead_souls_approx)}</em> душ. Матч ушёл в стычках: ${rp.total ?? ep.length} тяжёлых ударов парировано, а в ${mmss(fi.summary.time_s)} одна ${fi.summary.ability} забрала <em>четверых</em>.`;
   $("#reportBody").innerHTML = `
-  <section class="rh">
-    <div class="rh-art" aria-hidden="true"><canvas id="rhCanvas"></canvas></div>
+  <div class="mode"><span>Демо на сохранённых данных · ${F.observations.length} наблюдений · без запросов к API</span><span>DU — часы Deadunlock · TL — часы Tracklock</span></div>
+  <section class="case">
+    <div class="arch rv">${src ? `<img src="${src}" alt="${PL.hero}">` : `<b>${initials(PL.hero)}</b>`}</div>
     <div class="rv">
-      <div class="rh-k"><span class="res">● ${m.result}</span><span>${m.date}</span><span>${m.mode}</span><span>матч #${m.id}</span></div>
-      <h1>${m.hero}</h1>
-      <dl class="stats">
-        <div class="stat"><dt>Длительность</dt><dd>${m.duration}</dd></div>
-        <div class="stat"><dt>Ранг</dt><dd>${m.rank}</dd></div>
-        <div class="stat"><dt>K / D / A</dt><dd>${k[0]} / <span style="color:var(--flame)">${k[1]}</span> / ${k[2]}</dd></div>
-        <div class="stat"><dt>Души</dt><dd>${m.souls}</dd></div>
-        <div class="stat"><dt>Линия</dt><dd>${m.lane} · vs ${m.laneVs}</dd></div>
+      <h1>${PL.hero}</h1>
+      <p class="pl"><b>${PL.name}</b> · ${PL.team}</p>
+      <div class="ttl"><span class="res">Поражение</span><span>${m.mode}</span><span>матч ${m.match_id}</span><span>победа ${m.winner}</span></div>
+      <dl class="facts">
+        <div><dt>Длительность</dt><dd>${mmss(m.duration_s)}</dd></div>
+        <div><dt>K / D / A</dt><dd>${PL.kills} / <span style="color:var(--flame)">${PL.deaths}</span> / ${PL.assists}</dd></div>
+        <div><dt>Души</dt><dd>${nf(PL.souls)}</dd></div>
+        <div><dt>Линия до ${mmss(lane.end_time_s)}</dt><dd>с ${lane.ally_hero} против ${lane.enemy_heroes.join(" и ")}</dd></div>
       </dl>
     </div>
-    <div class="score rv" aria-label="Оценка матча ${m.score} из 100">
-      <svg viewBox="0 0 200 200"><circle class="bg" cx="100" cy="100" r="94"/><circle class="fg" id="arc" cx="100" cy="100" r="94" stroke-dasharray="590.6" stroke-dashoffset="590.6"/></svg>
-      <div class="v"><span id="scoreV">0</span><small>оценка из 100</small></div>
-    </div>
+    <div class="stamp rv">${stampSVG(rp.total ?? ep.length, "ПАРИРОВАНИЙ")}</div>
   </section>
-  <section class="thesis rv"><div class="tag">Почему проиграл</div><p>${nb(D.thesis)}</p></section>
+  <div class="deco"></div>
+  <section class="thesis rv"><p>${thesis}</p></section>
 
-  <div class="sec-h rv"><span class="n">01 — 03</span><h2>Три главные ошибки</h2><p class="aside">По приоритету: сначала то, что стоило больше всего. Нажми на таймкод — покажем момент на графике и карте.</p></div>
-  <div class="mists">
-  ${D.mistakes.map(mi => `<article class="mist" id="m${mi.n}">
-    <div><div class="idx">${mi.n}</div><div class="cat">${icon(mi.icon)}${mi.cat}</div></div>
-    <div><h3>${mi.title}</h3><div class="chips">${chips(mi.times)}</div>
-      <div class="cols"><div><h4>Что произошло</h4><p>${nb(mi.what)}</p></div><div><h4>Почему это ошибка</h4><p>${nb(mi.why)}</p></div><div class="do"><h4>Что делать в следующий раз</h4><p>${nb(mi.fix)}</p></div></div></div>
-    ${metric(mi.metric)}
-  </article>`).join("")}
-  </div>
-  <div class="extra rv"><span class="k">ещё найдено</span><div><span style="display:flex;gap:.5rem;align-items:center;color:var(--amber)">${icon(D.extra.icon)}<span class="mono" style="font-size:.85rem">${D.extra.cat}</span></span><strong>${D.extra.text}</strong>${chips(D.extra.times)}<span>${D.extra.note}</span></div></div>
+  <div class="sh rv" style="padding-top:2.2rem"><h2>Улики</h2><p>Нажми на таймкод — покажем момент на графике и карте.</p></div>
+  <div class="deco"></div>
 
-  <div class="sec-h rv" id="evidence"><span class="n">доказательства</span><h2>Где именно</h2><p class="aside">Все 9 смертей — на графике душ и на карте. Наведи на точку, чтобы увидеть момент.</p></div>
+  <article class="ev ev1" id="m01">
+    <header class="ev-h"><div><span class="ev-n">01</span><p class="ev-cat">${icon("crossed-swords")}Ближний бой</p></div><div><h3>${rp.confirmed ? "Твои тяжёлые удары читаются" : "Повтор не подтверждён"}</h3></div></header>
+    <p class="lead">За матч соперники парировали <b class="num">${rp.total ?? ep.length}</b> тяжёлых ударов ${PL.hero}. Вот два эпизода с таймкодами.</p>
+    <div class="exhibits">${ep.map((o, i) => `<figure class="exh">${med(o.parry_actor_hero, { size: "l" })}<figcaption>
+      <div class="lt">Улика ${i ? "Б" : "А"}</div>${tcBtn(o, "nosup")}
+      <p>${o.parry_actor_hero} парировал тяжёлый удар ${o.attack_actor_hero}.</p><span class="ck">${COPY.clockRu[clockOf(o)]}</span></figcaption></figure>`).join("")}</div>
+    <div class="cols2">
+      <div><h4>Почему это ошибка</h4><p>Парирование оглушает самого Abrams и открывает его под ответ. Шесть раз соперник видел замах заранее: удар шёл по свободной цели, без контроля перед ним.</p></div>
+      <div class="do"><h4>Что делать в следующей стычке</h4><p>Сначала найди окно после стана. Пока цель свободна, используй короткий выстрел или смени позицию, чтобы подготовить контроль, и только потом бей тяжёлым.</p></div>
+    </div>
+  </article>
+
+  ${fi ? `<article class="ev ev2" id="m02">
+    <header class="ev-h"><div><span class="ev-n">02</span><p class="ev-cat">${icon("skull-crossed-bones")}Командный бой</p></div><div><h3>Одна ${fi.summary.ability} — четверо погибших</h3></div></header>
+    <div class="grid">
+      <div>
+        <p class="lead" style="margin-top:0">Перед смертью ${PL.hero} в ${tcBtn(fi.summary)} ульта ${fi.summary.enemy_hero} накрыла ${fi.summary.affected_heroes.join(", ")}.</p>
+        <div class="cols2" style="grid-template-columns:1fr;gap:1.8rem">
+          <div><h4>Почему это ошибка</h4><p>По Tracklock все четверо из ${PL.team} погибли за одну секунду, ${mmss(fi.span[0])}–${mmss(fi.span[1])}. Через ${fi.objAfter ? fi.objAfter.time_s - fi.span[1] : "—"} секунд, в ${fi.objAfter ? mmss(fi.objAfter.time_s) : "—"}, Mid Boss${fi.objAfter && fi.objAfter.reward ? " с " + fi.objAfter.reward : ""} забрала ${fi.objAfter ? fi.objAfter.team : "другая команда"}. Драка решила объект.</p></div>
+          <div class="do"><h4>Что делать</h4><p>Если ${fi.summary.ability} у ${fi.summary.enemy_hero} готова, подходи с другого угла, чтобы ему пришлось выбирать между тобой и саппортами.</p></div>
+        </div>
+      </div>
+      <div class="fight">
+        <div class="src">${med(fi.summary.enemy_hero, { size: "l" })}<span class="nm">${fi.summary.enemy_hero}</span><span class="ab">${fi.summary.ability} · ${mmss(fi.summary.time_s)} DU</span></div>
+        <svg class="rays" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M200 0 L50 60"/><path d="M200 0 L150 60"/><path d="M200 0 L250 60"/><path d="M200 0 L350 60"/></svg>
+        <div class="row">${fi.summary.affected_heroes.map(h => `<div class="who">${med(h, { dead: deadSet.has(h) })}<span class="nm">${h}</span><span class="tm">${fightTimes[h] ? mmss(fightTimes[h].time_s) + " TL" : ""}</span></div>`).join("")}</div>
+        <div class="aside"><span>${fi.excluded.map(o => `<b>${o.victim_hero}</b> <span class="mono">${mmss(o.time_s)} TL</span> — другая команда, в эту драку не засчитан`).join("; ")}</span></div>
+      </div>
+    </div>
+  </article>` : ""}
+
+  <article class="ev ev3" id="m03">
+    <div><span class="ev-n">03</span><p class="ev-cat" style="margin-top:1rem">${icon("compass")}Линия</p></div>
+    <div>
+      <h3>${R.early.length === 2 ? "Две ранние смерти" : "Ранние смерти"} от ${[...new Set(R.early.map(o => o.killer_hero))].join(" и ")}</h3>
+      <div class="times">${R.early.map(o => tcBtn(o)).join("")}<a class="ext" href="${link}" target="_blank" rel="noopener">Открыть реплей в Deadunlock ↗</a></div>
+      <p>Для этих эпизодов есть только киллфид, поэтому причину мы не называем — проверь по реплею. Линия при этом не проиграна: к ${mmss(lane.end_time_s)} у ${PL.hero} и ${lane.ally_hero} около +${nf(lane.lead_souls_approx)} душ против ${lane.enemy_heroes.join(" и ")}.</p>
+    </div>
+    <div class="side"><span class="status">Причина не установлена</span></div>
+  </article>
+
+  ${ps ? `<div class="sh rv"><h2>Что повторять</h2><p>Тот же принцип, что в улике 01, но сработавший.</p></div>
+  <section class="good rv">
+    <div class="pair">${med(PL.hero, { size: "l" })}<svg viewBox="0 0 64 24" aria-hidden="true"><path d="M2 12h56m-8-8 8 8-8 8"/></svg>${med(ps.fin.target_hero, { size: "l", dead: true })}</div>
+    <div>
+      <h3>${ps.fin.control_ability} → добивание ${tcBtn(ps.fin)}</h3>
+      <p>${ps.ctx ? `Mid Boss уже взят командой в ${mmss(ps.ctx.time_s)}. ` : ""}Через ${ps.ctx ? ps.fin.time_s - ps.ctx.time_s : "—"} секунд ${PL.hero} ловит ${ps.fin.target_hero} через ${ps.fin.control_ability} и добивает в ближнем бою. Контроль создал окно — удар уже нечем парировать. В отчёте Deadunlock удар указан как ближняя атака без уточнения типа.</p>
+      <div class="ctx"><span>контекст: ${ps.ctx ? `Mid Boss ${mmss(ps.ctx.time_s)} DU` : "—"}</span><code class="mono">${ps.fin.id}</code></div>
+    </div>
+  </section>` : ""}
+
+  <div class="sh rv" id="evidence"><h2>Где именно</h2><p>Смерти ${PL.hero} из выборки (${R.allDeaths.length} из ${PL.deaths}), парирования и удачный эпизод.</p></div>
   <div class="evidence">
-    <div class="card rv"><div class="card-h"><h3>Души по минутам</h3><div class="legend"><span><i style="background:var(--cream)"></i>ты</span><span><i class="dash"></i>${D.match.rankAbove}, медиана</span><span><i class="gap"></i>отставание</span><span><i class="dd"></i>смерть</span></div></div>${chartSVG()}</div>
-    <div class="card rv"><div class="card-h"><h3>Карта смертей</h3><div class="legend"><span><i class="dd"></i>смерть</span><span><i class="gap" style="background:radial-gradient(circle,rgba(234,224,204,.5) 1px,transparent 1.5px) 0 0/4px 4px"></i>чужая половина</span></div></div>${mapSVG("rmap")}
-      <div class="map-note"><span>6 из 9 смертей — за рекой</span><span>схема условная, не масштаб</span></div></div>
+    <figure class="rv"><div class="fig-h"><h3>Души по минутам</h3><div class="legend"><span><i style="background:var(--cream)"></i>ты</span><span><i class="dash"></i>ориентир</span><span><i class="gap"></i>отставание</span><span><i class="dd"></i>смерть</span><span><i class="pp"></i>парирование, добивание</span></div></div>
+      ${chartSVG()}<figcaption class="fig-note">Форма кривой — иллюстрация: в данных есть только итог ${nf(PL.souls)} и +${nf(lane.lead_souls_approx)} на линии к ${mmss(lane.end_time_s)}. Отметки стоят по своим часам, DU и TL.</figcaption></figure>
+    <figure class="rv"><div class="fig-h"><h3>Карта смертей</h3><div class="legend"><span><i class="dd"></i>смерть</span></div></div>
+      ${mapSVG("rmap")}<figcaption class="fig-note">Позиции условные — координат в данных нет. Время и убийца — по Tracklock.</figcaption></figure>
   </div>
 
   <div class="lower">
     <section class="plan rv" aria-labelledby="planH">
-      <div class="ph"><h2 id="planH">План на следующие 3 матча</h2><span class="cnt"><b id="planN">0</b> / 3 выполнено</span></div>
-      ${D.plan.map((t, i) => `<button class="task" aria-pressed="false" data-i="${i}"><span class="bx"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-        <span><h4>${t.title}</h4><p>${nb(t.detail)}</p></span><span class="tg"><small>${t.targetSub}</small>${t.target}</span></button>`).join("")}
-      <div class="foot">${icon("whistle")}Следующий отчёт сравнит тебя с этими целями.</div>
-    </section>
-    <section class="card prog rv" id="prog" aria-labelledby="progH">
-      <h3 id="progH">Прогресс: ошибка 01</h3>
-      <p class="sub">${D.progress.label}, последние 10 матчей. <span style="color:var(--amber)">Пунктир — ранг выше (1,2)</span></p>
-      ${progSVG()}
-      <div class="verdict"><span class="big">10/10</span><p>Ошибка 01 была в каждом из последних 10 матчей — в среднем 4,4 раза за игру. У ранга выше — 1,2. Это привычка, а не случайность, поэтому она первая в плане.</p></div>
+      <div class="ph"><h2 id="planH">Предписание на 3 матча</h2><span class="cnt"><b id="planN">0</b> / 3 выполнено</span></div>
+      ${[
+        ["Тяжёлый удар — только в окно стана", "Против героев проведи первые три тяжёлых удара так, чтобы минимум два попали во время подтверждённого стана. При пересмотре отметь для каждой попытки, был ли стан активен. Меньше трёх попыток — «мало данных».", "2 из 3", "тяжёлых в окно стана"],
+        [`${fi ? fi.summary.ability : "Ульта"} готова — не стой в куче`, `Пока у ${fi ? fi.summary.enemy_hero : "соперника"} есть ульта, заходи с другого угла и не собирайся с саппортами в одной точке.`, "ни одной", "драки, где ульта накрывает тебя и ≥ 2 союзников"],
+        [`Ранняя игра против ${[...new Set(R.early.map(o => o.killer_hero))].join(" и ")}`, "Сначала пересмотри 07:25 и 10:19 и найди причину. В следующем матче держи дистанцию до его захвата.", "ни одной", "смерти от него до 10:00"]
+      ].map((t, i) => `<button class="task" aria-pressed="false" data-i="${i}"><span class="bx">${ck}</span><span><h4>${t[0]}</h4><p>${t[1]}</p></span><span class="tg">${t[2]}<small>${t[3]}</small></span></button>`).join("")}
+      <p class="foot">Сейчас: <b>${rp.total ?? ep.length} парирований</b> за матч. Следующий разбор сравнит тебя с этими целями и покажет прогресс по улике 01.</p>
     </section>
   </div>
+
+  <div class="sh rv"><h2>Свидетели</h2><p>Откуда каждый факт. ID наблюдений — для проверки.</p></div>
+  <div class="deco"></div>
+  <div class="wit rv">
+    <div><h3>Deadunlock<span>готовый отчёт · часы DU</span></h3><p>Парирования, удачный эпизод, сводка драки и общее число парирований.</p>
+      <ul>${[...R.used].filter(id => id.startsWith("du_")).map(id => `<li>${id}</li>`).join("")}</ul>
+      <div class="links"><a class="ext" href="${F.sources.deadunlock.url}" target="_blank" rel="noopener">Разбор ${PL.hero} ↗</a></div></div>
+    <div><h3>Tracklock<span>открытый таймлайн · часы TL</span></h3><p>Смерти, объекты, счёт матча и сводка линии.</p>
+      <ul>${[...R.used].filter(id => id.startsWith("tl_")).map(id => `<li>${id}</li>`).join("")}</ul>
+      <div class="links"><a class="ext" href="${F.sources.tracklock_timeline.url}" target="_blank" rel="noopener">Таймлайн ↗</a><a class="ext" href="${F.sources.tracklock_scoreboard.url}" target="_blank" rel="noopener">Карточка матча ↗</a><a class="ext" href="${F.sources.tracklock_lanes.url}" target="_blank" rel="noopener">Линии ↗</a></div></div>
+  </div>
+
   <div class="r-end">
-    <div class="mono" style="color:var(--grey);font-size:.9rem">Отчёт готов за 1:42 · 18 432 события · сравнение с 2 140 матчами</div>
+    <span class="mono" style="color:var(--grey);font-size:.9rem">Матч ${m.match_id} · ${PL.name} · ${PL.hero}</span>
     <div class="gr"><button class="btn btn-ghost" data-go2="cabinet">${icon("upgrade")}Открыть кабинет</button><button class="btn btn-solid" data-go2="upload">${icon("crosshair-arrow")}Разобрать новый реплей</button></div>
   </div>
-  <p class="credits">Иконки персонажей и категорий — <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a> (Lorc, Delapouite), CC BY 3.0. Герои, ранги, предметы и цифры вымышлены.</p>`;
-  // интерактив
+  <p class="credits">${PORTRAITS ? "Deadlock, герои и их портреты © Valve Corporation. CoachBro не связан с Valve. " : ""}Иконки — <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a> (Lorc, Delapouite), CC BY 3.0. Данные матча — публичные наблюдения Deadunlock и Tracklock. Кривая душ и позиции на карте — иллюстрация.</p>`;
+
   bindChartHover($("#chart"));
-  $$("#reportBody .chip").forEach(b => b.addEventListener("click", () => focusDeath(b.dataset.t)));
-  $$("#reportBody .dm").forEach(g => {
+  $$("#reportBody .tc").forEach(b => b.addEventListener("click", () => focusEv(b.dataset.ev)));
+  $$("#reportBody .mk").forEach(g => {
     g.addEventListener("mouseenter", () => g.parentNode.appendChild(g));
-    g.addEventListener("click", () => focusDeath(g.dataset.t, false));
-    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); focusDeath(g.dataset.t, false); } });
+    g.addEventListener("click", () => focusEv(g.dataset.ev, false));
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); focusEv(g.dataset.ev, false); } });
   });
   $$("#reportBody .task").forEach(b => b.addEventListener("click", () => {
     b.classList.toggle("done"); b.setAttribute("aria-pressed", b.classList.contains("done"));
     $("#planN").textContent = $$("#reportBody .task.done").length;
   }));
   $$("#reportBody [data-go2]").forEach(b => b.addEventListener("click", () => b.dataset.go2 === "upload" ? resetDemo() : show(b.dataset.go2)));
-  rhFig = new Halftone($("#rhCanvas"), { iconName: D.match.heroIcon, spacing: 6, animate: false, halo: true, scale: 1 });
 }
-function progSVG() {
-  const V = D.progress.values, W = 600, H = 250, b = 28, bw = 38, gap = (W - 20 - bw * 10) / 9, mx = 7;
-  const y = v => H - b - v / mx * (H - b - 20);
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Столбики по 10 матчам">`;
-  V.forEach((v, i) => { const x = 10 + i * (bw + gap); const cur = i === V.length - 1;
-    s += `<rect class="b${cur ? " cur" : ""}" x="${x}" y="${y(v)}" width="${bw}" height="${H - b - y(v)}" rx="2" style="transition-delay:${i * 60}ms"/>
-      <text class="v" x="${x + bw / 2}" y="${y(v) - 8}" text-anchor="middle">${v}</text>
-      <text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle">${cur ? "этот" : "−" + (V.length - 1 - i)}</text>`; });
-  const ry = y(D.progress.rankAbove);
-  s += `<g class="ref"><line x1="0" x2="${W}" y1="${ry}" y2="${ry}"/></g></svg>`;
-  return s;
+function progSVG(v) {
+  const W = 600, H = 250, b = 28, bw = 38, gap = (W - 20 - bw * 10) / 9, mx = 8;
+  const y = q => H - b - q / mx * (H - b - 20);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Этот матч: ${v} парирований, предыдущих матчей нет">`;
+  for (let i = 0; i < 10; i++) {
+    const x = 10 + i * (bw + gap), cur = i === 9;
+    s += cur ? `<rect class="b" x="${x}" y="${y(v)}" width="${bw}" height="${H - b - y(v)}"/><text class="v" x="${x + bw / 2}" y="${y(v) - 10}" text-anchor="middle">${v}</text>`
+             : `<rect class="empty" x="${x}" y="${y(2)}" width="${bw}" height="${H - b - y(2)}"/><text x="${x + bw / 2}" y="${y(2) - 10}" text-anchor="middle">—</text>`;
+    s += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle">${cur ? "этот" : "−" + (9 - i)}</text>`;
+  }
+  return s + "</svg>";
 }
 let io = null;
 function reportIntro() {
-  // сброс и повтор анимаций входа
-  const score = $("#scoreV"), arc = $("#arc"), chart = $("#chart"), rmap = $("#rmap");
-  $$("#report .rv, #report .mist, #prog").forEach(el => el.classList.remove("in"));
+  const chart = $("#chart"), rmap = $("#rmap");
+  $$("#report .rv, #report .ev").forEach(el => el.classList.remove("in"));
   chart.classList.remove("drawn"); rmap.classList.remove("show"); $("#clipRect").setAttribute("width", 0);
-  $$("#report .chip.is-on").forEach(c => c.classList.remove("is-on")); $$("#report .dm.is-focus").forEach(c => c.classList.remove("is-focus"));
-  if (rhFig) rhFig.build();
-  const dur = reduce ? 0 : 1600;
-  countUp(score, D.match.score, dur);
-  animate(dur, k => arc.setAttribute("stroke-dashoffset", 590.6 * (1 - D.match.score / 100 * easeOut(k))));
-  if (window.gsap && !reduce) {
-    gsap.fromTo("#rhCanvas", { opacity: 0, scale: .96 }, { opacity: 1, scale: 1, duration: 1.2, ease: "expo.out" });
-  }
+  $$("#report .tc.is-on").forEach(c => c.classList.remove("is-on")); $$("#report .mk.is-focus").forEach(c => c.classList.remove("is-focus"));
+  if (window.gsap && !reduce) gsap.fromTo("#report .stamp", { scale: 1.5, opacity: 0, rotate: -20 }, { scale: 1, opacity: .92, rotate: -9, duration: .55, ease: "back.out(1.6)", delay: .7 });
   if (io) io.disconnect();
   io = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return; const el = e.target; el.classList.add("in"); io.unobserve(el);
     if (el.contains(chart) && !chart.classList.contains("drawn")) { chart.classList.add("drawn"); animate(reduce ? 0 : 1800, k => $("#clipRect").setAttribute("width", CH.w * easeOut(k))); }
     if (el.contains(rmap)) rmap.classList.add("show");
-  }), { threshold: .18 });
-  $$("#report .rv, #report .mist, #prog").forEach(el => io.observe(el));
+  }), { threshold: .15 });
+  $$("#report .rv, #report .ev").forEach(el => io.observe(el));
 }
 function animate(dur, fn) { if (!dur) { fn(1); return; } const t0 = performance.now(); const f = now => { const k = clamp((now - t0) / dur, 0, 1); fn(k); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
-function countUp(el, to, dur, fmt = v => Math.round(v)) { animate(dur, k => el.textContent = fmt(to * easeOut(k))); }
-function focusDeath(t, scroll = true) {
-  $$("#report .dm").forEach(g => { const on = g.dataset.t === t; g.classList.toggle("is-focus", on); if (on) g.parentNode.appendChild(g); });
-  $$("#report .chip").forEach(c => c.classList.toggle("is-on", c.dataset.t === t));
+function focusEv(id, scroll = true) {
+  const ids = new Set([id, ...(LINK[id] || [])]);
+  $$("#report .mk").forEach(g => { const on = ids.has(g.dataset.ev); g.classList.toggle("is-focus", on); if (on) g.parentNode.appendChild(g); });
+  $$("#report .tc").forEach(c => c.classList.toggle("is-on", c.dataset.ev === id));
   const chart = $("#chart"), rmap = $("#rmap");
   chart.classList.add("drawn"); $("#clipRect").setAttribute("width", CH.w); rmap.classList.add("show");
-  $$("#evidence ~ .evidence .card").forEach(c => c.classList.add("in"));
+  $$("#report .evidence figure").forEach(c => c.classList.add("in"));
   if (scroll) document.getElementById("evidence").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
 }
 
-/* ----------------------------- 4. CABINET ----------------------------- */
+/* ----------------------------- 4. КАБИНЕТ ----------------------------- */
 let cabBuilt = false;
 function buildCabinet() {
   if (cabBuilt) return; cabBuilt = true;
-  const ck = `<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
   $("#cabBody").innerHTML = `
-  <div class="cab-h"><h1>Кабинет</h1><div class="who"><span class="av">${icon("cowled")}</span><span><b>Kestrel</b>Кобальт II · 12 отчётов · бесплатный тариф</span></div></div>
+  <div class="cab-h"><h1>Кабинет</h1><div class="me">${med(PL.hero)}<span><b>${PL.name}</b>Steam ${PL.steam_account_id} · бесплатный тариф</span></div></div>
   <div class="cab">
-    <section class="hist"><h2>История отчётов</h2>
-      ${D.history.map(h => `<button class="hrow" ${h.current ? 'data-open="1"' : 'data-old="1"'}>
-        <span class="av">${icon(h.icon)}</span><span><span class="hn">${h.hero}</span><br><span class="sub">${h.date} · <span class="res ${h.result}">${h.result === "win" ? "победа" : "поражение"}</span></span></span>
-        <span class="sub">оценка</span><span class="sc" style="color:${h.score < 55 ? "var(--flame)" : "var(--cream)"}">${h.score}</span>
-        <span class="tm">${h.top}</span><span class="arr">→</span></button>`).join("")}
+    <section><h2>Разборы</h2>
+      <button class="hrow" id="openRep">${med(PL.hero, { size: "s" })}
+        <span><span class="hn">${PL.hero} · матч ${F.match.match_id}</span><div class="sub">${F.match.mode} · <span class="res-loss">поражение</span> · ${mmss(F.match.duration_s)}</div><div class="tm">Улика 01: тяжёлые удары читаются</div></span>
+        <span class="sc">${R.repeat.total ?? "—"}<small>парирований</small></span><span class="arr">→</span></button>
+      <p class="empty-st">Пока это единственный разбор. Загрузи следующие матчи — здесь появится история и прогресс по каждой улике.</p>
     </section>
-    <section class="tiers"><h2>Тариф</h2>
+    <section><h2>Тариф</h2>
       <div class="tier pro">
-        <div class="tn"><span>CoachBro Pro</span><span>для тех, кто правда хочет расти</span></div>
-        <div class="price">349 ₽<small>/ мес</small></div>
-        <ul><li>${ck}<span>Безлимит отчётов — разбирай каждый матч</span></li><li>${ck}<span>Прогресс по каждой ошибке за 30 матчей</span></li><li>${ck}<span>Сравнение с любым рангом, не только следующим</span></li><li>${ck}<span>Приоритетная очередь — отчёт быстрее</span></li></ul>
+        <div class="tn">Бланк подписки · CoachBro Pro</div>
+        <div class="price"><span class="from">от</span>379 ₽<small>/ мес</small></div>
+        <ul><li>${ck}<span>Разбор каждого матча</span></li><li>${ck}<span>Прогресс по каждой улике за 30 матчей</span></li><li>${ck}<span>Сравнение с любым рангом</span></li><li>${ck}<span>Приоритетная очередь разбора</span></li></ul>
         <button class="btn" id="subBtn">${icon("upgrade")}Оформить Pro</button>
       </div>
-      <div class="tier free"><div><div class="tn"><span>Бесплатно</span></div><div class="price">0 ₽</div><p>2 отчёта в месяц · осталось 1</p></div><span class="mono" style="color:var(--amber);font-size:.85rem">текущий тариф</span></div>
+      <div class="tier free"><div><div class="tn">Бесплатно</div><div class="price">0 ₽</div><p>2 разбора в месяц · остался 1</p></div><span class="mono" style="color:var(--amber);font-size:.85rem">текущий тариф</span></div>
     </section>
   </div>`;
   $("#subBtn").addEventListener("click", () => toast("Прототип: оплата отключена — здесь откроется форма подписки"));
-  $$("#cabBody [data-open]").forEach(b => b.addEventListener("click", () => show("report")));
-  $$("#cabBody [data-old]").forEach(b => b.addEventListener("click", () => toast("В демо открывается только последний отчёт")));
+  $("#openRep").addEventListener("click", () => show("report"));
 }
 let toastT = 0;
 function toast(s) { $("#toastT").textContent = s; const t = $("#toast"); t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2800); }
 
-/* ----------------------------- HOTKEYS ----------------------------- */
-function resetDemo() {
-  stopAnalysis(); modal.classList.remove("is-open"); dragDepth = 0; setOver(false);
-  show("upload");
-}
+/* ----------------------------- ГОРЯЧИЕ КЛАВИШИ ----------------------------- */
+function resetDemo() { stopAnalysis(); modal.classList.remove("is-open"); dragDepth = 0; setOver(false); show("upload"); }
 window.addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key.toLowerCase();
@@ -1187,14 +1520,17 @@ window.addEventListener("keydown", e => {
   if (e.target.closest && e.target.closest("input,textarea")) return;
   if (k === "r" || k === "к") { e.preventDefault(); resetDemo(); }
   else if (k === "s" || k === "ы") { e.preventDefault(); stopAnalysis(); modal.classList.remove("is-open"); show("report"); }
-  else if (k === "h" || k === "р") { document.body.classList.toggle("show-keys"); }
+  else if (k === "h" || k === "р") document.body.classList.toggle("show-keys");
   else if ((k === "f" || k === "а") && A) { e.preventDefault(); A.speed = A.speed === 1 ? 10 : 1; }
 });
 
-/* ----------------------------- BOOT ----------------------------- */
-heroFig = new Halftone($("#heroCanvas"), { iconName: "cowled", spacing: 10, animate: true, halo: true, scale: .9 });
-const boot = () => heroIntro();
-if (window.gsap) boot(); else window.addEventListener("load", boot);
+/* ----------------------------- СТАРТ ----------------------------- */
+(() => {
+  const cv = $("#heroCanvas"), src = portrait(PL.hero, "card");
+  if (src) { const img = new Image(); img.src = src; heroFig = new Halftone(cv, { img, spacing: 8, animate: true, scale: 1 }); }
+  else heroFig = new Halftone(cv, { iconName: COPY.heroIcon[PL.hero], spacing: 10, animate: true, scale: .9 });
+})();
+if (window.gsap) heroIntro(); else window.addEventListener("load", heroIntro);
 })();
 </script>
 </body>
