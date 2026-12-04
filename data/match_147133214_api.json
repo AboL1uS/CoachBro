@@ -1,0 +1,2658 @@
+{
+ "duration": 2301,
+ "events": {
+  "key": [
+   {
+    "id": "lane",
+    "seconds": 540,
+    "time": "09:00",
+    "title": "Плюс на линии",
+    "detail": "Сумма нетворса Abrams и Mirage — 14 448. У Seven и Yamato — 12 523.",
+    "type": "Линия",
+    "kind": "key"
+   },
+   {
+    "id": "steal",
+    "seconds": 1036,
+    "time": "17:16",
+    "title": "Размен на Mid Boss",
+    "detail": "The Archmother добили босса. Rejuvenator перехватили The Hidden King.",
+    "type": "Mid Boss",
+    "kind": "objective"
+   },
+   {
+    "id": "own-boss",
+    "seconds": 1479,
+    "time": "24:39",
+    "title": "Mid Boss за The Hidden King",
+    "detail": "Команда забрала босса и Rejuvenator. К 27:48 пали оба Shrine соперников.",
+    "type": "Mid Boss",
+    "kind": "objective"
+   },
+   {
+    "id": "shrines",
+    "seconds": 1650,
+    "time": "27:30",
+    "title": "Убийство перед Shrine",
+    "detail": "Abrams убил Yamato. Первый Shrine пал через 6 секунд, второй — через 18 секунд.",
+    "type": "Давление на базу",
+    "kind": "key"
+   },
+   {
+    "id": "lead",
+    "seconds": 1800,
+    "time": "30:00",
+    "title": "Пик преимущества",
+    "detail": "У The Hidden King на 31 429 душ больше. Это максимальный перевес среди общих снимков.",
+    "type": "Экономика",
+    "kind": "key"
+   },
+   {
+    "id": "turn",
+    "seconds": 1831,
+    "time": "30:31–30:32",
+    "title": "Потеря четверых",
+    "detail": "Dynamo убил Abrams. В том же окне у The Hidden King погибли Paige, Rem и Vyper. Через 55 с The Archmother взяли Mid Boss.",
+    "type": "Перелом",
+    "kind": "loss"
+   },
+   {
+    "id": "enemy-boss",
+    "seconds": 1887,
+    "time": "31:27",
+    "title": "Mid Boss за The Archmother",
+    "detail": "Соперники добили босса и взяли Rejuvenator.",
+    "type": "Mid Boss",
+    "kind": "objective"
+   },
+   {
+    "id": "first-patron",
+    "seconds": 1903,
+    "time": "31:43",
+    "title": "Пал первый Patron врага",
+    "detail": "The Hidden King всё ещё смогли разрушить первый Patron соперников. Игра продолжилась.",
+    "type": "Осадный размен",
+    "kind": "objective"
+   },
+   {
+    "id": "late-loss",
+    "seconds": 2221,
+    "time": "37:01–37:04",
+    "title": "Четыре убийства Lash",
+    "detail": "За три секунды у The Hidden King погибли Holliday, Paige, Rem и Mirage.",
+    "type": "Последняя серия потерь",
+    "kind": "loss"
+   },
+   {
+    "id": "final",
+    "seconds": 2300,
+    "time": "38:20",
+    "title": "Пал ослабленный Patron",
+    "detail": "The Archmother разрушили последний объект. На 38:21 игра закончилась.",
+    "type": "Концовка",
+    "kind": "loss"
+   }
+  ],
+  "death": [
+   {
+    "id": "death-0",
+    "seconds": 445,
+    "time": "07:25",
+    "title": "Bebop убивает Abrams",
+    "detail": "Время до смерти в журнале — 28,7 с. Возрождение — 13 с.",
+    "type": "Смерть Abrams",
+    "kind": "death"
+   },
+   {
+    "id": "death-1",
+    "seconds": 619,
+    "time": "10:19",
+    "title": "Bebop убивает Abrams",
+    "detail": "Время до смерти в журнале — 16,6 с. Возрождение — 27 с.",
+    "type": "Смерть Abrams",
+    "kind": "death"
+   },
+   {
+    "id": "death-2",
+    "seconds": 983,
+    "time": "16:23",
+    "title": "Drifter убивает Abrams",
+    "detail": "Время до смерти в журнале — 15,4 с. Возрождение — 47 с.",
+    "type": "Смерть Abrams",
+    "kind": "death"
+   },
+   {
+    "id": "death-3",
+    "seconds": 1059,
+    "time": "17:39",
+    "title": "Drifter убивает Abrams",
+    "detail": "Время до смерти в журнале — 10,9 с. Возрождение — 48 с.",
+    "type": "Смерть Abrams",
+    "kind": "death"
+   },
+   {
+    "id": "death-4",
+    "seconds": 1334,
+    "time": "22:14",
+    "title": "Seven убивает Abrams",
+    "detail": "Время до смерти в журнале — 4,4 с. Возрождение — 58 с.",
+    "type": "Смерть Abrams",
+    "kind": "death"
+   },
+   {
+    "id": "death-5",
+    "seconds": 1832,
+    "time": "30:32",
+    "title": "Dynamo убивает Abrams",
+    "detail": "Время до смерти в журнале — 8,1 с. Возрождение — 90 с.",
+    "type": "Смерть Abrams",
+    "kind": "death"
+   },
+   {
+    "id": "death-6",
+    "seconds": 2278,
+    "time": "37:58",
+    "title": "Bebop убивает Abrams",
+    "detail": "Время до смерти в журнале — 58,4 с. Возрождение — 90 с.",
+    "type": "Смерть Abrams",
+    "kind": "death"
+   }
+  ],
+  "kill": [
+   {
+    "id": "kill-0",
+    "seconds": 101,
+    "time": "01:41",
+    "title": "Abrams убивает Yamato",
+    "detail": "Герой соперников · The Archmother.",
+    "type": "Убийство Abrams",
+    "kind": "kill"
+   },
+   {
+    "id": "kill-1",
+    "seconds": 331,
+    "time": "05:31",
+    "title": "Abrams убивает Seven",
+    "detail": "Герой соперников · The Archmother.",
+    "type": "Убийство Abrams",
+    "kind": "kill"
+   },
+   {
+    "id": "kill-2",
+    "seconds": 362,
+    "time": "06:02",
+    "title": "Abrams убивает Yamato",
+    "detail": "Герой соперников · The Archmother.",
+    "type": "Убийство Abrams",
+    "kind": "kill"
+   },
+   {
+    "id": "kill-3",
+    "seconds": 813,
+    "time": "13:33",
+    "title": "Abrams убивает Yamato",
+    "detail": "Герой соперников · The Archmother.",
+    "type": "Убийство Abrams",
+    "kind": "kill"
+   },
+   {
+    "id": "kill-4",
+    "seconds": 967,
+    "time": "16:07",
+    "title": "Abrams убивает Yamato",
+    "detail": "Герой соперников · The Archmother.",
+    "type": "Убийство Abrams",
+    "kind": "kill"
+   },
+   {
+    "id": "kill-5",
+    "seconds": 1047,
+    "time": "17:27",
+    "title": "Abrams убивает Dynamo",
+    "detail": "Герой соперников · The Archmother.",
+    "type": "Убийство Abrams",
+    "kind": "kill"
+   },
+   {
+    "id": "kill-6",
+    "seconds": 1191,
+    "time": "19:51",
+    "title": "Abrams убивает Drifter",
+    "detail": "Герой соперников · The Archmother.",
+    "type": "Убийство Abrams",
+    "kind": "kill"
+   },
+   {
+    "id": "kill-7",
+    "seconds": 1493,
+    "time": "24:53",
+    "title": "Abrams убивает Lash",
+    "detail": "Герой соперников · The Archmother.",
+    "type": "Убийство Abrams",
+    "kind": "kill"
+   },
+   {
+    "id": "kill-8",
+    "seconds": 1573,
+    "time": "26:13",
+    "title": "Abrams убивает Drifter",
+    "detail": "Герой соперников · The Archmother.",
+    "type": "Убийство Abrams",
+    "kind": "kill"
+   },
+   {
+    "id": "kill-9",
+    "seconds": 1644,
+    "time": "27:24",
+    "title": "Abrams убивает Dynamo",
+    "detail": "Герой соперников · The Archmother.",
+    "type": "Убийство Abrams",
+    "kind": "kill"
+   },
+   {
+    "id": "kill-10",
+    "seconds": 1650,
+    "time": "27:30",
+    "title": "Abrams убивает Yamato",
+    "detail": "Герой соперников · The Archmother.",
+    "type": "Убийство Abrams",
+    "kind": "kill"
+   },
+   {
+    "id": "kill-11",
+    "seconds": 2170,
+    "time": "36:10",
+    "title": "Abrams убивает Drifter",
+    "detail": "Герой соперников · The Archmother.",
+    "type": "Убийство Abrams",
+    "kind": "kill"
+   },
+   {
+    "id": "kill-12",
+    "seconds": 2230,
+    "time": "37:10",
+    "title": "Abrams убивает Dynamo",
+    "detail": "Герой соперников · The Archmother.",
+    "type": "Убийство Abrams",
+    "kind": "kill"
+   }
+  ],
+  "objective": [
+   {
+    "id": "object-0",
+    "seconds": 326,
+    "time": "05:26",
+    "title": "Guardian, линия 3",
+    "detail": "Взяла команда The Archmother. Сооружение принадлежало The Hidden King.",
+    "type": "Объект",
+    "kind": "objective"
+   },
+   {
+    "id": "object-1",
+    "seconds": 391,
+    "time": "06:31",
+    "title": "Guardian, линия 4",
+    "detail": "Взяла команда The Archmother. Сооружение принадлежало The Hidden King.",
+    "type": "Объект",
+    "kind": "objective"
+   },
+   {
+    "id": "object-2",
+    "seconds": 431,
+    "time": "07:11",
+    "title": "Guardian, линия 1",
+    "detail": "Взяла команда The Hidden King. Сооружение принадлежало The Archmother.",
+    "type": "Объект",
+    "kind": "objective"
+   },
+   {
+    "id": "object-3",
+    "seconds": 602,
+    "time": "10:02",
+    "title": "Guardian, линия 4",
+    "detail": "Взяла команда The Hidden King. Сооружение принадлежало The Archmother.",
+    "type": "Объект",
+    "kind": "objective"
+   },
+   {
+    "id": "object-4",
+    "seconds": 713,
+    "time": "11:53",
+    "title": "Guardian, линия 1",
+    "detail": "Взяла команда The Archmother. Сооружение принадлежало The Hidden King.",
+    "type": "Объект",
+    "kind": "objective"
+   },
+   {
+    "id": "object-5",
+    "seconds": 751,
+    "time": "12:31",
+    "title": "Guardian, линия 3",
+    "detail": "Взяла команда The Hidden King. Сооружение принадлежало The Archmother.",
+    "type": "Объект",
+    "kind": "objective"
+   },
+   {
+    "id": "object-6",
+    "seconds": 837,
+    "time": "13:57",
+    "title": "Walker, линия 3",
+    "detail": "Взяла команда The Hidden King. Сооружение принадлежало The Archmother.",
+    "type": "Объект",
+    "kind": "objective"
+   },
+   {
+    "id": "object-7",
+    "seconds": 843,
+    "time": "14:03",
+    "title": "Walker, линия 1",
+    "detail": "Взяла команда The Hidden King. Сооружение принадлежало The Archmother.",
+    "type": "Объект",
+    "kind": "objective"
+   },
+   {
+    "id": "object-8",
+    "seconds": 863,
+    "time": "14:23",
+    "title": "Walker, линия 4",
+    "detail": "Взяла команда The Archmother. Сооружение принадлежало The Hidden King.",
+    "type": "Объект",
+    "kind": "objective"
+   },
+   {
+    "id": "object-9",
+    "seconds": 1036,
+    "time": "17:16",
+    "title": "Mid Boss",
+    "detail": "Взяла команда The Archmother. Rejuvenator — The Hidden King.",
+    "type": "Объект",
+    "kind": "objective"
+   },
+   {
+    "id": "object-10",
+    "seconds": 1104,
+    "time": "18:24",
+    "title": "Base Guardians, линия 1",
+    "detail": "Взяла команда The Hidden King. Сооружение принадлежало The Archmother.",
+    "type": "Объект",
+    "kind": "objective"
+   },
+   {
+    "id": "object-11",
+    "seconds": 1344,
+    "time": "22:24",
+    "title": "Base Guardians, линия 3",
+    "detail": "Взяла команда The Hidden King. Сооружение принадлежало The Archmother.",
+    "type": "Объект",
+    "kind": "objective"
+   },
+   {
+    "id": "object-12",
+    "seconds": 1479,
+    "time": "24:39",
+    "title": "Mid Boss",
+    "detail": "Взяла команда The Hidden King. Rejuvenator — The Hidden King.",
+    "type": "Объект",
+    "kind": "objective"
+   },
+   {
+    "id": "object-13",
+    "seconds": 1483,
+    "time": "24:43",
+    "title": "Walker, линия 1",
+    "detail": "Взяла команда The Archmother. Сооружение принадлежало The Hidden King.",
+    "type": "Объект",
+    "kind": "objective"
+   },
+   {
+    "id": "object-14",
+    "seconds": 1533,
+    "time": "25:33",
+    "title": "Walker, линия 4",
+    "detail": "Взяла команда The Hidden King. Сооружение принадлежало The Archmother.",
+    "type": "Объект",
+    "kind": "objective"
+   },
+   {
+    "id": "object-15",
+    "seconds": 1549,
+    "time": "25:49",
+    "title": "Base Guardians, линия 4",
+    "detail": "Взяла команда The Hidden King. Сооружение принадлежало The Archmother.",
+    "type": "Объект",
+    "kind": "objective"
+   },
+   {
+    "id": "object-16",
+    "seconds": 1656,
+    "time": "27:36",
+    "title": "Shrine 1",
+    "detail": "Взяла команда The Hidden King. Сооружение принадлежало The Archmother.",
+    "type": "Объект",
+    "kind": "objective"
+   },
+   {
+    "id": "object-17",
+    "seconds": 1668,
+    "time": "27:48",
+    "title": "Shrine 2",
+    "detail": "Взяла команда The Hidden King. Сооружение принадлежало The Archmother.",
+    "type": "Объект",
+    "kind": "objective"
+   },
+   {
+    "id": "object-18",
+    "seconds": 1887,
+    "time": "31:27",
+    "title": "Mid Boss",
+    "detail": "Взяла команда The Archmother. Rejuvenator — The Archmother.",
+    "type": "Объект",
+    "kind": "objective"
+   },
+   {
+    "id": "object-19",
+    "seconds": 1903,
+    "time": "31:43",
+    "title": "Patron",
+    "detail": "Взяла команда The Hidden King. Сооружение принадлежало The Archmother.",
+    "type": "Объект",
+    "kind": "objective"
+   },
+   {
+    "id": "object-20",
+    "seconds": 1960,
+    "time": "32:40",
+    "title": "Walker, линия 3",
+    "detail": "Взяла команда The Archmother. Сооружение принадлежало The Hidden King.",
+    "type": "Объект",
+    "kind": "objective"
+   },
+   {
+    "id": "object-21",
+    "seconds": 1979,
+    "time": "32:59",
+    "title": "Base Guardians, линия 3",
+    "detail": "Взяла команда The Archmother. Сооружение принадлежало The Hidden King.",
+    "type": "Объект",
+    "kind": "objective"
+   },
+   {
+    "id": "object-22",
+    "seconds": 2039,
+    "time": "33:59",
+    "title": "Shrine 2",
+    "detail": "Взяла команда The Archmother. Сооружение принадлежало The Hidden King.",
+    "type": "Объект",
+    "kind": "objective"
+   },
+   {
+    "id": "object-23",
+    "seconds": 2092,
+    "time": "34:52",
+    "title": "Shrine 1",
+    "detail": "Взяла команда The Archmother. Сооружение принадлежало The Hidden King.",
+    "type": "Объект",
+    "kind": "objective"
+   },
+   {
+    "id": "object-24",
+    "seconds": 2146,
+    "time": "35:46",
+    "title": "Patron",
+    "detail": "Взяла команда The Archmother. Сооружение принадлежало The Hidden King.",
+    "type": "Объект",
+    "kind": "objective"
+   },
+   {
+    "id": "object-25",
+    "seconds": 2300,
+    "time": "38:20",
+    "title": "Ослабленный Patron",
+    "detail": "Взяла команда The Archmother. Сооружение принадлежало The Hidden King.",
+    "type": "Объект",
+    "kind": "objective"
+   }
+  ]
+ },
+ "economy": [
+  {
+   "time_s": 180,
+   "own_souls": 11490,
+   "enemy_souls": 10766,
+   "lead_souls": 724
+  },
+  {
+   "time_s": 360,
+   "own_souls": 22866,
+   "enemy_souls": 24570,
+   "lead_souls": -1704
+  },
+  {
+   "time_s": 540,
+   "own_souls": 40555,
+   "enemy_souls": 41379,
+   "lead_souls": -824
+  },
+  {
+   "time_s": 720,
+   "own_souls": 56591,
+   "enemy_souls": 59884,
+   "lead_souls": -3293
+  },
+  {
+   "time_s": 900,
+   "own_souls": 85621,
+   "enemy_souls": 81479,
+   "lead_souls": 4142
+  },
+  {
+   "time_s": 1200,
+   "own_souls": 121549,
+   "enemy_souls": 116697,
+   "lead_souls": 4852
+  },
+  {
+   "time_s": 1500,
+   "own_souls": 158219,
+   "enemy_souls": 154520,
+   "lead_souls": 3699
+  },
+  {
+   "time_s": 1800,
+   "own_souls": 219250,
+   "enemy_souls": 187821,
+   "lead_souls": 31429
+  },
+  {
+   "time_s": 2100,
+   "own_souls": 241758,
+   "enemy_souls": 247043,
+   "lead_souls": -5285
+  },
+  {
+   "time_s": 2301,
+   "own_souls": 260564,
+   "enemy_souls": 278530,
+   "lead_souls": -17966
+  }
+ ],
+ "items": [
+  {
+   "time_s": 53,
+   "item_id": 3862866912,
+   "name": "Restorative Shot",
+   "slot_type": "weapon",
+   "tier": 1,
+   "sold_s": 1711
+  },
+  {
+   "time_s": 133,
+   "item_id": 1342610602,
+   "name": "Close Quarters",
+   "slot_type": "weapon",
+   "tier": 1,
+   "sold_s": 1983
+  },
+  {
+   "time_s": 258,
+   "item_id": 1235347618,
+   "name": "Battle Vest",
+   "slot_type": "vitality",
+   "tier": 2,
+   "sold_s": null
+  },
+  {
+   "time_s": 385,
+   "item_id": 26002154,
+   "name": "Melee Charge",
+   "slot_type": "weapon",
+   "tier": 2,
+   "sold_s": 1249
+  },
+  {
+   "time_s": 573,
+   "item_id": 2481177645,
+   "name": "Hunter's Aura",
+   "slot_type": "weapon",
+   "tier": 3,
+   "sold_s": null
+  },
+  {
+   "time_s": 801,
+   "item_id": 4204808176,
+   "name": "Rebuttal",
+   "slot_type": "vitality",
+   "tier": 1,
+   "sold_s": 2179
+  },
+  {
+   "time_s": 801,
+   "item_id": 3270001687,
+   "name": "Warp Stone",
+   "slot_type": "vitality",
+   "tier": 3,
+   "sold_s": null
+  },
+  {
+   "time_s": 865,
+   "item_id": 1414319208,
+   "name": "Berserker",
+   "slot_type": "weapon",
+   "tier": 3,
+   "sold_s": null
+  },
+  {
+   "time_s": 923,
+   "item_id": 2971868509,
+   "name": "Bullet Resist Shredder",
+   "slot_type": "spirit",
+   "tier": 2,
+   "sold_s": null
+  },
+  {
+   "time_s": 1249,
+   "item_id": 800008313,
+   "name": "Crushing Fists",
+   "slot_type": "weapon",
+   "tier": 4,
+   "sold_s": null
+  },
+  {
+   "time_s": 1423,
+   "item_id": 3970837787,
+   "name": "Enchanter's Emblem",
+   "slot_type": "vitality",
+   "tier": 2,
+   "sold_s": null
+  },
+  {
+   "time_s": 1598,
+   "item_id": 3491236900,
+   "name": "Plated Armor",
+   "slot_type": "vitality",
+   "tier": 4,
+   "sold_s": null
+  },
+  {
+   "time_s": 1706,
+   "item_id": 2717651715,
+   "name": "Superior Duration",
+   "slot_type": "spirit",
+   "tier": 3,
+   "sold_s": null
+  },
+  {
+   "time_s": 1711,
+   "item_id": 1047818222,
+   "name": "Debuff Reducer",
+   "slot_type": "vitality",
+   "tier": 2,
+   "sold_s": null
+  },
+  {
+   "time_s": 1984,
+   "item_id": 2163598980,
+   "name": "Spirit Resilience",
+   "slot_type": "vitality",
+   "tier": 3,
+   "sold_s": null
+  },
+  {
+   "time_s": 2179,
+   "item_id": 1250307611,
+   "name": "Juggernaut",
+   "slot_type": "vitality",
+   "tier": 4,
+   "sold_s": null
+  }
+ ],
+ "extended": {
+  "players": [
+   {
+    "slot": 1,
+    "hero": "Mirage",
+    "team": 0,
+    "worth": [
+     2172,
+     4239,
+     6615,
+     9603,
+     12234,
+     20978,
+     26069,
+     35186,
+     41602,
+     43000
+    ],
+    "damage": [
+     970,
+     3385,
+     6908,
+     10336,
+     12341,
+     18615,
+     30473,
+     35175,
+     53248,
+     58342
+    ],
+    "swing_gain": 6416
+   },
+   {
+    "slot": 2,
+    "hero": "Abrams",
+    "team": 0,
+    "worth": [
+     2477,
+     5039,
+     7833,
+     10539,
+     16663,
+     21500,
+     26362,
+     35963,
+     39525,
+     45900
+    ],
+    "damage": [
+     1022,
+     2363,
+     3522,
+     5835,
+     12917,
+     19824,
+     26084,
+     31408,
+     36491,
+     52159
+    ],
+    "swing_gain": 3562
+   },
+   {
+    "slot": 3,
+    "hero": "Holliday",
+    "team": 0,
+    "worth": [
+     1755,
+     3314,
+     5839,
+     8495,
+     13367,
+     21187,
+     28044,
+     37938,
+     40795,
+     43235
+    ],
+    "damage": [
+     429,
+     2069,
+     4520,
+     9117,
+     10470,
+     20021,
+     27651,
+     33939,
+     42606,
+     47565
+    ],
+    "swing_gain": 2857
+   },
+   {
+    "slot": 4,
+    "hero": "Vyper",
+    "team": 0,
+    "worth": [
+     1688,
+     3248,
+     8026,
+     11402,
+     15234,
+     19654,
+     29885,
+     39783,
+     42419,
+     45412
+    ],
+    "damage": [
+     1547,
+     2786,
+     4669,
+     7156,
+     10029,
+     18613,
+     29270,
+     34706,
+     42803,
+     50554
+    ],
+    "swing_gain": 2636
+   },
+   {
+    "slot": 5,
+    "hero": "Rem",
+    "team": 0,
+    "worth": [
+     1668,
+     3256,
+     6290,
+     8238,
+     14944,
+     19905,
+     24550,
+     37051,
+     39973,
+     42249
+    ],
+    "damage": [
+     712,
+     2115,
+     2520,
+     3108,
+     4074,
+     6950,
+     11460,
+     12851,
+     15164,
+     17122
+    ],
+    "swing_gain": 2922
+   },
+   {
+    "slot": 6,
+    "hero": "Paige",
+    "team": 0,
+    "worth": [
+     1730,
+     3770,
+     5952,
+     8314,
+     13179,
+     18325,
+     23309,
+     33329,
+     37444,
+     40768
+    ],
+    "damage": [
+     719,
+     1780,
+     2750,
+     4125,
+     4928,
+     12718,
+     18602,
+     25205,
+     35921,
+     38239
+    ],
+    "swing_gain": 4115
+   },
+   {
+    "slot": 7,
+    "hero": "Drifter",
+    "team": 1,
+    "worth": [
+     1844,
+     4153,
+     7801,
+     10445,
+     14136,
+     20458,
+     27346,
+     29300,
+     41698,
+     43786
+    ],
+    "damage": [
+     588,
+     2286,
+     3630,
+     7391,
+     10134,
+     20590,
+     26508,
+     30472,
+     46172,
+     51044
+    ],
+    "swing_gain": 12398
+   },
+   {
+    "slot": 8,
+    "hero": "Bebop",
+    "team": 1,
+    "worth": [
+     1823,
+     4251,
+     6066,
+     9391,
+     12787,
+     19260,
+     26088,
+     31791,
+     41190,
+     45992
+    ],
+    "damage": [
+     939,
+     2073,
+     3243,
+     6152,
+     6938,
+     12472,
+     24869,
+     27165,
+     31329,
+     38374
+    ],
+    "swing_gain": 9399
+   },
+   {
+    "slot": 9,
+    "hero": "Dynamo",
+    "team": 1,
+    "worth": [
+     1897,
+     5002,
+     7911,
+     9398,
+     12149,
+     18084,
+     24223,
+     29513,
+     42660,
+     48897
+    ],
+    "damage": [
+     387,
+     1419,
+     3308,
+     3693,
+     4354,
+     5281,
+     8510,
+     12190,
+     23222,
+     28458
+    ],
+    "swing_gain": 13147
+   },
+   {
+    "slot": 10,
+    "hero": "Lash",
+    "team": 1,
+    "worth": [
+     1880,
+     4518,
+     7078,
+     10586,
+     14042,
+     19543,
+     24687,
+     33087,
+     42095,
+     53317
+    ],
+    "damage": [
+     1295,
+     3767,
+     4242,
+     6888,
+     9401,
+     19701,
+     24844,
+     26284,
+     35626,
+     45220
+    ],
+    "swing_gain": 9008
+   },
+   {
+    "slot": 11,
+    "hero": "Seven",
+    "team": 1,
+    "worth": [
+     1589,
+     3087,
+     6763,
+     10974,
+     16164,
+     22433,
+     28851,
+     34014,
+     40472,
+     46347
+    ],
+    "damage": [
+     1877,
+     3771,
+     6345,
+     7532,
+     11877,
+     21097,
+     31516,
+     46769,
+     56043,
+     65608
+    ],
+    "swing_gain": 6458
+   },
+   {
+    "slot": 12,
+    "hero": "Yamato",
+    "team": 1,
+    "worth": [
+     1733,
+     3559,
+     5760,
+     9090,
+     12201,
+     16919,
+     23325,
+     30116,
+     38928,
+     40191
+    ],
+    "damage": [
+     843,
+     2107,
+     3353,
+     7022,
+     8738,
+     13802,
+     19758,
+     21347,
+     30741,
+     30999
+    ],
+    "swing_gain": 8812
+   }
+  ],
+  "times": [
+   180,
+   360,
+   540,
+   720,
+   900,
+   1200,
+   1500,
+   1800,
+   2100,
+   2301
+  ],
+  "damage": {
+   "all": [
+    [
+     2548,
+     9060,
+     7853,
+     13510,
+     12372,
+     12999
+    ],
+    [
+     10092,
+     13626,
+     7386,
+     3551,
+     4011,
+     13493
+    ],
+    [
+     7923,
+     8332,
+     12809,
+     3864,
+     6208,
+     8429
+    ],
+    [
+     5269,
+     10480,
+     11962,
+     9226,
+     9729,
+     3888
+    ],
+    [
+     3559,
+     2344,
+     2654,
+     4186,
+     951,
+     3428
+    ],
+    [
+     8993,
+     6167,
+     8807,
+     3559,
+     3303,
+     7410
+    ],
+    [
+     5334,
+     20631,
+     10666,
+     6409,
+     3149,
+     4855
+    ],
+    [
+     5873,
+     12575,
+     4510,
+     6536,
+     3476,
+     5404
+    ],
+    [
+     3253,
+     6589,
+     3999,
+     2478,
+     5743,
+     6396
+    ],
+    [
+     11885,
+     7581,
+     6825,
+     9042,
+     5002,
+     4885
+    ],
+    [
+     15450,
+     15781,
+     8323,
+     14433,
+     7474,
+     4147
+    ],
+    [
+     8721,
+     6913,
+     3133,
+     5551,
+     3748,
+     2933
+    ]
+   ],
+   "lane": [
+    [
+     426,
+     959,
+     1305,
+     0,
+     1773,
+     2445
+    ],
+    [
+     182,
+     376,
+     0,
+     0,
+     754,
+     2210
+    ],
+    [
+     939,
+     1437,
+     853,
+     151,
+     96,
+     1044
+    ],
+    [
+     492,
+     8,
+     1920,
+     2249,
+     0,
+     0
+    ],
+    [
+     0,
+     157,
+     1263,
+     982,
+     118,
+     0
+    ],
+    [
+     862,
+     922,
+     859,
+     0,
+     0,
+     107
+    ],
+    [
+     194,
+     956,
+     1315,
+     388,
+     0,
+     777
+    ],
+    [
+     89,
+     745,
+     917,
+     488,
+     417,
+     587
+    ],
+    [
+     1066,
+     0,
+     469,
+     819,
+     847,
+     107
+    ],
+    [
+     0,
+     0,
+     632,
+     1911,
+     1699,
+     0
+    ],
+    [
+     1582,
+     3707,
+     545,
+     0,
+     511,
+     0
+    ],
+    [
+     1315,
+     1456,
+     545,
+     0,
+     0,
+     37
+    ]
+   ],
+   "mid": [
+    [
+     968,
+     5082,
+     4559,
+     5317,
+     6031,
+     6310
+    ],
+    [
+     6868,
+     5447,
+     4661,
+     1936,
+     167,
+     8807
+    ],
+    [
+     3778,
+     5359,
+     7698,
+     2613,
+     5087,
+     4884
+    ],
+    [
+     4295,
+     5829,
+     6751,
+     5497,
+     5037,
+     2628
+    ],
+    [
+     3093,
+     2171,
+     542,
+     2374,
+     47,
+     2104
+    ],
+    [
+     3080,
+     4636,
+     5548,
+     2438,
+     1777,
+     4976
+    ],
+    [
+     4080,
+     10917,
+     2670,
+     4393,
+     1741,
+     3041
+    ],
+    [
+     3740,
+     5598,
+     3520,
+     4760,
+     2241,
+     4063
+    ],
+    [
+     1204,
+     2230,
+     790,
+     81,
+     2426,
+     2151
+    ],
+    [
+     4559,
+     3159,
+     4827,
+     5450,
+     1197,
+     2850
+    ],
+    [
+     11852,
+     5613,
+     7205,
+     8071,
+     3755,
+     3928
+    ],
+    [
+     5654,
+     2596,
+     1484,
+     4437,
+     3023,
+     800
+    ]
+   ],
+   "late": [
+    [
+     1154,
+     3019,
+     1989,
+     8193,
+     4568,
+     4244
+    ],
+    [
+     3042,
+     7803,
+     2725,
+     1615,
+     3090,
+     2476
+    ],
+    [
+     3206,
+     1536,
+     4258,
+     1100,
+     1025,
+     2501
+    ],
+    [
+     482,
+     4643,
+     3291,
+     1480,
+     4692,
+     1260
+    ],
+    [
+     466,
+     16,
+     849,
+     830,
+     786,
+     1324
+    ],
+    [
+     5051,
+     609,
+     2400,
+     1121,
+     1526,
+     2327
+    ],
+    [
+     1060,
+     8758,
+     6681,
+     1628,
+     1408,
+     1037
+    ],
+    [
+     2044,
+     6232,
+     73,
+     1288,
+     818,
+     754
+    ],
+    [
+     983,
+     4359,
+     2740,
+     1578,
+     2470,
+     4138
+    ],
+    [
+     7326,
+     4422,
+     1366,
+     1681,
+     2106,
+     2035
+    ],
+    [
+     2016,
+     6461,
+     573,
+     6362,
+     3208,
+     219
+    ],
+    [
+     1752,
+     2861,
+     1104,
+     1114,
+     725,
+     2096
+    ]
+   ]
+  },
+  "map_deaths": [
+   {
+    "id": "11-92",
+    "s": 92,
+    "killer": 1,
+    "victim": 11,
+    "team": 1,
+    "x": -7243,
+    "y": 1747,
+    "ttk": 16.4,
+    "respawn": 8
+   },
+   {
+    "id": "12-101",
+    "s": 101,
+    "killer": 2,
+    "victim": 12,
+    "team": 1,
+    "x": -7569,
+    "y": 589,
+    "ttk": 8.9,
+    "respawn": 8
+   },
+   {
+    "id": "4-196",
+    "s": 196,
+    "killer": 9,
+    "victim": 4,
+    "team": 0,
+    "x": 5133,
+    "y": -1622,
+    "ttk": 13.4,
+    "respawn": 8
+   },
+   {
+    "id": "8-226",
+    "s": 226,
+    "killer": 6,
+    "victim": 8,
+    "team": 1,
+    "x": 672,
+    "y": 1002,
+    "ttk": 17.4,
+    "respawn": 8
+   },
+   {
+    "id": "7-237",
+    "s": 237,
+    "killer": 1,
+    "victim": 7,
+    "team": 1,
+    "x": 148,
+    "y": 2145,
+    "ttk": 15.5,
+    "respawn": 8
+   },
+   {
+    "id": "5-272",
+    "s": 272,
+    "killer": 10,
+    "victim": 5,
+    "team": 0,
+    "x": 8304,
+    "y": 387,
+    "ttk": 11,
+    "respawn": 8
+   },
+   {
+    "id": "11-331",
+    "s": 331,
+    "killer": 2,
+    "victim": 11,
+    "team": 1,
+    "x": -5847,
+    "y": 3940,
+    "ttk": 29,
+    "respawn": 9
+   },
+   {
+    "id": "5-342",
+    "s": 342,
+    "killer": 9,
+    "victim": 5,
+    "team": 0,
+    "x": 6744,
+    "y": -1969,
+    "ttk": 13.3,
+    "respawn": 9
+   },
+   {
+    "id": "4-345",
+    "s": 345,
+    "killer": 8,
+    "victim": 4,
+    "team": 0,
+    "x": 7033,
+    "y": -2276,
+    "ttk": 6.9,
+    "respawn": 10
+   },
+   {
+    "id": "12-362",
+    "s": 362,
+    "killer": 2,
+    "victim": 12,
+    "team": 1,
+    "x": -7406,
+    "y": 1039,
+    "ttk": 28.1,
+    "respawn": 10
+   },
+   {
+    "id": "2-445",
+    "s": 445,
+    "killer": 8,
+    "victim": 2,
+    "team": 0,
+    "x": -5322,
+    "y": -1393,
+    "ttk": 28.7,
+    "respawn": 13
+   },
+   {
+    "id": "1-448",
+    "s": 448,
+    "killer": 9,
+    "victim": 1,
+    "team": 0,
+    "x": -8109,
+    "y": -954,
+    "ttk": 19.5,
+    "respawn": 13
+   },
+   {
+    "id": "10-474",
+    "s": 474,
+    "killer": 4,
+    "victim": 10,
+    "team": 1,
+    "x": 8027,
+    "y": 1797,
+    "ttk": 14.2,
+    "respawn": 14
+   },
+   {
+    "id": "8-485",
+    "s": 485,
+    "killer": 3,
+    "victim": 8,
+    "team": 1,
+    "x": -6333,
+    "y": -2335,
+    "ttk": 27.1,
+    "respawn": 14
+   },
+   {
+    "id": "12-518",
+    "s": 518,
+    "killer": 3,
+    "victim": 12,
+    "team": 1,
+    "x": -5161,
+    "y": 4591,
+    "ttk": 33.1,
+    "respawn": 15
+   },
+   {
+    "id": "3-525",
+    "s": 525,
+    "killer": 9,
+    "victim": 3,
+    "team": 0,
+    "x": -6479,
+    "y": 3052,
+    "ttk": 19,
+    "respawn": 16
+   },
+   {
+    "id": "5-548",
+    "s": 548,
+    "killer": 12,
+    "victim": 5,
+    "team": 0,
+    "x": 2084,
+    "y": 611,
+    "ttk": 11.5,
+    "respawn": 16
+   },
+   {
+    "id": "8-557",
+    "s": 557,
+    "killer": 6,
+    "victim": 8,
+    "team": 1,
+    "x": 357,
+    "y": -719,
+    "ttk": 15.1,
+    "respawn": 17
+   },
+   {
+    "id": "3-604",
+    "s": 604,
+    "killer": 10,
+    "victim": 3,
+    "team": 0,
+    "x": 8177,
+    "y": 1315,
+    "ttk": 11,
+    "respawn": 18
+   },
+   {
+    "id": "2-619",
+    "s": 619,
+    "killer": 8,
+    "victim": 2,
+    "team": 0,
+    "x": -4425,
+    "y": -163,
+    "ttk": 16.6,
+    "respawn": 27
+   },
+   {
+    "id": "8-657",
+    "s": 657,
+    "killer": 1,
+    "victim": 8,
+    "team": 1,
+    "x": -5393,
+    "y": 578,
+    "ttk": 16.9,
+    "respawn": 20
+   },
+   {
+    "id": "3-664",
+    "s": 664,
+    "killer": 10,
+    "victim": 3,
+    "team": 0,
+    "x": -5021,
+    "y": -1113,
+    "ttk": 11.7,
+    "respawn": 20
+   },
+   {
+    "id": "12-721",
+    "s": 721,
+    "killer": 1,
+    "victim": 12,
+    "team": 1,
+    "x": 6443,
+    "y": 10,
+    "ttk": 12.5,
+    "respawn": 22
+   },
+   {
+    "id": "6-724",
+    "s": 724,
+    "killer": 7,
+    "victim": 6,
+    "team": 0,
+    "x": 6229,
+    "y": -1782,
+    "ttk": 11.5,
+    "respawn": 22
+   },
+   {
+    "id": "3-728",
+    "s": 728,
+    "killer": 11,
+    "victim": 3,
+    "team": 0,
+    "x": 7207,
+    "y": 224,
+    "ttk": 11.9,
+    "respawn": 22
+   },
+   {
+    "id": "9-728",
+    "s": 728,
+    "killer": 3,
+    "victim": 9,
+    "team": 1,
+    "x": 7299,
+    "y": 334,
+    "ttk": 19.1,
+    "respawn": 22
+   },
+   {
+    "id": "1-736",
+    "s": 736,
+    "killer": 7,
+    "victim": 1,
+    "team": 0,
+    "x": 5844,
+    "y": -3864,
+    "ttk": 4.1,
+    "respawn": 23
+   },
+   {
+    "id": "11-769",
+    "s": 769,
+    "killer": 6,
+    "victim": 11,
+    "team": 1,
+    "x": 6508,
+    "y": -3399,
+    "ttk": 8.9,
+    "respawn": 37
+   },
+   {
+    "id": "1-799",
+    "s": 799,
+    "killer": 7,
+    "victim": 1,
+    "team": 0,
+    "x": -4983,
+    "y": 2065,
+    "ttk": 4,
+    "respawn": 25
+   },
+   {
+    "id": "7-804",
+    "s": 804,
+    "killer": 5,
+    "victim": 7,
+    "team": 1,
+    "x": -3791,
+    "y": 1195,
+    "ttk": 3.5,
+    "respawn": 38
+   },
+   {
+    "id": "8-810",
+    "s": 810,
+    "killer": 5,
+    "victim": 8,
+    "team": 1,
+    "x": -3841,
+    "y": 1172,
+    "ttk": 10.8,
+    "respawn": 25
+   },
+   {
+    "id": "12-813",
+    "s": 813,
+    "killer": 2,
+    "victim": 12,
+    "team": 1,
+    "x": -4606,
+    "y": 908,
+    "ttk": 8,
+    "respawn": 25
+   },
+   {
+    "id": "9-823",
+    "s": 823,
+    "killer": 5,
+    "victim": 9,
+    "team": 1,
+    "x": 1006,
+    "y": 3347,
+    "ttk": 28.6,
+    "respawn": 25
+   },
+   {
+    "id": "4-843",
+    "s": 843,
+    "killer": 10,
+    "victim": 4,
+    "team": 0,
+    "x": 2282,
+    "y": 2598,
+    "ttk": 16.2,
+    "respawn": 42
+   },
+   {
+    "id": "1-851",
+    "s": 851,
+    "killer": 11,
+    "victim": 1,
+    "team": 0,
+    "x": 5543,
+    "y": -2829,
+    "ttk": 18.4,
+    "respawn": 26
+   },
+   {
+    "id": "12-915",
+    "s": 915,
+    "killer": 3,
+    "victim": 12,
+    "team": 1,
+    "x": 5288,
+    "y": 734,
+    "ttk": 16.1,
+    "respawn": 29
+   },
+   {
+    "id": "12-967",
+    "s": 967,
+    "killer": 2,
+    "victim": 12,
+    "team": 1,
+    "x": -4005,
+    "y": 3199,
+    "ttk": 9.5,
+    "respawn": 30
+   },
+   {
+    "id": "4-969",
+    "s": 969,
+    "killer": 8,
+    "victim": 4,
+    "team": 0,
+    "x": -4590,
+    "y": 2461,
+    "ttk": 15,
+    "respawn": 46
+   },
+   {
+    "id": "2-983",
+    "s": 983,
+    "killer": 7,
+    "victim": 2,
+    "team": 0,
+    "x": -3700,
+    "y": 2530,
+    "ttk": 15.4,
+    "respawn": 47
+   },
+   {
+    "id": "6-990",
+    "s": 990,
+    "killer": 10,
+    "victim": 6,
+    "team": 0,
+    "x": -4366,
+    "y": 556,
+    "ttk": 7,
+    "respawn": 31
+   },
+   {
+    "id": "3-1000",
+    "s": 1000,
+    "killer": 9,
+    "victim": 3,
+    "team": 0,
+    "x": -1564,
+    "y": 2493,
+    "ttk": 16.1,
+    "respawn": 44
+   },
+   {
+    "id": "9-1047",
+    "s": 1047,
+    "killer": 2,
+    "victim": 9,
+    "team": 1,
+    "x": -224,
+    "y": 253,
+    "ttk": 21.1,
+    "respawn": 33
+   },
+   {
+    "id": "8-1057",
+    "s": 1057,
+    "killer": 1,
+    "victim": 8,
+    "team": 1,
+    "x": -163,
+    "y": 724,
+    "ttk": 17.1,
+    "respawn": 33
+   },
+   {
+    "id": "2-1059",
+    "s": 1059,
+    "killer": 7,
+    "victim": 2,
+    "team": 0,
+    "x": -752,
+    "y": -1104,
+    "ttk": 10.9,
+    "respawn": 48
+   },
+   {
+    "id": "11-1070",
+    "s": 1070,
+    "killer": 1,
+    "victim": 11,
+    "team": 1,
+    "x": 800,
+    "y": 632,
+    "ttk": 13.1,
+    "respawn": 52
+   },
+   {
+    "id": "5-1074",
+    "s": 1074,
+    "killer": 10,
+    "victim": 5,
+    "team": 0,
+    "x": 263,
+    "y": 1042,
+    "ttk": 22.2,
+    "respawn": 48
+   },
+   {
+    "id": "4-1075",
+    "s": 1075,
+    "killer": 7,
+    "victim": 4,
+    "team": 0,
+    "x": -646,
+    "y": -173,
+    "ttk": 47.6,
+    "respawn": 47
+   },
+   {
+    "id": "12-1077",
+    "s": 1077,
+    "killer": 1,
+    "victim": 12,
+    "team": 1,
+    "x": 125,
+    "y": 1089,
+    "ttk": 7,
+    "respawn": 34
+   },
+   {
+    "id": "6-1083",
+    "s": 1083,
+    "killer": 7,
+    "victim": 6,
+    "team": 0,
+    "x": 1155,
+    "y": -284,
+    "ttk": 2.9,
+    "respawn": 34
+   },
+   {
+    "id": "10-1085",
+    "s": 1085,
+    "killer": 1,
+    "victim": 10,
+    "team": 1,
+    "x": 1047,
+    "y": 70,
+    "ttk": 12.3,
+    "respawn": 45
+   },
+   {
+    "id": "7-1191",
+    "s": 1191,
+    "killer": 2,
+    "victim": 7,
+    "team": 1,
+    "x": 1307,
+    "y": 4121,
+    "ttk": 14.1,
+    "respawn": 50
+   },
+   {
+    "id": "4-1202",
+    "s": 1202,
+    "killer": 10,
+    "victim": 4,
+    "team": 0,
+    "x": 8073,
+    "y": -4,
+    "ttk": 2.4,
+    "respawn": 52
+   },
+   {
+    "id": "6-1220",
+    "s": 1220,
+    "killer": 9,
+    "victim": 6,
+    "team": 0,
+    "x": 8150,
+    "y": 1224,
+    "ttk": 4.2,
+    "respawn": 39
+   },
+   {
+    "id": "5-1221",
+    "s": 1221,
+    "killer": 8,
+    "victim": 5,
+    "team": 0,
+    "x": 8134,
+    "y": 1425,
+    "ttk": 4,
+    "respawn": 39
+   },
+   {
+    "id": "11-1223",
+    "s": 1223,
+    "killer": 3,
+    "victim": 11,
+    "team": 1,
+    "x": 6377,
+    "y": 3129,
+    "ttk": 29.2,
+    "respawn": 56
+   },
+   {
+    "id": "10-1229",
+    "s": 1229,
+    "killer": 1,
+    "victim": 10,
+    "team": 1,
+    "x": 6865,
+    "y": 3551,
+    "ttk": 4.7,
+    "respawn": 52
+   },
+   {
+    "id": "3-1230",
+    "s": 1230,
+    "killer": 8,
+    "victim": 3,
+    "team": 0,
+    "x": 7070,
+    "y": 2745,
+    "ttk": 19.4,
+    "respawn": 58
+   },
+   {
+    "id": "1-1247",
+    "s": 1247,
+    "killer": 8,
+    "victim": 1,
+    "team": 0,
+    "x": 6049,
+    "y": 3076,
+    "ttk": 24.5,
+    "respawn": 57
+   },
+   {
+    "id": "6-1293",
+    "s": 1293,
+    "killer": 11,
+    "victim": 6,
+    "team": 0,
+    "x": -668,
+    "y": -2975,
+    "ttk": 9.9,
+    "respawn": 43
+   },
+   {
+    "id": "2-1334",
+    "s": 1334,
+    "killer": 11,
+    "victim": 2,
+    "team": 0,
+    "x": 7160,
+    "y": -498,
+    "ttk": 4.4,
+    "respawn": 58
+   },
+   {
+    "id": "6-1364",
+    "s": 1364,
+    "killer": 10,
+    "victim": 6,
+    "team": 0,
+    "x": 5716,
+    "y": -4347,
+    "ttk": 10.4,
+    "respawn": 47
+   },
+   {
+    "id": "1-1366",
+    "s": 1366,
+    "killer": 11,
+    "victim": 1,
+    "team": 0,
+    "x": 3840,
+    "y": -1814,
+    "ttk": 21.1,
+    "respawn": 60
+   },
+   {
+    "id": "5-1376",
+    "s": 1376,
+    "killer": 11,
+    "victim": 5,
+    "team": 0,
+    "x": 3283,
+    "y": -569,
+    "ttk": 22.4,
+    "respawn": 47
+   },
+   {
+    "id": "11-1380",
+    "s": 1380,
+    "killer": 4,
+    "victim": 11,
+    "team": 1,
+    "x": 3258,
+    "y": 447,
+    "ttk": 15.3,
+    "respawn": 68
+   },
+   {
+    "id": "7-1442",
+    "s": 1442,
+    "killer": 5,
+    "victim": 7,
+    "team": 1,
+    "x": 4563,
+    "y": 549,
+    "ttk": 10.1,
+    "respawn": 72
+   },
+   {
+    "id": "9-1443",
+    "s": 1443,
+    "killer": 3,
+    "victim": 9,
+    "team": 1,
+    "x": 1653,
+    "y": 4317,
+    "ttk": 11.2,
+    "respawn": 65
+   },
+   {
+    "id": "12-1459",
+    "s": 1459,
+    "killer": 1,
+    "victim": 12,
+    "team": 1,
+    "x": 753,
+    "y": 1171,
+    "ttk": 9.7,
+    "respawn": 52
+   },
+   {
+    "id": "8-1491",
+    "s": 1491,
+    "killer": 4,
+    "victim": 8,
+    "team": 1,
+    "x": -5858,
+    "y": -1953,
+    "ttk": 23.6,
+    "respawn": 70
+   },
+   {
+    "id": "10-1493",
+    "s": 1493,
+    "killer": 2,
+    "victim": 10,
+    "team": 1,
+    "x": -292,
+    "y": 863,
+    "ttk": 6,
+    "respawn": 54
+   },
+   {
+    "id": "7-1573",
+    "s": 1573,
+    "killer": 2,
+    "victim": 7,
+    "team": 1,
+    "x": -2959,
+    "y": -101,
+    "ttk": 7.4,
+    "respawn": 58
+   },
+   {
+    "id": "10-1612",
+    "s": 1612,
+    "killer": 4,
+    "victim": 10,
+    "team": 1,
+    "x": 2742,
+    "y": 6531,
+    "ttk": 23.6,
+    "respawn": 60
+   },
+   {
+    "id": "9-1644",
+    "s": 1644,
+    "killer": 2,
+    "victim": 9,
+    "team": 1,
+    "x": 2899,
+    "y": 7431,
+    "ttk": 18.3,
+    "respawn": 62
+   },
+   {
+    "id": "12-1650",
+    "s": 1650,
+    "killer": 2,
+    "victim": 12,
+    "team": 1,
+    "x": 2679,
+    "y": 9508,
+    "ttk": 23.7,
+    "respawn": 62
+   },
+   {
+    "id": "7-1657",
+    "s": 1657,
+    "killer": 6,
+    "victim": 7,
+    "team": 1,
+    "x": 2220,
+    "y": 8943,
+    "ttk": 5.7,
+    "respawn": 62
+   },
+   {
+    "id": "6-1831",
+    "s": 1831,
+    "killer": 12,
+    "victim": 6,
+    "team": 0,
+    "x": 20,
+    "y": -1114,
+    "ttk": 6.6,
+    "respawn": 87
+   },
+   {
+    "id": "2-1832",
+    "s": 1832,
+    "killer": 9,
+    "victim": 2,
+    "team": 0,
+    "x": -76,
+    "y": -987,
+    "ttk": 8.1,
+    "respawn": 90
+   },
+   {
+    "id": "4-1832",
+    "s": 1832,
+    "killer": 12,
+    "victim": 4,
+    "team": 0,
+    "x": -212,
+    "y": -1001,
+    "ttk": 14.4,
+    "respawn": 90
+   },
+   {
+    "id": "5-1832",
+    "s": 1832,
+    "killer": 7,
+    "victim": 5,
+    "team": 0,
+    "x": -134,
+    "y": -1067,
+    "ttk": 4.7,
+    "respawn": 90
+   },
+   {
+    "id": "8-1834",
+    "s": 1834,
+    "killer": 3,
+    "victim": 8,
+    "team": 1,
+    "x": -627,
+    "y": -636,
+    "ttk": 16.3,
+    "respawn": 71
+   },
+   {
+    "id": "11-1840",
+    "s": 1840,
+    "killer": 1,
+    "victim": 11,
+    "team": 1,
+    "x": -136,
+    "y": 1336,
+    "ttk": 18.7,
+    "respawn": 71
+   },
+   {
+    "id": "1-1845",
+    "s": 1845,
+    "killer": 10,
+    "victim": 1,
+    "team": 0,
+    "x": -300,
+    "y": 3172,
+    "ttk": 16.2,
+    "respawn": 90
+   },
+   {
+    "id": "3-1901",
+    "s": 1901,
+    "killer": 9,
+    "victim": 3,
+    "team": 0,
+    "x": 1083,
+    "y": 8053,
+    "ttk": 15.8,
+    "respawn": 90
+   },
+   {
+    "id": "5-1992",
+    "s": 1992,
+    "killer": 7,
+    "victim": 5,
+    "team": 0,
+    "x": 798,
+    "y": 7126,
+    "ttk": 8.1,
+    "respawn": 89
+   },
+   {
+    "id": "4-2003",
+    "s": 2003,
+    "killer": 10,
+    "victim": 4,
+    "team": 0,
+    "x": -1567,
+    "y": 2236,
+    "ttk": 7.4,
+    "respawn": 90
+   },
+   {
+    "id": "3-2070",
+    "s": 2070,
+    "killer": 7,
+    "victim": 3,
+    "team": 0,
+    "x": -201,
+    "y": -8663,
+    "ttk": 6.8,
+    "respawn": 90
+   },
+   {
+    "id": "6-2075",
+    "s": 2075,
+    "killer": 9,
+    "victim": 6,
+    "team": 0,
+    "x": -23,
+    "y": -8959,
+    "ttk": 9.3,
+    "respawn": 77
+   },
+   {
+    "id": "10-2099",
+    "s": 2099,
+    "killer": 1,
+    "victim": 10,
+    "team": 1,
+    "x": -741,
+    "y": -6415,
+    "ttk": 11.2,
+    "respawn": 90
+   },
+   {
+    "id": "12-2102",
+    "s": 2102,
+    "killer": 4,
+    "victim": 12,
+    "team": 1,
+    "x": -1410,
+    "y": -5482,
+    "ttk": 15.9,
+    "respawn": 78
+   },
+   {
+    "id": "5-2116",
+    "s": 2116,
+    "killer": 11,
+    "victim": 5,
+    "team": 0,
+    "x": -1096,
+    "y": -8101,
+    "ttk": 18.8,
+    "respawn": 78
+   },
+   {
+    "id": "1-2118",
+    "s": 2118,
+    "killer": 8,
+    "victim": 1,
+    "team": 0,
+    "x": -1504,
+    "y": -3323,
+    "ttk": 13.1,
+    "respawn": 90
+   },
+   {
+    "id": "11-2134",
+    "s": 2134,
+    "killer": 4,
+    "victim": 11,
+    "team": 1,
+    "x": -1974,
+    "y": -8596,
+    "ttk": 18.2,
+    "respawn": 90
+   },
+   {
+    "id": "4-2137",
+    "s": 2137,
+    "killer": 9,
+    "victim": 4,
+    "team": 0,
+    "x": -1154,
+    "y": -8503,
+    "ttk": 17.6,
+    "respawn": 90
+   },
+   {
+    "id": "8-2160",
+    "s": 2160,
+    "killer": 3,
+    "victim": 8,
+    "team": 1,
+    "x": -473,
+    "y": -6983,
+    "ttk": 23.9,
+    "respawn": 90
+   },
+   {
+    "id": "7-2170",
+    "s": 2170,
+    "killer": 2,
+    "victim": 7,
+    "team": 1,
+    "x": -2611,
+    "y": -4350,
+    "ttk": 17,
+    "respawn": 90
+   },
+   {
+    "id": "12-2205",
+    "s": 2205,
+    "killer": 1,
+    "victim": 12,
+    "team": 1,
+    "x": 2676,
+    "y": 8676,
+    "ttk": 18,
+    "respawn": 80
+   },
+   {
+    "id": "3-2221",
+    "s": 2221,
+    "killer": 10,
+    "victim": 3,
+    "team": 0,
+    "x": 1180,
+    "y": 7942,
+    "ttk": 7.8,
+    "respawn": 90
+   },
+   {
+    "id": "6-2221",
+    "s": 2221,
+    "killer": 10,
+    "victim": 6,
+    "team": 0,
+    "x": 1188,
+    "y": 7944,
+    "ttk": 7.1,
+    "respawn": 81
+   },
+   {
+    "id": "5-2222",
+    "s": 2222,
+    "killer": 10,
+    "victim": 5,
+    "team": 0,
+    "x": 1156,
+    "y": 7907,
+    "ttk": 1.5,
+    "respawn": 81
+   },
+   {
+    "id": "1-2224",
+    "s": 2224,
+    "killer": 10,
+    "victim": 1,
+    "team": 0,
+    "x": 1208,
+    "y": 7310,
+    "ttk": 9.3,
+    "respawn": 81
+   },
+   {
+    "id": "9-2230",
+    "s": 2230,
+    "killer": 2,
+    "victim": 9,
+    "team": 1,
+    "x": 923,
+    "y": 6891,
+    "ttk": 45.5,
+    "respawn": 90
+   },
+   {
+    "id": "4-2235",
+    "s": 2235,
+    "killer": 11,
+    "victim": 4,
+    "team": 0,
+    "x": -683,
+    "y": 6493,
+    "ttk": 12.9,
+    "respawn": 90
+   },
+   {
+    "id": "2-2278",
+    "s": 2278,
+    "killer": 8,
+    "victim": 2,
+    "team": 0,
+    "x": -2396,
+    "y": 2425,
+    "ttk": 58.4,
+    "respawn": 90
+   }
+  ],
+  "map_extent": 10752,
+  "windows": [
+   {
+    "key": "lane",
+    "start": 0,
+    "end": 540,
+    "kills": [
+     9,
+     7
+    ],
+    "objectives": [
+     1,
+     2
+    ]
+   },
+   {
+    "key": "mid",
+    "start": 540,
+    "end": 1800,
+    "kills": [
+     30,
+     28
+    ],
+    "objectives": [
+     11,
+     4
+    ]
+   },
+   {
+    "key": "late",
+    "start": 1800,
+    "end": 2301,
+    "kills": [
+     9,
+     19
+    ],
+    "objectives": [
+     1,
+     7
+    ]
+   },
+   {
+    "key": "swing",
+    "start": 1800,
+    "end": 2100,
+    "kills": [
+     3,
+     10
+    ],
+    "objectives": [
+     1,
+     5
+    ]
+   }
+  ]
+ }
+}

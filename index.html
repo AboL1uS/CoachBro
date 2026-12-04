@@ -12,6 +12,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <!-- Портреты героев (арт Valve) лежат только локально, для показа на питче. На GitHub файла нет — тогда страница рисует свои медальоны. -->
 <script src="assets/heroes/portraits.js"></script>
+<script src="assets/map/minimap.js"></script>
 <style>
 :root{
   --ink:#141414; --ink-2:#1b1a18; --ink-3:#24221f; --ink-4:#302d29;
@@ -25,6 +26,7 @@
   --gut:4rem; --wrap:112rem; --top:5.5rem;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{font-size:clamp(12px,.8333vw,16px);background:var(--ink);color:var(--cream);-webkit-text-size-adjust:100%;scrollbar-color:var(--grey-3) var(--ink)}
 body{margin:0;font-family:var(--f-text);font-size:1.125rem;line-height:1.5;background:var(--ink);overflow-x:hidden;-webkit-font-smoothing:antialiased}
 ::selection{background:var(--amber);color:var(--ink)}
@@ -208,8 +210,7 @@ button.tc:active{transform:translateY(1px)}
 .panel .lbl{position:absolute;left:0;top:.7rem;font-family:var(--f-mono);font-size:.78rem;color:var(--grey);z-index:2;display:flex;gap:1rem}
 .panel .lbl b{color:var(--cream);font-weight:500}
 .panel canvas{position:absolute;inset:0;width:100%;height:100%}
-.panel .mapwrap{position:absolute;inset:2.4rem 0 0}
-.panel .mapwrap svg{width:100%;height:100%}
+
 .log{border-left:1px solid var(--rule);padding-left:1.5rem;display:flex;flex-direction:column;min-height:0}
 .log h3{font-family:var(--f-display);font-size:1rem;font-weight:500;display:flex;justify-content:space-between}
 .log h3 span:last-child{font-family:var(--f-mono);color:var(--amber);font-size:.85rem}
@@ -229,7 +230,7 @@ button.tc:active{transform:translateY(1px)}
 .eta b{color:var(--cream);font-weight:500}
 
 /* ---------- 3. ДОСЬЕ ---------- */
-#report{padding-bottom:6rem}
+#report{padding-bottom:8rem}
 .mode{display:flex;justify-content:space-between;gap:2rem;padding:.8rem 0;font-family:var(--f-mono);font-size:.82rem;color:var(--amber);border-bottom:1px solid var(--rule-soft)}
 .mode span:last-child{color:var(--grey)}
 .case{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3.5rem;align-items:end;padding:2.4rem 0 2.2rem}
@@ -324,58 +325,149 @@ button.tc:active{transform:translateY(1px)}
 .good p{margin-top:1rem;font-size:1.15rem;line-height:1.6;color:var(--cream-2);max-width:62rem}
 .good .ctx{margin-top:1rem;display:flex;gap:1.5rem;flex-wrap:wrap;align-items:baseline;font-size:.98rem;color:var(--grey)}
 
-/* график и карта */
-.evidence{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:3.5rem;padding-top:1.5rem}
+/* табы и подписи блоков */
+.seg{display:flex;gap:1.5rem;flex-wrap:wrap;align-items:baseline}
+.seg button{font-family:var(--f-mono);font-size:1rem;letter-spacing:.02em;color:var(--grey);padding:.35rem 0;border-bottom:2px solid transparent;transition:color .18s ease,border-color .18s ease;white-space:nowrap}
+.seg button[aria-pressed="true"]{color:var(--cream);border-color:var(--amber)}
+@media (hover:hover) and (pointer:fine){.seg button:hover{color:var(--cream)}}
+.ctl{display:flex;gap:1rem 3rem;flex-wrap:wrap;align-items:baseline;margin-bottom:1.2rem}
+.ctl .k{font-family:var(--f-mono);font-size:.78rem;color:var(--grey-2);margin-right:-.4rem}
+.sel{display:inline-flex;align-items:baseline;gap:1rem;font-family:var(--f-mono);color:var(--grey-2)}
+.sel select{appearance:none;-webkit-appearance:none;background:transparent;border:0;border-bottom:2px solid var(--amber);color:var(--cream);font-family:var(--f-display);font-weight:500;font-size:1.05rem;padding:.2rem 1.4rem .25rem 0;cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,var(--amber) 50%),linear-gradient(135deg,var(--amber) 50%,transparent 50%);background-position:calc(100% - 7px) 55%,calc(100% - 2px) 55%;background-size:5px 5px;background-repeat:no-repeat}
+.sel select option{background:var(--ink-2);color:var(--cream)}
+.blk{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:3.5rem;padding-top:1.8rem;align-items:start}
+.blk .note{margin-top:.9rem;font-size:.9rem;color:var(--grey-2);line-height:1.5}
+.side h3{font-family:var(--f-display);font-weight:500;font-size:1.3rem;letter-spacing:-.02em}
+.side .big{display:block;font-family:var(--f-display);font-weight:800;font-size:3.6rem;letter-spacing:-.045em;line-height:1;margin:.7rem 0 .6rem}
+.side p{color:var(--cream-2);font-size:1.05rem;line-height:1.55}
+.side p b{color:var(--cream);font-weight:500}
+.side > * + *{margin-top:2rem;padding-top:1.6rem;border-top:1px solid var(--rule-soft)}
+.own{color:var(--cream)}.enemy{color:var(--flame)}
+.side > .tagd{position:relative;background:var(--cream);color:var(--ink);padding:1.8rem 2rem 1.6rem;border-top:0;margin-top:0;box-shadow:0 30px 60px -28px rgba(0,0,0,.9);transform:rotate(-1deg)}
+.side > .tagd + *{border-top:0}
+.side > * + .tagd{margin-top:2.2rem;padding-top:1.8rem}
+.side > .tagd::before{content:"";position:absolute;inset:.5rem;border:1px solid rgba(20,20,20,.25);pointer-events:none}
+.side > .tagd::after{content:"";position:absolute;top:1.1rem;right:1.2rem;width:.8rem;height:.8rem;border-radius:50%;background:var(--ink);box-shadow:0 0 0 3px var(--cream),0 0 0 4px rgba(20,20,20,.35)}
+.tagd h3{color:var(--ink)}
+.tagd p{color:#4a453d}.tagd p b{color:var(--ink)}
+.tagd .own{color:var(--ink)}
+.tagd .pair span{color:#5c564c}
+.tagd .note{color:#5c564c}
+.pair{display:flex;gap:2.6rem;margin:.8rem 0 .7rem}
+.pair b{display:block;font-family:var(--f-display);font-weight:800;font-size:2.5rem;letter-spacing:-.04em;line-height:1}
+.pair span{display:block;margin-top:.35rem;font-family:var(--f-mono);font-size:.95rem;color:var(--grey)}
+.samples{display:flex;gap:2rem;margin-top:.9rem;font-family:var(--f-mono);font-size:.82rem;color:var(--grey)}
+.samples b{display:block;color:var(--cream);font-size:1.15rem;font-weight:500;margin-top:.15rem}
+.cv{position:relative;height:25rem}
+.cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.legend{display:flex;gap:1.4rem;font-family:var(--f-mono);font-size:.92rem;color:var(--grey);flex-wrap:wrap}
+.legend span{display:flex;align-items:center;gap:.5rem}
+.legend i{display:block;width:.8rem;height:.8rem;border-radius:50%}
+.legend i.o{background:var(--cream)}.legend i.e{background:var(--flame)}.legend i.w{border-radius:0;width:1rem;background:rgba(242,165,22,.25)}
 .fig-h{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-bottom:1rem;padding-bottom:.8rem;border-bottom:1px solid var(--rule-soft)}
 .fig-h h3{font-family:var(--f-display);font-weight:500;font-size:1.35rem;letter-spacing:-.02em}
-.legend{display:flex;gap:1.1rem;font-family:var(--f-mono);font-size:.76rem;color:var(--grey);flex-wrap:wrap}
-.legend span{display:flex;align-items:center;gap:.45rem}
-.legend i{display:block;width:1.2rem;height:3px}
-.legend i.dash{background:repeating-linear-gradient(90deg,var(--grey) 0 5px,transparent 5px 9px);height:2px}
-.legend i.gap{height:.7rem;width:.9rem;background:repeating-linear-gradient(-45deg,rgba(225,80,43,.75) 0 2px,rgba(225,80,43,.18) 2px 5px)}
-.legend i.dd{width:.7rem;height:.7rem;border-radius:50%;background:var(--flame)}
-.legend i.pp{width:.62rem;height:.62rem;background:var(--amber);transform:rotate(45deg)}
-.fig-note{margin-top:.8rem;font-size:.9rem;color:var(--grey-2);line-height:1.5}
-svg.chart{width:100%;height:auto;display:block;overflow:visible}
-.chart text,.map text{font-family:var(--f-mono)}
-.chart .grid line{stroke:rgba(234,224,204,.08)}
-.chart .ax text{fill:var(--grey-2);font-size:13px}
-.chart .med{fill:none;stroke:var(--grey);stroke-width:2;stroke-dasharray:6 6}
-.chart .ply{fill:none;stroke:var(--cream);stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round}
-.chart .gap{opacity:0;transition:opacity 1s ease .9s}
-.chart.drawn .gap{opacity:1}
-.mk{cursor:pointer}
-.chart .mk{opacity:0;transition:opacity .4s ease 1.3s}
-.chart.drawn .mk{opacity:1}
-.mk .ring{fill:none;stroke:var(--flame);stroke-width:2;opacity:0;transform-box:fill-box;transform-origin:center}
-.mk.pp .ring{stroke:var(--amber)}
-.mk .dot{fill:var(--flame);stroke:var(--ink);stroke-width:3}
-.mk .dia{fill:var(--amber);stroke:var(--ink);stroke-width:3}
-.mk .tag{opacity:0;transition:opacity .2s ease;pointer-events:none}
-.mk .tag rect{fill:var(--cream)}
-.mk .tag text{fill:var(--ink);font-size:13px;font-weight:500}
-.mk.is-focus .tag,.mk:hover .tag,.mk:focus-visible .tag{opacity:1}
-.mk.is-focus .ring{animation:pulse 1.4s var(--ease-out) infinite}
-@keyframes pulse{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(2.2)}}
-.chart .hover line{stroke:rgba(234,224,204,.35)}
-.chart .hover rect.tt{fill:var(--ink);stroke:var(--rule)}
-.chart .hover text{fill:var(--cream);font-size:13px}
-.chart .hover text.mut{fill:var(--grey)}
-/* карта в духе схемы метро */
-.map .ln{fill:none;stroke-width:10;stroke-linejoin:round;stroke-linecap:round}
-.map .ln.n{stroke:var(--amber)}.map .ln.c{stroke:var(--cream-2)}.map .ln.s{stroke:var(--flame)}
-.map .stn{fill:var(--ink);stroke:var(--cream);stroke-width:3.5}
-.map .stn.en{stroke:var(--grey-2)}
-.map .base{fill:var(--ink);stroke:var(--cream);stroke-width:4}
-.map .base.en{stroke:var(--grey-2)}
-.map .river{fill:none;stroke:rgba(242,165,22,.35);stroke-width:26}
-.map .lab{fill:var(--grey);font-size:16px;letter-spacing:.12em}
-.map .blab{fill:var(--cream-2);font-size:17px}
-.map .mk .x{stroke:var(--ink);stroke-width:3;stroke-linecap:round}
-.map .mk .n{fill:var(--ink);font-size:13px;font-weight:700}
-.map .mk{opacity:0;transform-box:fill-box;transform-origin:center}
-.map.show .mk{animation:pop .5s var(--ease-out) forwards;animation-delay:calc(var(--i) * 110ms + .3s)}
-@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+
+/* позиции */
+.pos{grid-template-columns:auto minmax(0,1fr)}
+.arena{position:relative;aspect-ratio:1;width:min(68vh,52vw);overflow:hidden;background:radial-gradient(circle at 50% 50%,var(--ink-3),var(--ink) 78%);
+  box-shadow:0 0 0 1px var(--rule),0 0 0 8px var(--ink),0 0 0 9px rgba(242,165,22,.32)}
+.arena .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(234,224,204,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(234,224,204,.055) 1px,transparent 1px);background-size:10% 10%}
+.arena img.mm{position:absolute;left:var(--ml,0%);top:var(--mt,0%);width:var(--ms,100%);height:var(--ms,100%);max-width:none;filter:grayscale(1) sepia(.5) brightness(.6) contrast(1.2);
+  transition:left .7s var(--ease-out),top .7s var(--ease-out),width .7s var(--ease-out),height .7s var(--ease-out)}
+.arena::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 55%,rgba(20,20,20,.7))}
+.arena .lay{position:absolute;inset:0;z-index:1}
+.dot{position:absolute;left:var(--x);top:var(--y);width:.5rem;height:.5rem;border-radius:50%;transform:translate(-50%,-50%);background:var(--cream);opacity:.5;pointer-events:none}
+.dot.en{background:var(--flame)}
+.pin{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);min-width:1.85rem;height:1.85rem;padding:0 .35rem;border-radius:1rem;display:grid;place-items:center;
+  font-family:var(--f-mono);font-weight:700;font-size:.78rem;color:var(--ink);background:var(--cream);box-shadow:0 0 0 2px var(--ink);transition:transform .2s var(--ease-out),box-shadow .2s ease;z-index:1}
+.pin.en{background:var(--flame)}.pin.mix{background:var(--amber)}
+.pin.one{min-width:.95rem;width:.95rem;height:.95rem;padding:0;font-size:0}
+.pin.one.on{font-size:0}
+.pin.on{box-shadow:0 0 0 2px var(--ink),0 0 0 4px var(--amber);transform:translate(-50%,-50%) scale(1.22);z-index:3}
+.pin.on::after{content:"";position:absolute;inset:-6px;border-radius:2rem;border:2px solid var(--amber);animation:pinPulse 1.4s var(--ease-out) infinite}
+@keyframes pinPulse{0%{opacity:.9;transform:scale(.8)}100%{opacity:0;transform:scale(1.9)}}
+@media (hover:hover) and (pointer:fine){.pin:hover{transform:translate(-50%,-50%) scale(1.15)}}
+.arena.mini{width:100%}
+.arena.zoom img.mm{opacity:.6}
+.arena.mini .pin{min-width:1.3rem;height:1.3rem;font-size:.62rem;opacity:0;transform:translate(-50%,-50%) scale(.5);transition:opacity .4s ease,transform .5s var(--ease-out)}
+.arena.mini .pin.lit{opacity:1;transform:translate(-50%,-50%)}
+.ruler{position:absolute;left:1.1rem;bottom:1rem;z-index:2;font-family:var(--f-mono);font-size:.9rem;color:var(--cream-2)}
+.ruler i{display:block;width:var(--sc,10%);min-width:2rem;height:5px;border:1.5px solid var(--cream-2);border-top:0;margin-bottom:.3rem}
+.arena .cnt{position:absolute;right:1.1rem;top:1rem;z-index:2;font-family:var(--f-mono);font-size:.95rem;color:var(--cream-2)}
+.pos .side .ep{font-family:var(--f-display);font-weight:800;font-size:2rem;letter-spacing:-.03em;line-height:1.1;margin:.6rem 0 .5rem}
+.dlist{list-style:none;margin:.9rem 0 0;padding:0;max-height:14rem;overflow:auto;scrollbar-width:thin}
+.dlist button{width:100%;display:grid;grid-template-columns:4.2rem minmax(0,1fr) auto;gap:.8rem;align-items:baseline;padding:.5rem .1rem;border-bottom:1px solid var(--rule-soft);text-align:left;font-size:.98rem;color:var(--cream-2);transition:color .15s ease}
+.dlist button time{font-family:var(--f-mono);color:var(--grey)}
+.dlist button .k{font-family:var(--f-mono);font-size:.9rem;color:var(--grey)}
+.dlist button[aria-pressed="true"]{color:var(--amber)}
+.dlist button[aria-pressed="true"] time{color:var(--amber)}
+@media (hover:hover) and (pointer:fine){.dlist button:hover{color:var(--cream)}}
+.nomap{font-size:.85rem;color:var(--grey-2);margin-top:.8rem}
+
+/* ход матча */
+.phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-top:1.8rem}
+.ph3{padding:1.6rem 2rem 1.5rem 0}
+.ph3 + .ph3{padding-left:2rem;border-left:1px solid var(--rule-soft)}
+.ph3 .hd{display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
+.ph3 h3{font-family:var(--f-display);font-weight:500;font-size:1.3rem}
+.ph3 time{font-family:var(--f-mono);font-size:.85rem;color:var(--grey)}
+.ph3 .kda{font-family:var(--f-display);font-weight:800;font-size:3.4rem;letter-spacing:-.04em;line-height:1;margin:1rem 0 .3rem}
+.ph3 .kda small{font-family:var(--f-mono);font-weight:400;font-size:.8rem;letter-spacing:0;color:var(--grey);margin-left:.5rem}
+.ph3 .st{display:flex;gap:1.8rem;font-size:.98rem;color:var(--grey)}
+.ph3 .st b{color:var(--cream);font-family:var(--f-mono);font-weight:500}
+.ph3.turn .kda{color:var(--flame)}
+.tl{margin-top:2.4rem}
+.axis{position:relative;height:5.4rem;margin:1.4rem 0 .9rem}
+.axis .bar{position:absolute;left:0;right:0;top:50%;height:2px;background:var(--rule-soft)}
+.axis .zone{position:absolute;top:50%;height:6px;transform:translateY(-50%);background:rgba(242,165,22,.18)}
+.axis .tick{position:absolute;top:calc(50% + 1.3rem);transform:translateX(-50%);font-family:var(--f-mono);font-size:.92rem;color:var(--grey-2)}
+.axis .tick::before{content:"";position:absolute;left:50%;top:-1.1rem;width:1px;height:.6rem;background:var(--grey-3)}
+.axis .tick.first{transform:none}.axis .tick.first::before{left:0}
+.axis .tick.last{transform:translateX(-100%)}.axis .tick.last::before{left:100%}
+.ev-pin{position:absolute;top:var(--ty,50%);width:1.3rem;height:1.3rem;transform:translate(-50%,-50%) rotate(45deg);background:var(--grey);box-shadow:0 0 0 2px var(--ink);transition:transform .18s var(--ease-out),background-color .18s ease}
+.ev-pin.key{background:var(--amber)}.ev-pin.loss,.ev-pin.death{background:var(--flame)}.ev-pin.kill{background:var(--cream)}
+.ev-pin.on{transform:translate(-50%,-50%) rotate(45deg) scale(1.45);box-shadow:0 0 0 2px var(--ink),0 0 0 4px var(--amber);z-index:2}
+.axis .mark{position:absolute;top:0;bottom:0;width:2px;background:var(--amber);transform:translateX(-50%)}
+.axis .mark span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-family:var(--f-mono);font-size:.75rem;color:var(--amber);white-space:nowrap}
+.tl-body{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:3.5rem;margin-top:1.6rem}
+.evl{list-style:none;margin:0;padding:0;columns:2;column-gap:2.5rem}
+.evl button{width:100%;display:grid;grid-template-columns:7rem minmax(0,1fr);gap:.8rem;align-items:baseline;padding:.5rem 0;border-bottom:1px solid var(--rule-soft);text-align:left;font-size:1.08rem;color:var(--cream-2);break-inside:avoid}
+.evl time{font-family:var(--f-mono);font-size:.95rem;color:var(--grey)}
+.evl button[aria-pressed="true"]{color:var(--amber)}
+.evl button[aria-pressed="true"] time{color:var(--amber)}
+@media (hover:hover) and (pointer:fine){.evl button:hover{color:var(--cream)}}
+.evd .ty{font-family:var(--f-mono);font-size:.82rem;color:var(--amber)}
+.evd h3{font-family:var(--f-display);font-weight:800;font-size:1.8rem;letter-spacing:-.03em;line-height:1.15;margin:.5rem 0 .7rem}
+.evd p{color:var(--cream-2);font-size:1.08rem;line-height:1.55}
+
+/* значение снимка */
+.snap{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;margin-top:1rem}
+.snap .v{font-family:var(--f-display);font-weight:800;font-size:2.4rem;letter-spacing:-.04em}
+.cmp{display:flex;gap:2.6rem;margin-top:1rem;align-items:center;flex-wrap:wrap}
+.cmp > span{display:flex;align-items:center;gap:.8rem}
+.cmp b{font-family:var(--f-display);font-weight:500}
+.cmp .n{font-family:var(--f-mono);font-size:1.15rem}
+.cmp .gap{font-family:var(--f-mono);color:var(--grey)}
+
+/* матрица */
+.mx{width:100%;border-collapse:separate;border-spacing:4px;table-layout:fixed}
+.mx th{font-weight:400}
+.mx thead th{padding:0 0 .7rem;vertical-align:bottom}
+.mx thead th .hh{display:flex;flex-direction:column;align-items:center;gap:.45rem;font-family:var(--f-display);font-weight:500;font-size:.85rem}
+.mx tbody th{text-align:left;padding-right:.8rem;width:9.5rem}
+.mx tbody th .hh{display:flex;align-items:center;gap:.7rem;font-family:var(--f-display);font-weight:500;font-size:.9rem}
+.mx td{padding:0}
+.cell{width:100%;height:3.6rem;display:flex;align-items:center;justify-content:center;font-family:var(--f-mono);font-size:1.05rem;color:var(--cream);opacity:var(--o,1);background:transparent;box-shadow:inset 0 0 0 1px rgba(242,165,22,.22);transition:box-shadow .15s ease,transform .15s var(--ease-out)}
+.cell.top{background:var(--flame);color:var(--ink);font-family:var(--f-display);font-weight:800;font-size:1.12rem;white-space:nowrap;text-align:center;padding:0;letter-spacing:-.02em;opacity:1;box-shadow:none}
+.cell.top.own{background:var(--cream)}
+.cell[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--amber),0 0 0 2px var(--amber);opacity:1;position:relative;z-index:1}
+@media (hover:hover) and (pointer:fine){.cell:hover{transform:scale(1.04)}}
+.srcs{width:100%;border-collapse:collapse;margin-top:.9rem;font-size:.98rem}
+.srcs th{font-family:var(--f-mono);font-weight:400;font-size:.78rem;color:var(--grey);text-align:right;padding:.3rem 0}
+.srcs th:first-child,.srcs td:first-child{text-align:left}
+.srcs td{padding:.45rem 0;border-top:1px solid var(--rule-soft);text-align:right;font-family:var(--f-mono);color:var(--cream-2)}
+.srcs td:first-child{font-family:var(--f-text);color:var(--cream)}
 
 /* предписание */
 .lower{margin-top:4.5rem}
@@ -551,8 +643,8 @@ body.show-keys .keys{opacity:.9}
       <div class="an-body">
         <ol class="steps" id="steps"></ol>
         <div class="viz">
-          <div class="panel"><div class="lbl"><b>Души по минутам</b><span>иллюстрация</span></div><canvas id="gather"></canvas></div>
-          <div class="panel"><div class="lbl"><b>Смерти Abrams</b><span id="anDeaths"></span></div><div class="mapwrap" id="anMap"></div></div>
+          <div class="panel"><div class="lbl"><b>Перевес по душам</b><span>Deadlock API</span></div><canvas id="gather"></canvas></div>
+          <div class="panel" style="display:grid;grid-template-columns:auto 1fr;gap:1.4rem;align-items:center;padding-top:2.4rem"><div id="anMap" style="height:100%;aspect-ratio:1"></div><div class="lbl" style="position:static;flex-direction:column;gap:.4rem"><b>Смерти Abrams</b><span id="anDeaths"></span></div></div>
         </div>
         <div class="log"><h3><span>Наблюдения</span><span id="logN">0</span></h3><ol id="log"></ol></div>
       </div>
@@ -796,7 +888,14 @@ const FIXTURE = {
   ]
 };
 
-/* Тексты и то, чего нет в fixture. Иллюстративные значения помечены. */
+/* =====================================================================
+   MATCH — данные Deadlock API по тому же матчу (копия data/match_147133214_api.json):
+   снимки нетворса, события, урон по парам, 102 смерти с координатами.
+   extra — цифры из того же разбора, которых нет в JSON.
+   ===================================================================== */
+const MATCH = {"duration":2301,"events":{"key":[{"id":"lane","seconds":540,"time":"09:00","title":"Плюс на линии","detail":"Сумма нетворса Abrams и Mirage — 14 448. У Seven и Yamato — 12 523.","type":"Линия","kind":"key"},{"id":"steal","seconds":1036,"time":"17:16","title":"Размен на Mid Boss","detail":"The Archmother добили босса. Rejuvenator перехватили The Hidden King.","type":"Mid Boss","kind":"objective"},{"id":"own-boss","seconds":1479,"time":"24:39","title":"Mid Boss за The Hidden King","detail":"Команда забрала босса и Rejuvenator. К 27:48 пали оба Shrine соперников.","type":"Mid Boss","kind":"objective"},{"id":"shrines","seconds":1650,"time":"27:30","title":"Убийство перед Shrine","detail":"Abrams убил Yamato. Первый Shrine пал через 6 секунд, второй — через 18 секунд.","type":"Давление на базу","kind":"key"},{"id":"lead","seconds":1800,"time":"30:00","title":"Пик преимущества","detail":"У The Hidden King на 31 429 душ больше. Это максимальный перевес среди общих снимков.","type":"Экономика","kind":"key"},{"id":"turn","seconds":1831,"time":"30:31–30:32","title":"Потеря четверых","detail":"Dynamo убил Abrams. В том же окне у The Hidden King погибли Paige, Rem и Vyper. Через 55 с The Archmother взяли Mid Boss.","type":"Перелом","kind":"loss"},{"id":"enemy-boss","seconds":1887,"time":"31:27","title":"Mid Boss за The Archmother","detail":"Соперники добили босса и взяли Rejuvenator.","type":"Mid Boss","kind":"objective"},{"id":"first-patron","seconds":1903,"time":"31:43","title":"Пал первый Patron врага","detail":"The Hidden King всё ещё смогли разрушить первый Patron соперников. Игра продолжилась.","type":"Осадный размен","kind":"objective"},{"id":"late-loss","seconds":2221,"time":"37:01–37:04","title":"Четыре убийства Lash","detail":"За три секунды у The Hidden King погибли Holliday, Paige, Rem и Mirage.","type":"Последняя серия потерь","kind":"loss"},{"id":"final","seconds":2300,"time":"38:20","title":"Пал ослабленный Patron","detail":"The Archmother разрушили последний объект. На 38:21 игра закончилась.","type":"Концовка","kind":"loss"}],"death":[{"id":"death-0","seconds":445,"time":"07:25","title":"Bebop убивает Abrams","detail":"Время до смерти в журнале — 28,7 с. Возрождение — 13 с.","type":"Смерть Abrams","kind":"death"},{"id":"death-1","seconds":619,"time":"10:19","title":"Bebop убивает Abrams","detail":"Время до смерти в журнале — 16,6 с. Возрождение — 27 с.","type":"Смерть Abrams","kind":"death"},{"id":"death-2","seconds":983,"time":"16:23","title":"Drifter убивает Abrams","detail":"Время до смерти в журнале — 15,4 с. Возрождение — 47 с.","type":"Смерть Abrams","kind":"death"},{"id":"death-3","seconds":1059,"time":"17:39","title":"Drifter убивает Abrams","detail":"Время до смерти в журнале — 10,9 с. Возрождение — 48 с.","type":"Смерть Abrams","kind":"death"},{"id":"death-4","seconds":1334,"time":"22:14","title":"Seven убивает Abrams","detail":"Время до смерти в журнале — 4,4 с. Возрождение — 58 с.","type":"Смерть Abrams","kind":"death"},{"id":"death-5","seconds":1832,"time":"30:32","title":"Dynamo убивает Abrams","detail":"Время до смерти в журнале — 8,1 с. Возрождение — 90 с.","type":"Смерть Abrams","kind":"death"},{"id":"death-6","seconds":2278,"time":"37:58","title":"Bebop убивает Abrams","detail":"Время до смерти в журнале — 58,4 с. Возрождение — 90 с.","type":"Смерть Abrams","kind":"death"}],"kill":[{"id":"kill-0","seconds":101,"time":"01:41","title":"Abrams убивает Yamato","detail":"Герой соперников · The Archmother.","type":"Убийство Abrams","kind":"kill"},{"id":"kill-1","seconds":331,"time":"05:31","title":"Abrams убивает Seven","detail":"Герой соперников · The Archmother.","type":"Убийство Abrams","kind":"kill"},{"id":"kill-2","seconds":362,"time":"06:02","title":"Abrams убивает Yamato","detail":"Герой соперников · The Archmother.","type":"Убийство Abrams","kind":"kill"},{"id":"kill-3","seconds":813,"time":"13:33","title":"Abrams убивает Yamato","detail":"Герой соперников · The Archmother.","type":"Убийство Abrams","kind":"kill"},{"id":"kill-4","seconds":967,"time":"16:07","title":"Abrams убивает Yamato","detail":"Герой соперников · The Archmother.","type":"Убийство Abrams","kind":"kill"},{"id":"kill-5","seconds":1047,"time":"17:27","title":"Abrams убивает Dynamo","detail":"Герой соперников · The Archmother.","type":"Убийство Abrams","kind":"kill"},{"id":"kill-6","seconds":1191,"time":"19:51","title":"Abrams убивает Drifter","detail":"Герой соперников · The Archmother.","type":"Убийство Abrams","kind":"kill"},{"id":"kill-7","seconds":1493,"time":"24:53","title":"Abrams убивает Lash","detail":"Герой соперников · The Archmother.","type":"Убийство Abrams","kind":"kill"},{"id":"kill-8","seconds":1573,"time":"26:13","title":"Abrams убивает Drifter","detail":"Герой соперников · The Archmother.","type":"Убийство Abrams","kind":"kill"},{"id":"kill-9","seconds":1644,"time":"27:24","title":"Abrams убивает Dynamo","detail":"Герой соперников · The Archmother.","type":"Убийство Abrams","kind":"kill"},{"id":"kill-10","seconds":1650,"time":"27:30","title":"Abrams убивает Yamato","detail":"Герой соперников · The Archmother.","type":"Убийство Abrams","kind":"kill"},{"id":"kill-11","seconds":2170,"time":"36:10","title":"Abrams убивает Drifter","detail":"Герой соперников · The Archmother.","type":"Убийство Abrams","kind":"kill"},{"id":"kill-12","seconds":2230,"time":"37:10","title":"Abrams убивает Dynamo","detail":"Герой соперников · The Archmother.","type":"Убийство Abrams","kind":"kill"}],"objective":[{"id":"object-0","seconds":326,"time":"05:26","title":"Guardian, линия 3","detail":"Взяла команда The Archmother. Сооружение принадлежало The Hidden King.","type":"Объект","kind":"objective"},{"id":"object-1","seconds":391,"time":"06:31","title":"Guardian, линия 4","detail":"Взяла команда The Archmother. Сооружение принадлежало The Hidden King.","type":"Объект","kind":"objective"},{"id":"object-2","seconds":431,"time":"07:11","title":"Guardian, линия 1","detail":"Взяла команда The Hidden King. Сооружение принадлежало The Archmother.","type":"Объект","kind":"objective"},{"id":"object-3","seconds":602,"time":"10:02","title":"Guardian, линия 4","detail":"Взяла команда The Hidden King. Сооружение принадлежало The Archmother.","type":"Объект","kind":"objective"},{"id":"object-4","seconds":713,"time":"11:53","title":"Guardian, линия 1","detail":"Взяла команда The Archmother. Сооружение принадлежало The Hidden King.","type":"Объект","kind":"objective"},{"id":"object-5","seconds":751,"time":"12:31","title":"Guardian, линия 3","detail":"Взяла команда The Hidden King. Сооружение принадлежало The Archmother.","type":"Объект","kind":"objective"},{"id":"object-6","seconds":837,"time":"13:57","title":"Walker, линия 3","detail":"Взяла команда The Hidden King. Сооружение принадлежало The Archmother.","type":"Объект","kind":"objective"},{"id":"object-7","seconds":843,"time":"14:03","title":"Walker, линия 1","detail":"Взяла команда The Hidden King. Сооружение принадлежало The Archmother.","type":"Объект","kind":"objective"},{"id":"object-8","seconds":863,"time":"14:23","title":"Walker, линия 4","detail":"Взяла команда The Archmother. Сооружение принадлежало The Hidden King.","type":"Объект","kind":"objective"},{"id":"object-9","seconds":1036,"time":"17:16","title":"Mid Boss","detail":"Взяла команда The Archmother. Rejuvenator — The Hidden King.","type":"Объект","kind":"objective"},{"id":"object-10","seconds":1104,"time":"18:24","title":"Base Guardians, линия 1","detail":"Взяла команда The Hidden King. Сооружение принадлежало The Archmother.","type":"Объект","kind":"objective"},{"id":"object-11","seconds":1344,"time":"22:24","title":"Base Guardians, линия 3","detail":"Взяла команда The Hidden King. Сооружение принадлежало The Archmother.","type":"Объект","kind":"objective"},{"id":"object-12","seconds":1479,"time":"24:39","title":"Mid Boss","detail":"Взяла команда The Hidden King. Rejuvenator — The Hidden King.","type":"Объект","kind":"objective"},{"id":"object-13","seconds":1483,"time":"24:43","title":"Walker, линия 1","detail":"Взяла команда The Archmother. Сооружение принадлежало The Hidden King.","type":"Объект","kind":"objective"},{"id":"object-14","seconds":1533,"time":"25:33","title":"Walker, линия 4","detail":"Взяла команда The Hidden King. Сооружение принадлежало The Archmother.","type":"Объект","kind":"objective"},{"id":"object-15","seconds":1549,"time":"25:49","title":"Base Guardians, линия 4","detail":"Взяла команда The Hidden King. Сооружение принадлежало The Archmother.","type":"Объект","kind":"objective"},{"id":"object-16","seconds":1656,"time":"27:36","title":"Shrine 1","detail":"Взяла команда The Hidden King. Сооружение принадлежало The Archmother.","type":"Объект","kind":"objective"},{"id":"object-17","seconds":1668,"time":"27:48","title":"Shrine 2","detail":"Взяла команда The Hidden King. Сооружение принадлежало The Archmother.","type":"Объект","kind":"objective"},{"id":"object-18","seconds":1887,"time":"31:27","title":"Mid Boss","detail":"Взяла команда The Archmother. Rejuvenator — The Archmother.","type":"Объект","kind":"objective"},{"id":"object-19","seconds":1903,"time":"31:43","title":"Patron","detail":"Взяла команда The Hidden King. Сооружение принадлежало The Archmother.","type":"Объект","kind":"objective"},{"id":"object-20","seconds":1960,"time":"32:40","title":"Walker, линия 3","detail":"Взяла команда The Archmother. Сооружение принадлежало The Hidden King.","type":"Объект","kind":"objective"},{"id":"object-21","seconds":1979,"time":"32:59","title":"Base Guardians, линия 3","detail":"Взяла команда The Archmother. Сооружение принадлежало The Hidden King.","type":"Объект","kind":"objective"},{"id":"object-22","seconds":2039,"time":"33:59","title":"Shrine 2","detail":"Взяла команда The Archmother. Сооружение принадлежало The Hidden King.","type":"Объект","kind":"objective"},{"id":"object-23","seconds":2092,"time":"34:52","title":"Shrine 1","detail":"Взяла команда The Archmother. Сооружение принадлежало The Hidden King.","type":"Объект","kind":"objective"},{"id":"object-24","seconds":2146,"time":"35:46","title":"Patron","detail":"Взяла команда The Archmother. Сооружение принадлежало The Hidden King.","type":"Объект","kind":"objective"},{"id":"object-25","seconds":2300,"time":"38:20","title":"Ослабленный Patron","detail":"Взяла команда The Archmother. Сооружение принадлежало The Hidden King.","type":"Объект","kind":"objective"}]},"economy":[{"time_s":180,"own_souls":11490,"enemy_souls":10766,"lead_souls":724},{"time_s":360,"own_souls":22866,"enemy_souls":24570,"lead_souls":-1704},{"time_s":540,"own_souls":40555,"enemy_souls":41379,"lead_souls":-824},{"time_s":720,"own_souls":56591,"enemy_souls":59884,"lead_souls":-3293},{"time_s":900,"own_souls":85621,"enemy_souls":81479,"lead_souls":4142},{"time_s":1200,"own_souls":121549,"enemy_souls":116697,"lead_souls":4852},{"time_s":1500,"own_souls":158219,"enemy_souls":154520,"lead_souls":3699},{"time_s":1800,"own_souls":219250,"enemy_souls":187821,"lead_souls":31429},{"time_s":2100,"own_souls":241758,"enemy_souls":247043,"lead_souls":-5285},{"time_s":2301,"own_souls":260564,"enemy_souls":278530,"lead_souls":-17966}],"items":[{"time_s":53,"item_id":3862866912,"name":"Restorative Shot","slot_type":"weapon","tier":1,"sold_s":1711},{"time_s":133,"item_id":1342610602,"name":"Close Quarters","slot_type":"weapon","tier":1,"sold_s":1983},{"time_s":258,"item_id":1235347618,"name":"Battle Vest","slot_type":"vitality","tier":2,"sold_s":null},{"time_s":385,"item_id":26002154,"name":"Melee Charge","slot_type":"weapon","tier":2,"sold_s":1249},{"time_s":573,"item_id":2481177645,"name":"Hunter's Aura","slot_type":"weapon","tier":3,"sold_s":null},{"time_s":801,"item_id":4204808176,"name":"Rebuttal","slot_type":"vitality","tier":1,"sold_s":2179},{"time_s":801,"item_id":3270001687,"name":"Warp Stone","slot_type":"vitality","tier":3,"sold_s":null},{"time_s":865,"item_id":1414319208,"name":"Berserker","slot_type":"weapon","tier":3,"sold_s":null},{"time_s":923,"item_id":2971868509,"name":"Bullet Resist Shredder","slot_type":"spirit","tier":2,"sold_s":null},{"time_s":1249,"item_id":800008313,"name":"Crushing Fists","slot_type":"weapon","tier":4,"sold_s":null},{"time_s":1423,"item_id":3970837787,"name":"Enchanter's Emblem","slot_type":"vitality","tier":2,"sold_s":null},{"time_s":1598,"item_id":3491236900,"name":"Plated Armor","slot_type":"vitality","tier":4,"sold_s":null},{"time_s":1706,"item_id":2717651715,"name":"Superior Duration","slot_type":"spirit","tier":3,"sold_s":null},{"time_s":1711,"item_id":1047818222,"name":"Debuff Reducer","slot_type":"vitality","tier":2,"sold_s":null},{"time_s":1984,"item_id":2163598980,"name":"Spirit Resilience","slot_type":"vitality","tier":3,"sold_s":null},{"time_s":2179,"item_id":1250307611,"name":"Juggernaut","slot_type":"vitality","tier":4,"sold_s":null}],"extended":{"players":[{"slot":1,"hero":"Mirage","team":0,"worth":[2172,4239,6615,9603,12234,20978,26069,35186,41602,43000],"damage":[970,3385,6908,10336,12341,18615,30473,35175,53248,58342],"swing_gain":6416},{"slot":2,"hero":"Abrams","team":0,"worth":[2477,5039,7833,10539,16663,21500,26362,35963,39525,45900],"damage":[1022,2363,3522,5835,12917,19824,26084,31408,36491,52159],"swing_gain":3562},{"slot":3,"hero":"Holliday","team":0,"worth":[1755,3314,5839,8495,13367,21187,28044,37938,40795,43235],"damage":[429,2069,4520,9117,10470,20021,27651,33939,42606,47565],"swing_gain":2857},{"slot":4,"hero":"Vyper","team":0,"worth":[1688,3248,8026,11402,15234,19654,29885,39783,42419,45412],"damage":[1547,2786,4669,7156,10029,18613,29270,34706,42803,50554],"swing_gain":2636},{"slot":5,"hero":"Rem","team":0,"worth":[1668,3256,6290,8238,14944,19905,24550,37051,39973,42249],"damage":[712,2115,2520,3108,4074,6950,11460,12851,15164,17122],"swing_gain":2922},{"slot":6,"hero":"Paige","team":0,"worth":[1730,3770,5952,8314,13179,18325,23309,33329,37444,40768],"damage":[719,1780,2750,4125,4928,12718,18602,25205,35921,38239],"swing_gain":4115},{"slot":7,"hero":"Drifter","team":1,"worth":[1844,4153,7801,10445,14136,20458,27346,29300,41698,43786],"damage":[588,2286,3630,7391,10134,20590,26508,30472,46172,51044],"swing_gain":12398},{"slot":8,"hero":"Bebop","team":1,"worth":[1823,4251,6066,9391,12787,19260,26088,31791,41190,45992],"damage":[939,2073,3243,6152,6938,12472,24869,27165,31329,38374],"swing_gain":9399},{"slot":9,"hero":"Dynamo","team":1,"worth":[1897,5002,7911,9398,12149,18084,24223,29513,42660,48897],"damage":[387,1419,3308,3693,4354,5281,8510,12190,23222,28458],"swing_gain":13147},{"slot":10,"hero":"Lash","team":1,"worth":[1880,4518,7078,10586,14042,19543,24687,33087,42095,53317],"damage":[1295,3767,4242,6888,9401,19701,24844,26284,35626,45220],"swing_gain":9008},{"slot":11,"hero":"Seven","team":1,"worth":[1589,3087,6763,10974,16164,22433,28851,34014,40472,46347],"damage":[1877,3771,6345,7532,11877,21097,31516,46769,56043,65608],"swing_gain":6458},{"slot":12,"hero":"Yamato","team":1,"worth":[1733,3559,5760,9090,12201,16919,23325,30116,38928,40191],"damage":[843,2107,3353,7022,8738,13802,19758,21347,30741,30999],"swing_gain":8812}],"times":[180,360,540,720,900,1200,1500,1800,2100,2301],"damage":{"all":[[2548,9060,7853,13510,12372,12999],[10092,13626,7386,3551,4011,13493],[7923,8332,12809,3864,6208,8429],[5269,10480,11962,9226,9729,3888],[3559,2344,2654,4186,951,3428],[8993,6167,8807,3559,3303,7410],[5334,20631,10666,6409,3149,4855],[5873,12575,4510,6536,3476,5404],[3253,6589,3999,2478,5743,6396],[11885,7581,6825,9042,5002,4885],[15450,15781,8323,14433,7474,4147],[8721,6913,3133,5551,3748,2933]],"lane":[[426,959,1305,0,1773,2445],[182,376,0,0,754,2210],[939,1437,853,151,96,1044],[492,8,1920,2249,0,0],[0,157,1263,982,118,0],[862,922,859,0,0,107],[194,956,1315,388,0,777],[89,745,917,488,417,587],[1066,0,469,819,847,107],[0,0,632,1911,1699,0],[1582,3707,545,0,511,0],[1315,1456,545,0,0,37]],"mid":[[968,5082,4559,5317,6031,6310],[6868,5447,4661,1936,167,8807],[3778,5359,7698,2613,5087,4884],[4295,5829,6751,5497,5037,2628],[3093,2171,542,2374,47,2104],[3080,4636,5548,2438,1777,4976],[4080,10917,2670,4393,1741,3041],[3740,5598,3520,4760,2241,4063],[1204,2230,790,81,2426,2151],[4559,3159,4827,5450,1197,2850],[11852,5613,7205,8071,3755,3928],[5654,2596,1484,4437,3023,800]],"late":[[1154,3019,1989,8193,4568,4244],[3042,7803,2725,1615,3090,2476],[3206,1536,4258,1100,1025,2501],[482,4643,3291,1480,4692,1260],[466,16,849,830,786,1324],[5051,609,2400,1121,1526,2327],[1060,8758,6681,1628,1408,1037],[2044,6232,73,1288,818,754],[983,4359,2740,1578,2470,4138],[7326,4422,1366,1681,2106,2035],[2016,6461,573,6362,3208,219],[1752,2861,1104,1114,725,2096]]},"map_deaths":[{"id":"11-92","s":92,"killer":1,"victim":11,"team":1,"x":-7243,"y":1747,"ttk":16.4,"respawn":8},{"id":"12-101","s":101,"killer":2,"victim":12,"team":1,"x":-7569,"y":589,"ttk":8.9,"respawn":8},{"id":"4-196","s":196,"killer":9,"victim":4,"team":0,"x":5133,"y":-1622,"ttk":13.4,"respawn":8},{"id":"8-226","s":226,"killer":6,"victim":8,"team":1,"x":672,"y":1002,"ttk":17.4,"respawn":8},{"id":"7-237","s":237,"killer":1,"victim":7,"team":1,"x":148,"y":2145,"ttk":15.5,"respawn":8},{"id":"5-272","s":272,"killer":10,"victim":5,"team":0,"x":8304,"y":387,"ttk":11,"respawn":8},{"id":"11-331","s":331,"killer":2,"victim":11,"team":1,"x":-5847,"y":3940,"ttk":29,"respawn":9},{"id":"5-342","s":342,"killer":9,"victim":5,"team":0,"x":6744,"y":-1969,"ttk":13.3,"respawn":9},{"id":"4-345","s":345,"killer":8,"victim":4,"team":0,"x":7033,"y":-2276,"ttk":6.9,"respawn":10},{"id":"12-362","s":362,"killer":2,"victim":12,"team":1,"x":-7406,"y":1039,"ttk":28.1,"respawn":10},{"id":"2-445","s":445,"killer":8,"victim":2,"team":0,"x":-5322,"y":-1393,"ttk":28.7,"respawn":13},{"id":"1-448","s":448,"killer":9,"victim":1,"team":0,"x":-8109,"y":-954,"ttk":19.5,"respawn":13},{"id":"10-474","s":474,"killer":4,"victim":10,"team":1,"x":8027,"y":1797,"ttk":14.2,"respawn":14},{"id":"8-485","s":485,"killer":3,"victim":8,"team":1,"x":-6333,"y":-2335,"ttk":27.1,"respawn":14},{"id":"12-518","s":518,"killer":3,"victim":12,"team":1,"x":-5161,"y":4591,"ttk":33.1,"respawn":15},{"id":"3-525","s":525,"killer":9,"victim":3,"team":0,"x":-6479,"y":3052,"ttk":19,"respawn":16},{"id":"5-548","s":548,"killer":12,"victim":5,"team":0,"x":2084,"y":611,"ttk":11.5,"respawn":16},{"id":"8-557","s":557,"killer":6,"victim":8,"team":1,"x":357,"y":-719,"ttk":15.1,"respawn":17},{"id":"3-604","s":604,"killer":10,"victim":3,"team":0,"x":8177,"y":1315,"ttk":11,"respawn":18},{"id":"2-619","s":619,"killer":8,"victim":2,"team":0,"x":-4425,"y":-163,"ttk":16.6,"respawn":27},{"id":"8-657","s":657,"killer":1,"victim":8,"team":1,"x":-5393,"y":578,"ttk":16.9,"respawn":20},{"id":"3-664","s":664,"killer":10,"victim":3,"team":0,"x":-5021,"y":-1113,"ttk":11.7,"respawn":20},{"id":"12-721","s":721,"killer":1,"victim":12,"team":1,"x":6443,"y":10,"ttk":12.5,"respawn":22},{"id":"6-724","s":724,"killer":7,"victim":6,"team":0,"x":6229,"y":-1782,"ttk":11.5,"respawn":22},{"id":"3-728","s":728,"killer":11,"victim":3,"team":0,"x":7207,"y":224,"ttk":11.9,"respawn":22},{"id":"9-728","s":728,"killer":3,"victim":9,"team":1,"x":7299,"y":334,"ttk":19.1,"respawn":22},{"id":"1-736","s":736,"killer":7,"victim":1,"team":0,"x":5844,"y":-3864,"ttk":4.1,"respawn":23},{"id":"11-769","s":769,"killer":6,"victim":11,"team":1,"x":6508,"y":-3399,"ttk":8.9,"respawn":37},{"id":"1-799","s":799,"killer":7,"victim":1,"team":0,"x":-4983,"y":2065,"ttk":4,"respawn":25},{"id":"7-804","s":804,"killer":5,"victim":7,"team":1,"x":-3791,"y":1195,"ttk":3.5,"respawn":38},{"id":"8-810","s":810,"killer":5,"victim":8,"team":1,"x":-3841,"y":1172,"ttk":10.8,"respawn":25},{"id":"12-813","s":813,"killer":2,"victim":12,"team":1,"x":-4606,"y":908,"ttk":8,"respawn":25},{"id":"9-823","s":823,"killer":5,"victim":9,"team":1,"x":1006,"y":3347,"ttk":28.6,"respawn":25},{"id":"4-843","s":843,"killer":10,"victim":4,"team":0,"x":2282,"y":2598,"ttk":16.2,"respawn":42},{"id":"1-851","s":851,"killer":11,"victim":1,"team":0,"x":5543,"y":-2829,"ttk":18.4,"respawn":26},{"id":"12-915","s":915,"killer":3,"victim":12,"team":1,"x":5288,"y":734,"ttk":16.1,"respawn":29},{"id":"12-967","s":967,"killer":2,"victim":12,"team":1,"x":-4005,"y":3199,"ttk":9.5,"respawn":30},{"id":"4-969","s":969,"killer":8,"victim":4,"team":0,"x":-4590,"y":2461,"ttk":15,"respawn":46},{"id":"2-983","s":983,"killer":7,"victim":2,"team":0,"x":-3700,"y":2530,"ttk":15.4,"respawn":47},{"id":"6-990","s":990,"killer":10,"victim":6,"team":0,"x":-4366,"y":556,"ttk":7,"respawn":31},{"id":"3-1000","s":1000,"killer":9,"victim":3,"team":0,"x":-1564,"y":2493,"ttk":16.1,"respawn":44},{"id":"9-1047","s":1047,"killer":2,"victim":9,"team":1,"x":-224,"y":253,"ttk":21.1,"respawn":33},{"id":"8-1057","s":1057,"killer":1,"victim":8,"team":1,"x":-163,"y":724,"ttk":17.1,"respawn":33},{"id":"2-1059","s":1059,"killer":7,"victim":2,"team":0,"x":-752,"y":-1104,"ttk":10.9,"respawn":48},{"id":"11-1070","s":1070,"killer":1,"victim":11,"team":1,"x":800,"y":632,"ttk":13.1,"respawn":52},{"id":"5-1074","s":1074,"killer":10,"victim":5,"team":0,"x":263,"y":1042,"ttk":22.2,"respawn":48},{"id":"4-1075","s":1075,"killer":7,"victim":4,"team":0,"x":-646,"y":-173,"ttk":47.6,"respawn":47},{"id":"12-1077","s":1077,"killer":1,"victim":12,"team":1,"x":125,"y":1089,"ttk":7,"respawn":34},{"id":"6-1083","s":1083,"killer":7,"victim":6,"team":0,"x":1155,"y":-284,"ttk":2.9,"respawn":34},{"id":"10-1085","s":1085,"killer":1,"victim":10,"team":1,"x":1047,"y":70,"ttk":12.3,"respawn":45},{"id":"7-1191","s":1191,"killer":2,"victim":7,"team":1,"x":1307,"y":4121,"ttk":14.1,"respawn":50},{"id":"4-1202","s":1202,"killer":10,"victim":4,"team":0,"x":8073,"y":-4,"ttk":2.4,"respawn":52},{"id":"6-1220","s":1220,"killer":9,"victim":6,"team":0,"x":8150,"y":1224,"ttk":4.2,"respawn":39},{"id":"5-1221","s":1221,"killer":8,"victim":5,"team":0,"x":8134,"y":1425,"ttk":4,"respawn":39},{"id":"11-1223","s":1223,"killer":3,"victim":11,"team":1,"x":6377,"y":3129,"ttk":29.2,"respawn":56},{"id":"10-1229","s":1229,"killer":1,"victim":10,"team":1,"x":6865,"y":3551,"ttk":4.7,"respawn":52},{"id":"3-1230","s":1230,"killer":8,"victim":3,"team":0,"x":7070,"y":2745,"ttk":19.4,"respawn":58},{"id":"1-1247","s":1247,"killer":8,"victim":1,"team":0,"x":6049,"y":3076,"ttk":24.5,"respawn":57},{"id":"6-1293","s":1293,"killer":11,"victim":6,"team":0,"x":-668,"y":-2975,"ttk":9.9,"respawn":43},{"id":"2-1334","s":1334,"killer":11,"victim":2,"team":0,"x":7160,"y":-498,"ttk":4.4,"respawn":58},{"id":"6-1364","s":1364,"killer":10,"victim":6,"team":0,"x":5716,"y":-4347,"ttk":10.4,"respawn":47},{"id":"1-1366","s":1366,"killer":11,"victim":1,"team":0,"x":3840,"y":-1814,"ttk":21.1,"respawn":60},{"id":"5-1376","s":1376,"killer":11,"victim":5,"team":0,"x":3283,"y":-569,"ttk":22.4,"respawn":47},{"id":"11-1380","s":1380,"killer":4,"victim":11,"team":1,"x":3258,"y":447,"ttk":15.3,"respawn":68},{"id":"7-1442","s":1442,"killer":5,"victim":7,"team":1,"x":4563,"y":549,"ttk":10.1,"respawn":72},{"id":"9-1443","s":1443,"killer":3,"victim":9,"team":1,"x":1653,"y":4317,"ttk":11.2,"respawn":65},{"id":"12-1459","s":1459,"killer":1,"victim":12,"team":1,"x":753,"y":1171,"ttk":9.7,"respawn":52},{"id":"8-1491","s":1491,"killer":4,"victim":8,"team":1,"x":-5858,"y":-1953,"ttk":23.6,"respawn":70},{"id":"10-1493","s":1493,"killer":2,"victim":10,"team":1,"x":-292,"y":863,"ttk":6,"respawn":54},{"id":"7-1573","s":1573,"killer":2,"victim":7,"team":1,"x":-2959,"y":-101,"ttk":7.4,"respawn":58},{"id":"10-1612","s":1612,"killer":4,"victim":10,"team":1,"x":2742,"y":6531,"ttk":23.6,"respawn":60},{"id":"9-1644","s":1644,"killer":2,"victim":9,"team":1,"x":2899,"y":7431,"ttk":18.3,"respawn":62},{"id":"12-1650","s":1650,"killer":2,"victim":12,"team":1,"x":2679,"y":9508,"ttk":23.7,"respawn":62},{"id":"7-1657","s":1657,"killer":6,"victim":7,"team":1,"x":2220,"y":8943,"ttk":5.7,"respawn":62},{"id":"6-1831","s":1831,"killer":12,"victim":6,"team":0,"x":20,"y":-1114,"ttk":6.6,"respawn":87},{"id":"2-1832","s":1832,"killer":9,"victim":2,"team":0,"x":-76,"y":-987,"ttk":8.1,"respawn":90},{"id":"4-1832","s":1832,"killer":12,"victim":4,"team":0,"x":-212,"y":-1001,"ttk":14.4,"respawn":90},{"id":"5-1832","s":1832,"killer":7,"victim":5,"team":0,"x":-134,"y":-1067,"ttk":4.7,"respawn":90},{"id":"8-1834","s":1834,"killer":3,"victim":8,"team":1,"x":-627,"y":-636,"ttk":16.3,"respawn":71},{"id":"11-1840","s":1840,"killer":1,"victim":11,"team":1,"x":-136,"y":1336,"ttk":18.7,"respawn":71},{"id":"1-1845","s":1845,"killer":10,"victim":1,"team":0,"x":-300,"y":3172,"ttk":16.2,"respawn":90},{"id":"3-1901","s":1901,"killer":9,"victim":3,"team":0,"x":1083,"y":8053,"ttk":15.8,"respawn":90},{"id":"5-1992","s":1992,"killer":7,"victim":5,"team":0,"x":798,"y":7126,"ttk":8.1,"respawn":89},{"id":"4-2003","s":2003,"killer":10,"victim":4,"team":0,"x":-1567,"y":2236,"ttk":7.4,"respawn":90},{"id":"3-2070","s":2070,"killer":7,"victim":3,"team":0,"x":-201,"y":-8663,"ttk":6.8,"respawn":90},{"id":"6-2075","s":2075,"killer":9,"victim":6,"team":0,"x":-23,"y":-8959,"ttk":9.3,"respawn":77},{"id":"10-2099","s":2099,"killer":1,"victim":10,"team":1,"x":-741,"y":-6415,"ttk":11.2,"respawn":90},{"id":"12-2102","s":2102,"killer":4,"victim":12,"team":1,"x":-1410,"y":-5482,"ttk":15.9,"respawn":78},{"id":"5-2116","s":2116,"killer":11,"victim":5,"team":0,"x":-1096,"y":-8101,"ttk":18.8,"respawn":78},{"id":"1-2118","s":2118,"killer":8,"victim":1,"team":0,"x":-1504,"y":-3323,"ttk":13.1,"respawn":90},{"id":"11-2134","s":2134,"killer":4,"victim":11,"team":1,"x":-1974,"y":-8596,"ttk":18.2,"respawn":90},{"id":"4-2137","s":2137,"killer":9,"victim":4,"team":0,"x":-1154,"y":-8503,"ttk":17.6,"respawn":90},{"id":"8-2160","s":2160,"killer":3,"victim":8,"team":1,"x":-473,"y":-6983,"ttk":23.9,"respawn":90},{"id":"7-2170","s":2170,"killer":2,"victim":7,"team":1,"x":-2611,"y":-4350,"ttk":17,"respawn":90},{"id":"12-2205","s":2205,"killer":1,"victim":12,"team":1,"x":2676,"y":8676,"ttk":18,"respawn":80},{"id":"3-2221","s":2221,"killer":10,"victim":3,"team":0,"x":1180,"y":7942,"ttk":7.8,"respawn":90},{"id":"6-2221","s":2221,"killer":10,"victim":6,"team":0,"x":1188,"y":7944,"ttk":7.1,"respawn":81},{"id":"5-2222","s":2222,"killer":10,"victim":5,"team":0,"x":1156,"y":7907,"ttk":1.5,"respawn":81},{"id":"1-2224","s":2224,"killer":10,"victim":1,"team":0,"x":1208,"y":7310,"ttk":9.3,"respawn":81},{"id":"9-2230","s":2230,"killer":2,"victim":9,"team":1,"x":923,"y":6891,"ttk":45.5,"respawn":90},{"id":"4-2235","s":2235,"killer":11,"victim":4,"team":0,"x":-683,"y":6493,"ttk":12.9,"respawn":90},{"id":"2-2278","s":2278,"killer":8,"victim":2,"team":0,"x":-2396,"y":2425,"ttk":58.4,"respawn":90}],"map_extent":10752,"windows":[{"key":"lane","start":0,"end":540,"kills":[9,7],"objectives":[1,2]},{"key":"mid","start":540,"end":1800,"kills":[30,28],"objectives":[11,4]},{"key":"late","start":1800,"end":2301,"kills":[9,19],"objectives":[1,7]},{"key":"swing","start":1800,"end":2100,"kills":[3,10],"objectives":[1,5]}]},"extra":{"phases":[{"name":"Старт","from":0,"to":540,"kda":[3,1,1],"worth":7833,"buys":4},{"name":"Середина","from":540,"to":1800,"kda":[8,4,8],"worth":35963,"buys":10},{"name":"Концовка","from":1800,"to":2301,"kda":[2,2,6],"worth":45900,"buys":2}],"lane":{"samples":[[180,1327],[360,2632],[540,1925]],"heroes":["Abrams","Mirage"],"vs":["Seven","Yamato"]},"swing":{"from":1800,"to":2100,"ownGain":22508,"enemyGain":59222,"objOwn":0,"objEnemy":10697,"top":{"hero":"Dynamo","gain":13147}},"dmgSources":[["Пули",18189,14374],["Ближний бой",24908,6610],["Способности",9062,48311],["Прочее",0,775]]}};
+
+/* Тексты и то, чего нет в данных. */
 const COPY = {
   playerRank: "ranked",
   rankAbove: "ранг выше",
@@ -805,10 +904,7 @@ const COPY = {
   teamRu: { "The Hidden King": "The Hidden King", "The Archmother": "The Archmother" },
   sourceRu: { deadunlock: "Deadunlock", tracklock_timeline: "Tracklock", tracklock_scoreboard: "Tracklock", tracklock_lanes: "Tracklock" },
   clockRu: { DU: "по часам Deadunlock", TL: "по часам Tracklock" },
-  // иллюстрация: кривая душ (в fixture только итог 45 900 и +1 900 на линии к 9:00)
-  soulsTotal: 45900, soulsRefTotal: 52500,
-  // условные позиции смертей на схеме (в fixture координат нет)
-  mapPos: { tl_bebop_early: ["s", .40], tl_bebop_second: ["s", .47], tl_abrams_death: ["c", .58], tl_bebop_late: ["c", .2] }
+  clockApi: "по часам Deadlock API"
 };
 </script>
 <script>
@@ -912,104 +1008,324 @@ if (R.fight && R.fight.summary) addEv(R.fight.summary, "fight");
 const LINK = {};
 if (R.fight && R.fight.summary) LINK[R.fight.summary.id] = [R.fight.anchor.id];
 const tcBtn = (o, extra = "") => `<button class="tc ${extra}" data-ev="${o.id}" aria-label="Показать ${mmss(o.time_s)} на графике и карте">${mmss(o.time_s)}<sup>${clockOf(o)}</sup></button>`;
-const tcTxt = o => `<span class="mono">${mmss(o.time_s)}</span>`;
 
-/* ----------------------------- ДУШИ (иллюстрация) ----------------------------- */
-const DUR = F.match.duration_s / 60;
-const SOULS = (() => {
-  const you = [], ref = [], N = Math.ceil(DUR);
-  const deathsMin = R.allDeaths.map(o => o.time_s / 60);
-  let acc = 0;
-  const base = m => 520 * m + 21 * m * m;
-  for (let m = 0; m <= N; m++) {
-    ref.push(base(Math.min(m, DUR)) * COPY.soulsRefTotal / base(DUR));
-    if (m) { let inc = (base(m) - base(m - 1)) * (m <= 9 ? 1.12 : 1); for (const d of deathsMin) if (d > m - 1 && d <= m) inc *= .4; acc += inc; }
-    you.push(acc);
+/* ----------------------------- DEADLOCK API: данные матча ----------------------------- */
+const X = MATCH.extended, PLAYERS = X.players, DUR_S = MATCH.duration, EXT = MATCH.extra;
+const pl = slot => PLAYERS[slot - 1];
+const ME = PLAYERS.find(p => p.hero === PL.hero);
+const UNITS_M = 39.37, EXTENT = X.map_extent;
+const signed = v => `${v < 0 ? "−" : v > 0 ? "+" : ""}${nf(Math.abs(v))}`;
+const myDeaths = X.map_deaths.filter(d => d.victim === ME.slot).sort((a, b) => a.s - b.s);
+const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+// драка из улики 02: тот же интервал и команда, но по часам Deadlock API
+const FIGHT_API = R.fight ? X.map_deaths.filter(d => d.team === ME.team && d.s >= R.fight.span[0] && d.s <= R.fight.span[1]) : [];
+const fightSpread = (() => { let m = 0; for (const a of FIGHT_API) for (const b of FIGHT_API) m = Math.max(m, Math.hypot(a.x - b.x, a.y - b.y)); return m / UNITS_M; })();
+// смерть из fixture ↔ точка смерти в API: тот же погибший, время совпадает в пределах секунды
+const API_LINK = {};
+R.allDeaths.forEach(o => { const d = myDeaths.find(d => Math.abs(d.s - o.time_s) <= 1); if (d) API_LINK[o.id] = d.id; });
+const PHASES = { all: [0, DUR_S + 1, "Весь матч"], lane: [0, 540, "00:00–09:00"], mid: [540, 1800, "09:00–30:00"], late: [1800, DUR_S + 1, "30:00–38:21"], swing: [1800, 2100, "30:00–35:00"] };
+const seg = (name, opts, cur) => `<div class="seg" data-seg="${name}" role="group">${opts.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${v === cur}">${l}</button>`).join("")}</div>`;
+function bindSeg(root, name, fn) {
+  const g = $(`[data-seg="${name}"]`, root);
+  g.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $$("button", g).forEach(x => x.setAttribute("aria-pressed", String(x === b))); fn(b.dataset.v); });
+  return v => $$("button", g).forEach(x => x.setAttribute("aria-pressed", String(x.dataset.v === v)));
+}
+const MINIMAP = window.MINIMAP || null;      // миникарта Valve — только локально
+
+/* ----------------------------- КАРТА (координаты из реплея) ----------------------------- */
+class Arena {
+  constructor(el, { mini = false, onPick = null } = {}) {
+    this.el = el; this.mini = mini; this.onPick = onPick; this.view = { x: 0, y: 0, half: EXTENT };
+    el.classList.add("arena"); if (mini) el.classList.add("mini");
+    el.innerHTML = `<div class="grid"></div>${MINIMAP ? `<img class="mm" src="${MINIMAP}" alt="">` : ""}<div class="lay"></div>${mini ? "" : `<div class="ruler"><i></i><span></span></div><div class="cnt"></div>`}`;
+    this.lay = $(".lay", el); this.pins = [];
+    if (!mini) new ResizeObserver(() => this.events && this.render(this.events, this.opts)).observe(el);
   }
-  const k = COPY.soulsTotal / (you[N - 1] + (you[N] - you[N - 1]) * (DUR - (N - 1)));
-  return { you: you.map(v => Math.round(v * k / 10) * 10), ref: ref.map(v => Math.round(v / 10) * 10), N };
-})();
-const soulsAt = (arr, m) => { const i = Math.floor(m), f = m - i; return arr[i] + ((arr[i + 1] ?? arr[i]) - arr[i]) * f; };
-
-/* ----------------------------- КАРТА (схема метро, условно) ----------------------------- */
-const MAP = { w: 1000, h: 540,
-  lines: { n: [[90, 270], [250, 110], [750, 110], [910, 270]], c: [[90, 270], [910, 270]], s: [[90, 270], [250, 430], [750, 430], [910, 270]] } };
-function linePt(k, t) {
-  const pts = MAP.lines[k], seg = []; let L = 0;
-  for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(l); L += l; }
-  let d = t * L;
-  for (let i = 0; i < seg.length; i++) { if (d <= seg[i]) { const f = d / seg[i]; return [lerp(pts[i][0], pts[i + 1][0], f), lerp(pts[i][1], pts[i + 1][1], f)]; } d -= seg[i]; }
-  return pts[pts.length - 1];
-}
-function mapSVG(id) {
-  const poly = k => "M" + MAP.lines[k].map(p => p.join(" ")).join(" L");
-  let stn = "";
-  for (const k of ["n", "c", "s"]) for (const t of [.18, .33, .67, .82]) { const [x, y] = linePt(k, t); stn += `<circle class="stn${t > .5 ? " en" : ""}" cx="${x}" cy="${y}" r="9"/>`; }
-  const deaths = R.allDeaths.map((o, i) => {
-    const pos = COPY.mapPos[o.id] || ["c", .5], [x, y] = linePt(pos[0], pos[1]);
-    const tw = 270, tx = x > 560 ? -tw - 18 : 18, ty = y > 380 ? -72 : y < 160 ? 16 : -76;
-    return `<g class="mk" data-ev="${o.id}" style="--i:${i}" tabindex="0" role="button" aria-label="Смерть ${mmss(o.time_s)}, убил ${o.killer_hero}">
-      <circle class="ring" cx="${x}" cy="${y}" r="17"/><circle class="dot" cx="${x}" cy="${y}" r="14"/>
-      <text class="n" x="${x}" y="${y + 4.5}" text-anchor="middle">${i + 1}</text>
-      <g class="tag"><rect x="${x + tx}" y="${y + ty}" width="${tw}" height="58"/><text x="${x + tx + 14}" y="${y + ty + 24}" style="font-weight:700;font-size:18px">${mmss(o.time_s)} ${clockOf(o)}</text><text x="${x + tx + 14}" y="${y + ty + 45}" style="font-size:14px">убил ${o.killer_hero}</text></g></g>`;
-  }).join("");
-  return `<svg class="map" id="${id}" viewBox="-120 14 1240 500" role="img" aria-label="Схема карты: три линии, базы слева и справа, смерти Abrams. Позиции условные.">
-    <path class="river" d="M500 40 L500 500"/>
-    <path class="ln n" d="${poly("n")}"/><path class="ln c" d="${poly("c")}"/><path class="ln s" d="${poly("s")}"/>
-    ${stn}
-    <rect class="base" x="58" y="238" width="64" height="64" rx="32"/><rect class="base en" x="878" y="238" width="64" height="64" rx="32"/>
-    <text class="blab" x="46" y="276" text-anchor="end">${PL.team.replace("The ", "")}</text><text class="blab" x="954" y="276" text-anchor="start">${(R.fight && R.fight.objAfter ? R.fight.objAfter.team : "соперник").replace("The ", "")}</text>
-    <text class="lab" x="640" y="92" text-anchor="middle">СЕВЕР</text><text class="lab" x="640" y="252" text-anchor="middle">ЦЕНТР</text><text class="lab" x="640" y="466" text-anchor="middle">ЮГ</text>
-    <text class="lab" x="512" y="30" style="fill:var(--amber)">река</text>
-    ${deaths}
-  </svg>`;
+  project(x, y) { const v = this.view; return [50 + 50 * (x - v.x) / v.half, 50 - 50 * (y - v.y) / v.half]; }
+  setView(x, y, half) {
+    this.view = { x, y, half };
+    const [l, t] = this.project(-EXTENT, EXTENT);
+    this.el.style.setProperty("--ml", `${l}%`); this.el.style.setProperty("--mt", `${t}%`); this.el.style.setProperty("--ms", `${100 * EXTENT / half}%`);
+    const metres = half === EXTENT ? 50 : 5, r = $(".ruler", this.el);
+    if (r) { r.style.setProperty("--sc", `${50 * metres * UNITS_M / half}%`); $("span", r).textContent = `${metres} м`; }
+  }
+  render(events, opts = {}) {
+    this.events = events; this.opts = opts;
+    const pos = (n, e) => { const [x, y] = this.project(e.x, e.y); n.style.setProperty("--x", `${x}%`); n.style.setProperty("--y", `${y}%`); };
+    this.lay.replaceChildren();
+    if (opts.dots) for (const e of events) { const d = document.createElement("span"); d.className = `dot${e.team ? " en" : ""}`; pos(d, e); this.lay.append(d); }
+    const w = Math.max(this.el.clientWidth, 300), rad = opts.group ? 30 * this.view.half / w : 0;
+    this.pins = [];
+    for (const e of events) { const n = rad && this.pins.find(p => Math.hypot(p.a.x - e.x, p.a.y - e.y) <= rad); if (n) n.ev.push(e); else this.pins.push({ a: e, ev: [e] }); }
+    for (const p of this.pins) {
+      const b = document.createElement(this.mini ? "span" : "button"), mixed = p.ev.some(e => e.team !== p.a.team);
+      b.className = `pin${mixed ? " mix" : p.a.team ? " en" : ""}${opts.group && p.ev.length === 1 ? " one" : ""}`; b.textContent = opts.label ? opts.label(p) : p.ev.length > 1 ? p.ev.length : "";
+      b.dataset.ids = p.ev.map(e => e.id).join(" ");
+      if (!this.mini) { b.type = "button"; b.setAttribute("aria-label", `${p.ev.length} ${p.ev.length === 1 ? "смерть" : "смертей"} рядом, ${mmss(p.a.s)}`); b.addEventListener("click", () => this.onPick && this.onPick(p)); }
+      pos(b, p.a); this.lay.append(b);
+    }
+    const c = $(".cnt", this.el); if (c) c.textContent = `${events.length} ${events.length % 10 === 1 && events.length !== 11 ? "смерть" : events.length % 10 >= 2 && events.length % 10 <= 4 && (events.length < 12 || events.length > 14) ? "смерти" : "смертей"}`;
+  }
+  highlight(id) { let hit = null; $$(".pin", this.lay).forEach(p => { const on = id && p.dataset.ids.split(" ").includes(id); p.classList.toggle("on", !!on); if (on) hit = this.pins.find(x => x.ev.some(e => e.id === id)); }); return hit; }
 }
 
-/* ----------------------------- ГРАФИК ----------------------------- */
-const CH = { w: 1000, h: 430, l: 62, r: 20, t: 24, b: 40, max: 56000 };
-const cx = m => CH.l + m / DUR * (CH.w - CH.l - CH.r);
-const cy = v => CH.h - CH.b - v / CH.max * (CH.h - CH.t - CH.b);
-function chartSVG() {
-  const Y = SOULS.you, M = SOULS.ref, N = SOULS.N;
-  const xs = i => Math.min(i, DUR);
-  const line = a => a.map((v, i) => `${i ? "L" : "M"}${cx(xs(i)).toFixed(1)} ${cy(v).toFixed(1)}`).join("");
-  const gap = line(M) + Y.map((v, i) => [i, Math.min(v, M[i])]).reverse().map(([i, v]) => `L${cx(xs(i)).toFixed(1)} ${cy(v).toFixed(1)}`).join("") + "Z";
-  let grid = "", ax = "";
-  for (let v = 0; v <= 50000; v += 10000) { grid += `<line x1="${CH.l}" x2="${CH.w - CH.r}" y1="${cy(v)}" y2="${cy(v)}"/>`; ax += `<text x="${CH.l - 12}" y="${cy(v) + 4}" text-anchor="end">${v ? v / 1000 + "k" : "0"}</text>`; }
-  for (let m = 0; m <= 35; m += 5) ax += `<text x="${cx(m)}" y="${CH.h - 12}" text-anchor="middle">${m}:00</text>`;
-  const mk = Object.values(EV).filter(e => e.kind !== "fight").map(e => {
-    const m = e.t / 60, x = cx(m), y = cy(soulsAt(Y, m)), tx = x > 680 ? -304 : 14;
-    const lbl = e.kind === "death" ? `смерть · убил ${e.o.killer_hero}` : e.kind === "parry" ? `${e.o.parry_actor_hero} парировал` : `добил ${e.o.target_hero}`;
-    const shape = e.kind === "death" ? `<circle class="dot" cx="${x}" cy="${y}" r="7"/>` : `<rect class="dia" x="${x - 7}" y="${y - 7}" width="14" height="14" transform="rotate(45 ${x} ${y})"/>`;
-    return `<g class="mk${e.kind === "death" ? "" : " pp"}" data-ev="${e.id}" tabindex="0" role="button" aria-label="${mmss(e.t)} ${lbl}"><circle class="ring" cx="${x}" cy="${y}" r="13"/>${shape}
-      <g class="tag"><rect x="${x + tx}" y="${y - 46}" width="290" height="30"/><text x="${x + tx + 10}" y="${y - 26}">${mmss(e.t)} ${e.clock} · ${lbl}</text></g></g>`;
-  }).join("");
-  return `<svg class="chart" id="chart" viewBox="0 0 ${CH.w} ${CH.h}" role="img" aria-label="Набор душ по минутам, иллюстрация, с отметками смертей и парирований">
-    <defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="7" height="7" fill="rgba(225,80,43,.12)"/><rect width="2.2" height="7" fill="rgba(225,80,43,.55)"/></pattern>
-    <clipPath id="clipDraw"><rect id="clipRect" x="0" y="0" width="0" height="${CH.h}"/></clipPath></defs>
-    <g class="grid">${grid}</g><g class="ax">${ax}</g>
-    <path class="gap" d="${gap}" fill="url(#hatch)"/>
-    <g clip-path="url(#clipDraw)"><path class="med" d="${line(M)}"/><path class="ply" d="${line(Y)}"/></g>
-    <g class="hover" id="hov" style="display:none"><line id="hovL" y1="${CH.t}" y2="${CH.h - CH.b}"/>
-      <rect class="tt" id="hovR" width="176" height="62"/><text id="hovT1"></text><text id="hovT2" class="mut"></text><text id="hovT3" class="mut"></text></g>
-    <rect id="hovArea" x="${CH.l}" y="${CH.t}" width="${CH.w - CH.l - CH.r}" height="${CH.h - CH.t - CH.b}" fill="transparent"/>
-    ${mk}
-  </svg>`;
+/* блок «Позиции» */
+const POS = {
+  mode: "all", phase: "all", team: "all",
+  init(root) {
+    this.root = root;
+    this.arena = new Arena($("#posArena", root), { onPick: p => this.pick(p, p.ev.find(e => e.victim === ME.slot) || p.ev[0]) });
+    this.setModeSeg = bindSeg(root, "pmode", v => { this.mode = v; this.draw(); });
+    bindSeg(root, "pphase", v => { this.phase = v; this.draw(); });
+    bindSeg(root, "pteam", v => { this.team = v; this.draw(); });
+    this.draw();
+  },
+  list() {
+    if (this.mode === "me") return myDeaths;
+    if (this.mode === "fight") return FIGHT_API;
+    const [a, b] = PHASES[this.phase];
+    return X.map_deaths.filter(d => d.s >= a && d.s < b && (this.team === "all" || d.team === +this.team));
+  },
+  draw(focusId) {
+    $("#pfilters", this.root).hidden = this.mode !== "all";
+    const ev = this.list();
+    if (this.mode === "fight" && ev.length) { const cx = ev.reduce((s, e) => s + e.x, 0) / ev.length, cy = ev.reduce((s, e) => s + e.y, 0) / ev.length; this.arena.setView(cx, cy, 800); }
+    else this.arena.setView(0, 0, EXTENT);
+    this.arena.el.classList.toggle("zoom", this.mode === "fight");
+    this.arena.render(ev, { dots: this.mode === "all", group: this.mode === "all", label: this.mode === "me" ? p => myDeaths.indexOf(p.a) + 1 : this.mode === "fight" ? p => pl(p.a.victim).hero.slice(0, 2) : null });
+    const def = focusId || (this.mode === "fight" ? (FIGHT_API.find(e => e.victim === ME.slot) || ev[0] || {}).id : ((R.fight && API_LINK[R.fight.anchor.id] && ev.find(e => e.id === API_LINK[R.fight.anchor.id])) || ev[0] || {}).id);
+    const pin = this.arena.pins.find(p => p.ev.some(e => e.id === def)) || this.arena.pins[0];
+    if (pin) this.pick(pin, pin.ev.find(e => e.id === def) || pin.ev[0]); else { $("#pList", this.root).innerHTML = ""; $("#pEp", this.root).textContent = "Нет записей"; $("#pEpTxt", this.root).textContent = "Смени отрезок или команду."; }
+    $("#pTitle", this.root).textContent = this.mode === "me" ? `Все смерти ${PL.hero}` : this.mode === "fight" ? `${PL.team} · ${mmss(R.fight.span[0])}–${mmss(R.fight.span[1])}` : "Смерти в зоне";
+  },
+  pick(pin, e) {
+    const list = this.mode === "all" ? pin.ev : this.list();
+    $("#pList", this.root).innerHTML = list.map(d => `<li><button type="button" data-id="${d.id}" aria-pressed="${d.id === e.id}"><time>${mmss(d.s)}</time><span>${pl(d.victim).hero}</span><span class="k">← ${pl(d.killer).hero}</span></button></li>`).join("");
+    $$("#pList button", this.root).forEach(b => b.addEventListener("click", () => this.pick(pin.ev.some(x => x.id === b.dataset.id) ? pin : this.arena.pins.find(p => p.ev.some(x => x.id === b.dataset.id)), list.find(x => x.id === b.dataset.id))));
+    this.arena.highlight(e.id);
+    $("#pEp", this.root).textContent = `${mmss(e.s)} · ${pl(e.victim).hero}`;
+    $("#pEpTxt", this.root).innerHTML = `Убил <b>${pl(e.killer).hero}</b>. До смерти — ${String(e.ttk).replace(".", ",")} с, респаун — ${e.respawn} с.`;
+  },
+  focus(apiId) { this.mode = "me"; this.setModeSeg("me"); this.draw(apiId); },
+  fight() { this.mode = "fight"; this.setModeSeg("fight"); this.draw(); }
+};
+
+/* блок «Ход матча» */
+const FLOW = {
+  filter: "key",
+  init(root) {
+    this.root = root;
+    bindSeg(root, "fl", v => { this.filter = v; this.draw(); });
+    this.draw();
+  },
+  draw(selId) {
+    const evs = MATCH.events[this.filter], ax = $("#flAxis", this.root);
+    $$(".ev-pin, .mark", ax).forEach(n => n.remove());
+    let prev = -1e9, lane = 0; evs.forEach(e => { const b = document.createElement("button"); b.type = "button"; b.className = `ev-pin ${e.kind}`; b.style.left = `${100 * e.seconds / DUR_S}%`; lane = e.seconds - prev < DUR_S * .025 ? (lane + 1) % 3 : 0; prev = e.seconds; b.style.setProperty("--ty", `${[50, 18, 82][lane]}%`); b.dataset.id = e.id; b.setAttribute("aria-label", `${e.time} ${e.title}`); b.addEventListener("click", () => this.select(e.id)); ax.append(b); });
+    $("#flList", this.root).innerHTML = evs.map(e => `<li><button type="button" data-id="${e.id}" aria-pressed="false"><time>${e.time}</time><span>${e.title}</span></button></li>`).join("");
+    $$("#flList button", this.root).forEach(b => b.addEventListener("click", () => this.select(b.dataset.id)));
+    this.select(selId || (evs.find(e => e.id === "turn") || evs[0]).id);
+  },
+  select(id) {
+    const e = MATCH.events[this.filter].find(x => x.id === id); if (!e) return;
+    $$(`#flAxis .ev-pin, #flList button`, this.root).forEach(n => { const on = n.dataset.id === id; n.classList.toggle("on", on); if (n.tagName === "BUTTON" && n.closest("#flList")) n.setAttribute("aria-pressed", String(on)); });
+    $("#flTitle", this.root).textContent = `${e.time} · ${e.title}`; $("#flTxt", this.root).textContent = e.detail;
+  },
+  // таймкод из улики: ищем событие рядом по времени во всех категориях; иначе ставим метку на шкале
+  mark(sec, label) {
+    for (const f of ["key", "death", "kill", "objective"]) {
+      const e = MATCH.events[f].find(x => Math.abs(x.seconds - sec) <= 2);
+      if (e) { if (this.filter !== f) { this.filter = f; bindSegSet(this.root, "fl", f); } this.draw(e.id); return; }
+    }
+    const ax = $("#flAxis", this.root); $$(".mark", ax).forEach(n => n.remove());
+    const m = document.createElement("div"); m.className = "mark"; m.style.left = `${100 * sec / DUR_S}%`; m.innerHTML = `<span>${label}</span>`; ax.append(m);
+  }
+};
+function bindSegSet(root, name, v) { $$(`[data-seg="${name}"] button`, root).forEach(x => x.setAttribute("aria-pressed", String(x.dataset.v === v))); }
+
+/* общий рисовальщик осей для канвасов */
+function prepCanvas(cv) {
+  const r = cv.getBoundingClientRect(); if (r.width < 30) return null;
+  const dpr = Math.min(2, devicePixelRatio || 1); cv.width = r.width * dpr; cv.height = r.height * dpr;
+  const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, r.width, r.height);
+  c.font = "14px 'JetBrains Mono', monospace"; c.textBaseline = "middle";
+  return { c, w: r.width, h: r.height };
 }
-function bindChartHover(svg) {
-  const area = $("#hovArea", svg), g = $("#hov", svg), pt = svg.createSVGPoint();
-  area.addEventListener("mousemove", e => {
-    pt.x = e.clientX; pt.y = e.clientY; const p = pt.matrixTransform(svg.getScreenCTM().inverse());
-    const m = clamp(Math.round((p.x - CH.l) / (CH.w - CH.l - CH.r) * DUR), 0, SOULS.N);
-    const x = cx(Math.min(m, DUR)); g.style.display = "";
-    $("#hovL", svg).setAttribute("x1", x); $("#hovL", svg).setAttribute("x2", x);
-    const bx = x > 780 ? x - 188 : x + 12, by = CH.t + 6;
-    $("#hovR", svg).setAttribute("x", bx); $("#hovR", svg).setAttribute("y", by);
-    const T = (id, s, dy) => { const t = $(id, svg); t.textContent = s; t.setAttribute("x", bx + 12); t.setAttribute("y", by + dy); };
-    T("#hovT1", `${m}:00 · иллюстрация`, 20); T("#hovT2", `ты          ${nf(SOULS.you[m])}`, 38); T("#hovT3", `ориентир    ${nf(SOULS.ref[m])}`, 54);
-  });
-  area.addEventListener("mouseleave", () => g.style.display = "none");
+const xTicks = (c, x, h, pb, w = c.canvas.width / Math.min(2, devicePixelRatio || 1)) => { c.fillStyle = "#8A857B"; c.textAlign = "center"; for (const t of [0, 540, 1200, 1800, 2301]) c.fillText(mmss(t), clamp(x(t), 24, w - 26), h - pb / 2 + 2); };
+
+/* блок «Экономика» */
+const ECON = {
+  sel: 7,
+  init(root) {
+    this.root = root; this.cv = $("#ecCv", root);
+    const pts = MATCH.economy;
+    new ResizeObserver(() => this.draw()).observe(this.cv);
+    this.cv.addEventListener("mousemove", e => { if (!this.xs) return; const r = this.cv.getBoundingClientRect(), mx = e.clientX - r.left; let best = 0; pts.forEach((p, i) => { if (Math.abs(this.xs(p.time_s) - mx) < Math.abs(this.xs(pts[best].time_s) - mx)) best = i; }); if (best !== this.sel) { this.sel = best; this.draw(); } });
+    this.cv.addEventListener("click", e => this.cv.dispatchEvent(new MouseEvent("mousemove", e)));
+  },
+  draw() {
+    const g = prepCanvas(this.cv); if (!g) return; const { c, w, h } = g, pts = [{ time_s: 0, lead_souls: 0 }, ...MATCH.economy];
+    const pl_ = 88, pr = 16, pt = 18, pb = 34, max = 40000;
+    const x = t => pl_ + t / DUR_S * (w - pl_ - pr), y = v => pt + (max - v) / (2 * max) * (h - pt - pb); this.xs = x;
+    c.strokeStyle = "rgba(234,224,204,.08)"; c.fillStyle = "#8A857B"; c.textAlign = "right";
+    for (const v of [-40000, -20000, 0, 20000, 40000]) { c.beginPath(); c.moveTo(pl_, y(v)); c.lineTo(w - pr, y(v)); c.stroke(); c.fillText(v ? `${v > 0 ? "+" : "−"}${Math.abs(v) / 1000} тыс.` : "0", pl_ - 10, y(v)); }
+    c.fillStyle = "rgba(242,165,22,.1)"; c.fillRect(x(1800), pt, x(2100) - x(1800), h - pt - pb);
+    // зоны выше и ниже нуля
+    const area = (above) => { c.save(); c.beginPath(); c.rect(pl_, above ? pt : y(0), w - pl_ - pr, above ? y(0) - pt : h - pb - y(0)); c.clip();
+      c.beginPath(); c.moveTo(x(0), y(0)); pts.forEach(p => c.lineTo(x(p.time_s), y(p.lead_souls))); c.lineTo(x(DUR_S), y(0)); c.closePath();
+      c.fillStyle = above ? "rgba(234,224,204,.18)" : "rgba(225,80,43,.28)"; c.fill(); c.restore(); };
+    area(true); area(false);
+    c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(x(p.time_s), y(p.lead_souls)) : c.moveTo(x(p.time_s), y(p.lead_souls))); c.strokeStyle = "#EAE0CC"; c.lineWidth = 2.5; c.lineJoin = "round"; c.stroke();
+    c.strokeStyle = "rgba(234,224,204,.35)"; c.lineWidth = 1; c.beginPath(); c.moveTo(pl_, y(0)); c.lineTo(w - pr, y(0)); c.stroke();
+    MATCH.economy.forEach((p, i) => { c.beginPath(); c.arc(x(p.time_s), y(p.lead_souls), i === this.sel ? 7 : 4, 0, 6.283); c.fillStyle = p.lead_souls >= 0 ? "#EAE0CC" : "#E1502B"; c.fill(); c.lineWidth = 3; c.strokeStyle = "#141414"; c.stroke(); });
+    const s = MATCH.economy[this.sel];
+    c.strokeStyle = "#F2A516"; c.lineWidth = 1.5; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(x(s.time_s), pt); c.lineTo(x(s.time_s), h - pb); c.stroke(); c.setLineDash([]);
+    xTicks(c, x, h, pb);
+    { const tx = x(s.time_s), ty = y(s.lead_souls), lbl = signed(s.lead_souls); c.font = "800 26px Unbounded, 'Arial Black', sans-serif"; const tw = c.measureText(lbl).width;
+      const bx = clamp(tx - tw / 2, pl_ + 4, w - pr - tw - 4), by = s.lead_souls >= 0 ? ty - 30 : ty + 32; c.fillStyle = s.lead_souls >= 0 ? "#EAE0CC" : "#E1502B"; c.textAlign = "left"; c.fillText(lbl, bx, by); }
+    $("#ecAt", this.root).textContent = `Перевес ${PL.team} на ${mmss(s.time_s)}. Наведи на точку графика, чтобы выбрать другой снимок.`;
+  }
+};
+
+/* блок «Темп» */
+const TEMPO = {
+  a: ME.slot, b: (PLAYERS.find(p => p.hero === "Dynamo") || PLAYERS[8]).slot, metric: "worth",
+  init(root) {
+    this.root = root; this.cv = $("#tpCv", root);
+    $("#tpA", root).addEventListener("change", e => { this.a = +e.target.value; this.draw(); });
+    $("#tpB", root).addEventListener("change", e => { this.b = +e.target.value; this.draw(); });
+    bindSeg(root, "tm", v => { this.metric = v; this.draw(); });
+    new ResizeObserver(() => this.draw()).observe(this.cv);
+  },
+  draw() {
+    const g = prepCanvas(this.cv); if (!g) return; const { c, w, h } = g, T = X.times, M = this.metric;
+    const max = Math.ceil(Math.max(...PLAYERS.flatMap(p => p[M])) / 15000) * 15000, pl_ = 80, pr = 16, pt = 18, pb = 34;
+    const x = t => pl_ + t / DUR_S * (w - pl_ - pr), y = v => pt + (1 - v / max) * (h - pt - pb);
+    c.fillStyle = "rgba(242,165,22,.12)"; c.fillRect(x(1800), pt, x(2100) - x(1800), h - pt - pb);
+    c.fillStyle = "#F2A516"; c.textAlign = "center"; c.fillText("30:00–35:00", (x(1800) + x(2100)) / 2, pt + 10);
+    c.strokeStyle = "rgba(234,224,204,.08)"; c.textAlign = "right";
+    for (let i = 0; i <= 3; i++) { const v = i * max / 3; c.beginPath(); c.moveTo(pl_, y(v)); c.lineTo(w - pr, y(v)); c.stroke(); c.fillStyle = "#8A857B"; c.fillText(v ? `${nf(v / 1000)} тыс.` : "0", pl_ - 10, y(v)); }
+    const line = (p, col, wd) => { c.beginPath(); c.moveTo(x(0), y(0)); p[M].forEach((v, i) => c.lineTo(x(T[i]), y(v))); c.strokeStyle = col; c.lineWidth = wd; c.lineJoin = "round"; c.stroke();
+      p[M].forEach((v, i) => { c.beginPath(); c.arc(x(T[i]), y(v), 3.5, 0, 6.283); c.fillStyle = col; c.fill(); }); };
+    const A = pl(this.a), B = pl(this.b);
+    line(B, "#E1502B", 2.5); line(A, "#EAE0CC", 3);
+    xTicks(c, x, h, pb);
+    const i35 = T.indexOf(2100);
+    $("#tpVals", this.root).innerHTML = `<span>${med(A.hero, { size: "s" })}<b>${A.hero}</b><span class="n own">${nf(A[M][i35])}</span></span><span>${med(B.hero, { size: "s" })}<b>${B.hero}</b><span class="n enemy">${nf(B[M][i35])}</span></span><span class="gap">на 35:00 · разница ${signed(A[M][i35] - B[M][i35])}</span>`;
+  }
+};
+
+/* блок «Матрица» */
+const MTX = {
+  side: "1", phase: "all", sel: [null, null],
+  init(root) {
+    this.root = root; this.max = Math.max(...X.damage.all.flat());
+    const drifter = PLAYERS.find(p => p.hero === "Drifter"); this.sel = [drifter ? drifter.slot : 7, ME.slot];
+    bindSeg(root, "ms", v => { this.side = v; const d = PLAYERS.filter(p => p.team === +v); const t = PLAYERS.filter(p => p.team !== +v); this.sel = [v === "1" ? this.sel[0] : ME.slot, v === "1" ? ME.slot : this.sel[0]]; if (pl(this.sel[0]).team !== +v) this.sel = [d[0].slot, t[0].slot]; this.draw(); });
+    bindSeg(root, "mp", v => { this.phase = v; this.draw(); });
+    this.draw();
+  },
+  val(dealer, target) { return X.damage[this.phase][dealer - 1][(target - 1) % 6]; },
+  draw() {
+    const side = +this.side, dealers = PLAYERS.filter(p => p.team === side), targets = PLAYERS.filter(p => p.team !== side);
+    const all = dealers.flatMap(d => targets.map(t => this.val(d.slot, t.slot))).sort((a, b) => b - a), top3 = all[2], tmax = all[0] || 1;
+    $("#mxT", this.root).innerHTML = `<thead><tr><th></th>${targets.map(t => `<th scope="col"><span class="hh">${med(t.hero, { size: "s" })}${t.hero}</span></th>`).join("")}</tr></thead><tbody>${dealers.map(d => `<tr><th scope="row"><span class="hh">${med(d.hero, { size: "s" })}${d.hero}</span></th>${targets.map(t => {
+      const v = this.val(d.slot, t.slot), top = v >= top3 && v > 0;
+      return `<td><button type="button" class="cell${top ? ` top${side ? "" : " own"}` : ""}" style="--o:${(.45 + .55 * v / tmax).toFixed(2)}" data-d="${d.slot}" data-t="${t.slot}" aria-pressed="false" aria-label="${d.hero} нанёс ${t.hero} ${nf(v)} урона">${nf(v)}</button></td>`; }).join("")}</tr>`).join("")}</tbody>`;
+    $$("#mxT .cell", this.root).forEach(b => b.addEventListener("click", () => { this.sel = [+b.dataset.d, +b.dataset.t]; this.pick(); }));
+    this.pick();
+  },
+  pick() {
+    const [d, t] = this.sel, D = pl(d), T = pl(t);
+    $$("#mxT .cell", this.root).forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.d === d && +b.dataset.t === t)));
+    $("#mxPair", this.root).innerHTML = `${D.hero} и ${T.hero}`;
+    $("#mxVals", this.root).innerHTML = `<div><b class="${D.team ? "enemy" : "own"}">${nf(this.val(d, t))}</b><span>от ${D.hero}</span></div><div><b class="${T.team ? "enemy" : "own"}">${nf(this.val(t, d))}</b><span>от ${T.hero}</span></div>`;
+    $("#mxPer", this.root).textContent = PHASES[this.phase][2];
+  }
+};
+
+/* разметка пяти блоков */
+function infographicsHTML() {
+  const team = (t) => PLAYERS.filter(p => p.team === t);
+  const opts = sel => [0, 1].map(t => `<optgroup label="${t ? MATCH_TEAMS[1] : MATCH_TEAMS[0]}">${team(t).map(p => `<option value="${p.slot}"${p.slot === sel ? " selected" : ""}>${p.hero}</option>`).join("")}</optgroup>`).join("");
+  const ph = EXT.phases, sw = EXT.swing, ln = EXT.lane, ds = myDeaths.map(d => d.ttk);
+  const leadAt30 = MATCH.economy.find(p => p.time_s === 1800), leadAt35 = MATCH.economy.find(p => p.time_s === 2100), leadEnd = MATCH.economy.at(-1);
+  return `
+  <div class="sh rv" id="positions"><h2>Позиции</h2><p>${X.map_deaths.length} смертей матча на карте. Нажми на метку — откроется эпизод. По часам Deadlock API.</p></div>
+  <div class="deco"></div>
+  <section class="blk pos rv" id="posBlk">
+    <div>
+      <div class="ctl">${seg("pmode", [["all", `Все ${X.map_deaths.length}`], ["fight", `Драка ${mmss(R.fight ? R.fight.span[0] : 1831)}`], ["me", `Только ${PL.hero}`]], "all")}</div>
+      <div class="ctl" id="pfilters">${seg("pphase", [["all", "весь матч"], ["lane", "00–09"], ["mid", "09–30"], ["late", "30–38"], ["swing", "30–35"]], "all")}${seg("pteam", [["all", "обе команды"], ["0", MATCH_TEAMS[0]], ["1", MATCH_TEAMS[1]]], "all")}</div>
+      <div class="legend" style="margin-bottom:1rem"><span><i class="o"></i>погиб из ${MATCH_TEAMS[0]}</span><span><i class="e"></i>погиб из ${MATCH_TEAMS[1]}</span><span><i class="w" style="background:var(--amber);border-radius:50%;width:.75rem"></i>обе команды рядом</span></div>
+      <div id="posArena"></div>
+      ${MINIMAP ? "" : `<p class="nomap">Координаты — из реплея. Подложка миникарты есть только в локальной версии для питча.</p>`}
+    </div>
+    <div class="side">
+      <div><h3 id="pTitle">Смерти в зоне</h3><ul class="dlist" id="pList"></ul><p class="ep" id="pEp"></p><p id="pEpTxt"></p></div>
+      <div class="tagd"><h3>Драка ${R.fight ? `${mmss(R.fight.span[0])}–${mmss(R.fight.span[1])}` : ""}</h3><span class="big enemy">${String(fightSpread.toFixed(1)).replace(".", ",")} м</span><p>Столько между самыми дальними точками смерти четверых из ${MATCH_TEAMS[0]}. Одна ульта накрыла всех — стояли кучей.</p></div>
+      <div><h3>Смерти ${PL.hero}</h3><p>Медианное время до смерти — <b>${String(median(ds)).replace(".", ",")} с</b>. Все ${myDeaths.length} точек разнесены по карте: умираешь не в одном месте, а в разных драках.</p></div>
+    </div>
+  </section>
+
+  <div class="sh rv"><h2>Ход матча</h2><p>Линия выиграна, к 30:00 — пик преимущества, дальше всё ушло за пять минут. По часам Deadlock API.</p></div>
+  <div class="deco"></div>
+  <section class="rv" id="flowBlk">
+    <div class="phases">${ph.map((p, i) => `<div class="ph3${i === 2 ? " turn" : ""}"><div class="hd"><h3>${p.name}</h3><time>${mmss(p.from)}–${mmss(p.to)}</time></div><div class="kda">${p.kda.join(" / ")}<small>K/D/A</small></div><div class="st"><span><b>${nf(p.worth)}</b> нетворс</span><span><b>${p.buys}</b> ${p.buys === 1 ? "покупка" : p.buys < 5 ? "покупки" : "покупок"}</span></div></div>`).join("")}</div>
+    <div class="tl">
+      <div class="ctl">${seg("fl", [["key", "Ключевые"], ["death", `Смерти · ${MATCH.events.death.length}`], ["kill", `Убийства · ${MATCH.events.kill.length}`], ["objective", `Объекты · ${MATCH.events.objective.length}`]], "key")}</div>
+      <div class="axis" id="flAxis"><div class="bar"></div><div class="zone" style="left:${100 * 1800 / DUR_S}%;width:${100 * 300 / DUR_S}%"></div>
+        ${[0, 540, 1800, DUR_S].map((t, i, a) => `<span class="tick${i === 0 ? " first" : i === a.length - 1 ? " last" : ""}" style="left:${100 * t / DUR_S}%">${mmss(t)}</span>`).join("")}</div>
+      <div class="tl-body"><ul class="evl" id="flList"></ul><div class="evd"><h3 id="flTitle"></h3><p id="flTxt"></p></div></div>
+    </div>
+  </section>
+
+  <div class="sh rv"><h2>Экономика</h2><p>Перевес команды по душам на общих снимках всех 12 игроков.</p></div>
+  <div class="deco"></div>
+  <section class="blk rv" id="ecoBlk">
+    <figure>
+      <div class="fig-h"><h3>Перевес по душам</h3><div class="legend"><span><i class="o"></i>${MATCH_TEAMS[0]} впереди</span><span><i class="e"></i>${MATCH_TEAMS[1]} впереди</span><span><i class="w"></i>30:00–35:00</span></div></div>
+      <div class="cv"><canvas id="ecCv" role="img" aria-label="Перевес по душам по снимкам"></canvas></div>
+      <p class="note" id="ecAt"></p>
+    </figure>
+    <div class="side">
+      <div class="tagd"><h3>30:00–35:00</h3><span class="big enemy">${signed(leadAt35.lead_souls - leadAt30.lead_souls).replace(/(\d) (\d{3})$/, "$1 $2")}</span><p>Из <b>${signed(leadAt30.lead_souls)}</b> в <b>${signed(leadAt35.lead_souls)}</b>. В эти пять минут соперник забрал Mid Boss. Конец матча — <b>${signed(leadEnd.lead_souls)}</b>.</p></div>
+      <div><h3>Линия</h3><span class="big own">${signed(ln.samples.at(-1)[1])}</span><p>К ${mmss(ln.samples.at(-1)[0])} ${ln.heroes.join(" и ")} опережали ${ln.vs.join(" и ")} по сумме нетворса.</p>
+        <div class="samples">${ln.samples.map(([t, v]) => `<span>${mmss(t)}<b>${signed(v)}</b></span>`).join("")}</div></div>
+    </div>
+  </section>
+
+  <div class="sh rv"><h2>Темп</h2><p>Кто набирал души в переломные пять минут.</p></div>
+  <div class="deco"></div>
+  <section class="blk rv" id="tempoBlk">
+    <figure>
+      <div class="ctl"><span class="sel"><select id="tpA" aria-label="Первый герой">${opts(TEMPO.a)}</select><span style="font-size:1rem;color:var(--grey)">против</span><select id="tpB" aria-label="Второй герой">${opts(TEMPO.b)}</select></span>${seg("tm", [["worth", "нетворс"], ["damage", "урон героям"]], "worth")}</div>
+      <div class="cv"><canvas id="tpCv" role="img" aria-label="Два героя на одной шкале"></canvas></div>
+      <div class="cmp" id="tpVals"></div>
+    </figure>
+    <div class="side">
+      <div><h3>Прирост нетворса · 30:00–35:00</h3><div class="pair"><div><b class="own">${nf(sw.ownGain)}</b><span>${MATCH_TEAMS[0]}</span></div><div><b class="enemy">${nf(sw.enemyGain)}</b><span>${MATCH_TEAMS[1]}</span></div></div>
+        <p>${sw.top.hero} набрал <b>${nf(sw.top.gain)}</b> — больше всех в матче за это окно. ${PL.hero} — <b>${nf(ME.swing_gain)}</b>.</p></div>
+      <div><h3>Души с объектов и боссов</h3><div class="pair"><div><b class="own">${nf(sw.objOwn)}</b><span>${MATCH_TEAMS[0]}</span></div><div><b class="enemy">${nf(sw.objEnemy)}</b><span>${MATCH_TEAMS[1]}</span></div></div><p>За те же пять минут.</p></div>
+    </div>
+  </section>
+
+  <div class="sh rv"><h2>Матрица урона</h2><p>Строка — кто бил, столбец — кого. Залиты три самые больные пары. Нажми на ячейку, чтобы сравнить урон в обе стороны.</p></div>
+  <div class="deco"></div>
+  <section class="blk rv" id="mxBlk">
+    <div>
+      <div class="ctl">${seg("ms", [["1", `бил ${MATCH_TEAMS[1]}`], ["0", `бил ${MATCH_TEAMS[0]}`]], "1")}${seg("mp", [["all", "весь матч"], ["lane", "00–09"], ["mid", "09–30"], ["late", "30–38"]], "all")}</div>
+      <table class="mx" id="mxT"></table>
+    </div>
+    <div class="side">
+      <div class="tagd"><h3 id="mxPair"></h3><div class="pair" id="mxVals"></div><p class="note" id="mxPer" style="margin-top:0"></p></div>
+      <div><h3>Из чего урон ${PL.hero}</h3><table class="srcs"><thead><tr><th>источник</th><th>нанёс</th><th>получил</th></tr></thead><tbody>${EXT.dmgSources.map(([n, a, b]) => `<tr><td>${n}</td><td>${nf(a)}</td><td>${nf(b)}</td></tr>`).join("")}</tbody></table>
+        <p class="note">${(([, a, b]) => `Способностями по тебе прилетело ${nf(b)} — в ${String((b / a).toFixed(1)).replace(".", ",")} раза больше, чем нанёс ты.`)(EXT.dmgSources.find(r => r[0] === "Способности"))}</p></div>
+    </div>
+  </section>`;
 }
+const MATCH_TEAMS = [PLAYERS.find(p => p.team === 0) && PL.team, F.match.winner];
+function initInfographics(root) { POS.init($("#posBlk", root)); FLOW.init($("#flowBlk", root)); ECON.init($("#ecoBlk", root)); TEMPO.init($("#tempoBlk", root)); MTX.init($("#mxBlk", root)); }
 
 /* ----------------------------- ПОЛУТОН ----------------------------- */
 class Halftone {
@@ -1205,6 +1521,7 @@ const LOG = (() => {
   if (F.lane_summary) L.push([.1, "TL", `линия к ${mmss(F.lane_summary.end_time_s)}: ${F.lane_summary.player_hero} + ${F.lane_summary.ally_hero} ≈ +${nf(F.lane_summary.lead_souls_approx)} душ`, ""]);
   const obs = [...F.observations].sort((a, b) => (a.time_s ?? 1e9) - (b.time_s ?? 1e9));
   obs.forEach((o, i) => { const [s, cls] = obsText(o); L.push([SB[1][0] + (SB[1][1] - SB[1][0]) * (i + .5) / obs.length, o.time_s != null ? mmss(o.time_s) + "|" + clockOf(o) : "—", s, cls, o.id]); });
+  L.push([SB[1][1] - .01, "", `Deadlock API: ${MATCH.economy.length} снимков нетворса, ${X.map_deaths.length} смертей с координатами`, "key", "api_all"]);
   if (R.fight && R.fight.summary) L.push([SB[2][0] + .08, "", `${mmss(R.fight.summary.time_s)} DU ↔ ${mmss(R.fight.span[0])}–${mmss(R.fight.span[1])} TL: один эпизод, участники совпадают`, "key"]);
   L.push([SB[3][0] + .05, "", `повтор: тяжёлый удар → парирование ×${R.repeat.episodes.length}${R.repeat.total ? `, всего ${R.repeat.total}` : ""}`, "key"]);
   if (R.fight) L.push([SB[3][0] + .11, "", `драка: погибли ${R.fight.group.length} из ${PL.team}; ${R.fight.excluded.map(o => o.victim_hero).join(", ")} — другая команда, исключён`, "key"]);
@@ -1215,7 +1532,8 @@ const LOG = (() => {
   L.push([SB[4][0] + .12, "", "задание 3 · 0 смертей от Bebop до 10:00", ""]);
   return L.sort((a, b) => a[0] - b[0]);
 })();
-let A = null;
+let A = null, miniArena = null;
+const litDeath = apiId => { const p = apiId && $(`#anMap .pin[data-ids~="${apiId}"]`); if (p && !p.classList.contains("lit")) { p.classList.add("lit"); A.shown++; $("#anDeaths").textContent = `${A.shown} / ${myDeaths.length} на карте`; } };
 function buildAnalysisUI(name) {
   $("#anTitle").textContent = `Разбираем матч ${F.match.match_id}`;
   $("#anFile").textContent = name || `match_${F.match.match_id}.dem`;
@@ -1224,9 +1542,9 @@ function buildAnalysisUI(name) {
   $("#steps").innerHTML = STEPS.map((s, i) => `<li class="step" data-i="${i}"><span class="st"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
     <div><div class="nm">${s.name}</div><div class="sb mono"></div><div class="bar"><i></i></div></div></li>`).join("");
   $("#log").innerHTML = ""; $("#logN").textContent = `0 / ${nObs}`;
-  $("#anMap").innerHTML = mapSVG("amap");
-  $$("#amap .mk").forEach(g => { g.style.opacity = "0"; g.style.animation = "none"; });
-  $("#anDeaths").textContent = `0 / ${R.allDeaths.length} в выборке`;
+  miniArena = new Arena($("#anMap"), { mini: true });
+  miniArena.render(myDeaths, { label: p => myDeaths.indexOf(p.a) + 1 });
+  $("#anDeaths").textContent = `0 / ${myDeaths.length} на карте`;
 }
 function startAnalysis(name) {
   stopAnalysis(); modal.classList.remove("is-open");
@@ -1263,9 +1581,9 @@ function renderAnalysis(p, now) {
     const [, t, s, cls, id] = LOG[A.logI++]; const li = document.createElement("li"); if (cls) li.className = cls;
     const [tm, ck] = t.split("|");
     li.innerHTML = `<time>${tm}${ck ? `<sup>${ck}</sup>` : ""}</time><span>${s}</span>`; ol.appendChild(li); while (ol.children.length > 15) ol.firstChild.remove();
-    if (id) { A.obsN = (A.obsN || 0) + 1; $("#logN").textContent = `${A.obsN} / ${nObs}`; }
-    const g = id && $(`#amap .mk[data-ev="${id}"]`);
-    if (g && g.style.opacity === "0") { g.style.opacity = ""; g.style.animation = "pop .5s var(--ease-out) forwards"; A.shown++; $("#anDeaths").textContent = `${A.shown} / ${R.allDeaths.length} в выборке`; }
+    if (id && id !== "api_all") { A.obsN = (A.obsN || 0) + 1; $("#logN").textContent = `${A.obsN} / ${nObs}`; }
+    if (id) litDeath(API_LINK[id]);
+    if (id === "api_all") myDeaths.forEach(d => litDeath(d.id));
   }
   gather.draw(p, now);
 }
@@ -1281,24 +1599,24 @@ const gather = {
     if (r.width !== this.w || r.height !== this.h) { const dpr = Math.min(2, devicePixelRatio || 1); this.w = r.width; this.h = r.height; this.dpr = dpr; this.cv.width = this.w * dpr; this.cv.height = this.h * dpr; }
     return true;
   },
-  pos(m, v) { const L = 6, Rr = 6, T = 40, B = 22; return [L + m / DUR * (this.w - L - Rr), this.h - B - v / CH.max * (this.h - T - B)]; },
+  pos(m, v) { const L = 6, Rr = 6, T = 30, B = 22, mid = T + (this.h - T - B) / 2; return [L + m / (DUR_S / 60) * (this.w - L - Rr), mid - v / 40000 * (this.h - T - B) / 2]; },
+  lead(m) { const pts = [{ time_s: 0, lead_souls: 0 }, ...MATCH.economy], s = m * 60; let i = 0; while (i < pts.length - 2 && pts[i + 1].time_s < s) i++; const a = pts[i], b = pts[i + 1], f = clamp((s - a.time_s) / (b.time_s - a.time_s), 0, 1); return a.lead_souls + (b.lead_souls - a.lead_souls) * f; },
   draw(p, now) {
     if (!this.size()) return;
     const c = this.cv.getContext("2d"); c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); c.clearRect(0, 0, this.w, this.h);
-    const t = now / 1000, q1 = clamp((p - SB[1][0]) / (SB[1][1] - SB[1][0]), 0, 1), q2 = clamp((p - SB[2][0]) / (SB[2][1] - SB[2][0]), 0, 1);
+    const t = now / 1000, q1 = clamp((p - SB[1][0]) / (SB[1][1] - SB[1][0]), 0, 1), DM = DUR_S / 60;
     c.fillStyle = "rgba(163,156,142,.8)"; c.font = "11px 'JetBrains Mono', monospace";
     for (let m = 0; m <= 30; m += 10) { const [x] = this.pos(m, 0); c.fillText(m + ":00", x, this.h - 6); }
-    const you = new Path2D(), ref = new Path2D();
+    const [, y0] = this.pos(0, 0); c.strokeStyle = "rgba(234,224,204,.18)"; c.beginPath(); c.moveTo(0, y0); c.lineTo(this.w, y0); c.stroke();
+    const own = new Path2D(), enemy = new Path2D();
     for (const d of this.dots) {
-      if (d.m > DUR) continue;
-      const src = d.ref ? SOULS.ref : SOULS.you, [tx, ty] = this.pos(d.m, soulsAt(src, d.m));
-      const q = d.ref ? q2 : q1, s = easeOut(clamp((q * DUR - d.m) / 4 + (q >= 1 ? 1 : 0), 0, 1));
-      const fx = 10 + d.fx * (this.w - 20) + Math.sin(t * .8 + d.ph) * 6, fy = 36 + d.fy * (this.h - 60) + Math.cos(t * .7 + d.ph) * 6;
-      const x = lerp(fx, tx, s), y = lerp(fy, ty + d.j, s), r = d.ref ? lerp(1, 1.3, s) : lerp(1.3, 2.1, s);
-      const P = d.ref ? ref : you; P.moveTo(x + r, y); P.arc(x, y, r, 0, 6.283);
+      if (d.ref || d.m > DM) continue;
+      const v = this.lead(d.m), [tx, ty] = this.pos(d.m, v), s = easeOut(clamp((q1 * DM - d.m) / 4 + (q1 >= 1 ? 1 : 0), 0, 1));
+      const fx = 10 + d.fx * (this.w - 20) + Math.sin(t * .8 + d.ph) * 6, fy = 30 + d.fy * (this.h - 56) + Math.cos(t * .7 + d.ph) * 6;
+      const x = lerp(fx, tx, s), y = lerp(fy, ty + d.j, s), r = lerp(1.3, 2.1, s);
+      const P = v >= 0 || s < .5 ? own : enemy; P.moveTo(x + r, y); P.arc(x, y, r, 0, 6.283);
     }
-    c.fillStyle = "rgba(163,156,142,.7)"; c.fill(ref); c.fillStyle = "#EAE0CC"; c.fill(you);
-    if (q1 > 0) R.allDeaths.forEach(o => { const m = o.time_s / 60; if (q1 * DUR < m) return; const [x, y] = this.pos(m, soulsAt(SOULS.you, m)); c.beginPath(); c.arc(x, y, 4.5, 0, 6.283); c.fillStyle = "#E1502B"; c.fill(); c.lineWidth = 2; c.strokeStyle = "#141414"; c.stroke(); });
+    c.fillStyle = "#EAE0CC"; c.fill(own); c.fillStyle = "#E1502B"; c.fill(enemy);
   }
 };
 
@@ -1319,9 +1637,9 @@ function buildReport() {
   const ep = rp.episodes, link = F.sources.deadunlock.url;
   const deadSet = new Set(fi ? fi.group.map(o => o.victim_hero) : []);
   const fightTimes = fi ? Object.fromEntries(fi.group.map(o => [o.victim_hero, o])) : {};
-  const thesis = `Линию ты не проиграл: к ${mmss(lane.end_time_s)} у вас с ${lane.ally_hero} около <em>+${nf(lane.lead_souls_approx)}</em> душ. Матч ушёл в стычках: ${rp.total ?? ep.length} тяжёлых ударов парировано, а в ${mmss(fi.summary.time_s)} одна ${fi.summary.ability} забрала <em>четверых</em>.`;
+  const thesis = `Линию ты не проиграл: к ${mmss(EXT.lane.samples.at(-1)[0])} у вас с ${lane.ally_hero} <em>${signed(EXT.lane.samples.at(-1)[1])}</em> душ. Матч ушёл в стычках: ${rp.total ?? ep.length} тяжёлых ударов парировано, а в ${mmss(fi.summary.time_s)} одна ${fi.summary.ability} забрала <em>четверых</em>.`;
   $("#reportBody").innerHTML = `
-  <div class="mode"><span>Демо на сохранённых данных · ${F.observations.length} наблюдений · без запросов к API</span><span>DU — часы Deadunlock · TL — часы Tracklock</span></div>
+  <div class="mode"><span>Демо на сохранённых данных · ${F.observations.length} наблюдений и снимки Deadlock API · без сетевых запросов</span><span>DU — часы Deadunlock · TL — часы Tracklock</span></div>
   <section class="case">
     <div class="arch rv">${src ? `<img src="${src}" alt="${PL.hero}">` : `<b>${initials(PL.hero)}</b>`}</div>
     <div class="rv">
@@ -1379,7 +1697,7 @@ function buildReport() {
     <div>
       <h3>${R.early.length === 2 ? "Две ранние смерти" : "Ранние смерти"} от ${[...new Set(R.early.map(o => o.killer_hero))].join(" и ")}</h3>
       <div class="times">${R.early.map(o => tcBtn(o)).join("")}<a class="ext" href="${link}" target="_blank" rel="noopener">Открыть реплей в Deadunlock ↗</a></div>
-      <p>Для этих эпизодов есть только киллфид, поэтому причину мы не называем — проверь по реплею. Линия при этом не проиграна: к ${mmss(lane.end_time_s)} у ${PL.hero} и ${lane.ally_hero} около +${nf(lane.lead_souls_approx)} душ против ${lane.enemy_heroes.join(" и ")}.</p>
+      <p>Для этих эпизодов есть только киллфид, поэтому причину мы не называем — проверь по реплею. Линия при этом не проиграна: к ${mmss(EXT.lane.samples.at(-1)[0])} у ${PL.hero} и ${lane.ally_hero} ${signed(EXT.lane.samples.at(-1)[1])} душ против ${lane.enemy_heroes.join(" и ")}.</p>
     </div>
     <div class="side"><span class="status">Причина не установлена</span></div>
   </article>
@@ -1394,13 +1712,7 @@ function buildReport() {
     </div>
   </section>` : ""}
 
-  <div class="sh rv" id="evidence"><h2>Где именно</h2><p>Смерти ${PL.hero} из выборки (${R.allDeaths.length} из ${PL.deaths}), парирования и удачный эпизод.</p></div>
-  <div class="evidence">
-    <figure class="rv"><div class="fig-h"><h3>Души по минутам</h3><div class="legend"><span><i style="background:var(--cream)"></i>ты</span><span><i class="dash"></i>ориентир</span><span><i class="gap"></i>отставание</span><span><i class="dd"></i>смерть</span><span><i class="pp"></i>парирование, добивание</span></div></div>
-      ${chartSVG()}<figcaption class="fig-note">Форма кривой — иллюстрация: в данных есть только итог ${nf(PL.souls)} и +${nf(lane.lead_souls_approx)} на линии к ${mmss(lane.end_time_s)}. Отметки стоят по своим часам, DU и TL.</figcaption></figure>
-    <figure class="rv"><div class="fig-h"><h3>Карта смертей</h3><div class="legend"><span><i class="dd"></i>смерть</span></div></div>
-      ${mapSVG("rmap")}<figcaption class="fig-note">Позиции условные — координат в данных нет. Время и убийца — по Tracklock.</figcaption></figure>
-  </div>
+  ${infographicsHTML()}
 
   <div class="lower">
     <section class="plan rv" aria-labelledby="planH">
@@ -1416,70 +1728,54 @@ function buildReport() {
 
   <div class="sh rv"><h2>Свидетели</h2><p>Откуда каждый факт. ID наблюдений — для проверки.</p></div>
   <div class="deco"></div>
-  <div class="wit rv">
+  <div class="wit rv" style="grid-template-columns:repeat(3,minmax(0,1fr))">
     <div><h3>Deadunlock<span>готовый отчёт · часы DU</span></h3><p>Парирования, удачный эпизод, сводка драки и общее число парирований.</p>
       <ul>${[...R.used].filter(id => id.startsWith("du_")).map(id => `<li>${id}</li>`).join("")}</ul>
       <div class="links"><a class="ext" href="${F.sources.deadunlock.url}" target="_blank" rel="noopener">Разбор ${PL.hero} ↗</a></div></div>
     <div><h3>Tracklock<span>открытый таймлайн · часы TL</span></h3><p>Смерти, объекты, счёт матча и сводка линии.</p>
       <ul>${[...R.used].filter(id => id.startsWith("tl_")).map(id => `<li>${id}</li>`).join("")}</ul>
       <div class="links"><a class="ext" href="${F.sources.tracklock_timeline.url}" target="_blank" rel="noopener">Таймлайн ↗</a><a class="ext" href="${F.sources.tracklock_scoreboard.url}" target="_blank" rel="noopener">Карточка матча ↗</a><a class="ext" href="${F.sources.tracklock_lanes.url}" target="_blank" rel="noopener">Линии ↗</a></div></div>
+    <div><h3>Deadlock API<span>метаданные матча · часы API</span></h3><p>Снимки нетворса всех 12 игроков, события по фазам, урон по парам и ${X.map_deaths.length} смертей с координатами — для позиций, хода матча, экономики, темпа и матрицы.</p>
+      <ul><li>economy · ${MATCH.economy.length} снимков</li><li>map_deaths · ${X.map_deaths.length}</li><li>damage · 4 фазы</li><li>events · ${Object.values(MATCH.events).reduce((a, b) => a + b.length, 0)}</li></ul>
+      <div class="links"><a class="ext" href="https://api.deadlock-api.com/v1/matches/${F.match.match_id}/metadata" target="_blank" rel="noopener">Метаданные матча ↗</a></div></div>
   </div>
 
   <div class="r-end">
     <span class="mono" style="color:var(--grey);font-size:.9rem">Матч ${m.match_id} · ${PL.name} · ${PL.hero}</span>
     <div class="gr"><button class="btn btn-ghost" data-go2="cabinet">${icon("upgrade")}Открыть кабинет</button><button class="btn btn-solid" data-go2="upload">${icon("crosshair-arrow")}Разобрать новый реплей</button></div>
   </div>
-  <p class="credits">${PORTRAITS ? "Deadlock, герои и их портреты © Valve Corporation. CoachBro не связан с Valve. " : ""}Иконки — <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a> (Lorc, Delapouite), CC BY 3.0. Данные матча — публичные наблюдения Deadunlock и Tracklock. Кривая душ и позиции на карте — иллюстрация.</p>`;
+  <p class="credits">${PORTRAITS ? "Deadlock, герои и их портреты © Valve Corporation. CoachBro не связан с Valve. " : ""}Иконки — <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a> (Lorc, Delapouite), CC BY 3.0. Данные матча — публичные наблюдения Deadunlock и Tracklock и метаданные Deadlock API.${MINIMAP ? " Миникарта © Valve, только в локальной версии." : ""}</p>`;
 
-  bindChartHover($("#chart"));
+  initInfographics($("#reportBody"));
   $$("#reportBody .tc").forEach(b => b.addEventListener("click", () => focusEv(b.dataset.ev)));
-  $$("#reportBody .mk").forEach(g => {
-    g.addEventListener("mouseenter", () => g.parentNode.appendChild(g));
-    g.addEventListener("click", () => focusEv(g.dataset.ev, false));
-    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); focusEv(g.dataset.ev, false); } });
-  });
   $$("#reportBody .task").forEach(b => b.addEventListener("click", () => {
     b.classList.toggle("done"); b.setAttribute("aria-pressed", b.classList.contains("done"));
     $("#planN").textContent = $$("#reportBody .task.done").length;
   }));
   $$("#reportBody [data-go2]").forEach(b => b.addEventListener("click", () => b.dataset.go2 === "upload" ? resetDemo() : show(b.dataset.go2)));
 }
-function progSVG(v) {
-  const W = 600, H = 250, b = 28, bw = 38, gap = (W - 20 - bw * 10) / 9, mx = 8;
-  const y = q => H - b - q / mx * (H - b - 20);
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Этот матч: ${v} парирований, предыдущих матчей нет">`;
-  for (let i = 0; i < 10; i++) {
-    const x = 10 + i * (bw + gap), cur = i === 9;
-    s += cur ? `<rect class="b" x="${x}" y="${y(v)}" width="${bw}" height="${H - b - y(v)}"/><text class="v" x="${x + bw / 2}" y="${y(v) - 10}" text-anchor="middle">${v}</text>`
-             : `<rect class="empty" x="${x}" y="${y(2)}" width="${bw}" height="${H - b - y(2)}"/><text x="${x + bw / 2}" y="${y(2) - 10}" text-anchor="middle">—</text>`;
-    s += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle">${cur ? "этот" : "−" + (9 - i)}</text>`;
-  }
-  return s + "</svg>";
-}
 let io = null;
 function reportIntro() {
-  const chart = $("#chart"), rmap = $("#rmap");
   $$("#report .rv, #report .ev").forEach(el => el.classList.remove("in"));
-  chart.classList.remove("drawn"); rmap.classList.remove("show"); $("#clipRect").setAttribute("width", 0);
-  $$("#report .tc.is-on").forEach(c => c.classList.remove("is-on")); $$("#report .mk.is-focus").forEach(c => c.classList.remove("is-focus"));
+  $$("#report .tc.is-on").forEach(c => c.classList.remove("is-on"));
   if (window.gsap && !reduce) gsap.fromTo("#report .stamp", { scale: 1.5, opacity: 0, rotate: -20 }, { scale: 1, opacity: .92, rotate: -9, duration: .55, ease: "back.out(1.6)", delay: .7 });
   if (io) io.disconnect();
   io = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return; const el = e.target; el.classList.add("in"); io.unobserve(el);
-    if (el.contains(chart) && !chart.classList.contains("drawn")) { chart.classList.add("drawn"); animate(reduce ? 0 : 1800, k => $("#clipRect").setAttribute("width", CH.w * easeOut(k))); }
-    if (el.contains(rmap)) rmap.classList.add("show");
   }), { threshold: .15 });
   $$("#report .rv, #report .ev").forEach(el => io.observe(el));
 }
 function animate(dur, fn) { if (!dur) { fn(1); return; } const t0 = performance.now(); const f = now => { const k = clamp((now - t0) / dur, 0, 1); fn(k); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
 function focusEv(id, scroll = true) {
-  const ids = new Set([id, ...(LINK[id] || [])]);
-  $$("#report .mk").forEach(g => { const on = ids.has(g.dataset.ev); g.classList.toggle("is-focus", on); if (on) g.parentNode.appendChild(g); });
   $$("#report .tc").forEach(c => c.classList.toggle("is-on", c.dataset.ev === id));
-  const chart = $("#chart"), rmap = $("#rmap");
-  chart.classList.add("drawn"); $("#clipRect").setAttribute("width", CH.w); rmap.classList.add("show");
-  $$("#report .evidence figure").forEach(c => c.classList.add("in"));
-  if (scroll) document.getElementById("evidence").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  const ev = EV[id]; if (!ev) return;
+  let target = "positions";
+  if (ev.kind === "fight") POS.fight();
+  else if (ev.kind === "death" && API_LINK[id]) POS.focus(API_LINK[id]);
+  else { FLOW.mark(ev.t, `${mmss(ev.t)} ${ev.clock}`); target = "flowBlk"; }
+  const el = document.getElementById(target);
+  el.classList.add("in");
+  if (scroll) el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
 }
 
 /* ----------------------------- 4. КАБИНЕТ ----------------------------- */
